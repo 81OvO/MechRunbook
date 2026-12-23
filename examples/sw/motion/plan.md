@@ -6,6 +6,7 @@
 | --- | --- |
 | [rotary.json](rotary.json) | 手拖 Shaft。Cam 刚接跟转，Wheel 按 −2 倍转角联动。 |
 | [rack.json](rack.json) | 在上述传动上增加齿条。输入 +36° 时，Wheel 转 −72°，Rack 沿世界 X 方向位移 −4 mm。 |
+| [screw.json](screw.json) | 只做离线规划与姿态复核。丝杠转 +90°，防转螺母和平台沿 Z 正向走 1.25 mm。 |
 | [snapshot.json](snapshot.json) | 明确请求独立命名的静态快照，设计自由度为 0。 |
 
 可独立使用 CLI。省略 `--out` 时只返回 JSON，提供新目录则另存 `motion.json` 或 `snapshot.json`。
@@ -29,6 +30,12 @@ print(result["design_dof"], result["rates"], result["plan_sha256"])
 print(result["mates"])
 ```
 
+## 丝杠与防转螺母
+
+按 screw.json 规划时，父件是转轴，子件 screw 表示只能轴向平移的螺母。轴方向必须一致。lead_mm_per_rev 是每转一圈的有符号轴向位移，多头丝杠应填导程。移动量为父轴转角（度）乘导程再除以 360。负导程表示反向位移。可接在中间齿轮之后，行程检查使用整个传动链的比例。该模型假定轴线已对中、螺母有防转导向，不检查实体螺纹、回差、摩擦或同轴度。
+
+可用 motion-pair 与 drag-check 对照实测姿态。旧版 native/motion 模板不接受这种设计，不能将其直接交给该模板建模。独立的原生演示见 [SW 示例](../advanced/README.md)。
+
 ## 输入和配合
 
 默认 `mode=movable`。唯一固定项是机座 `base`。一个转动输入 `input` 独立可动。其余转动与滑动件均有唯一的转动传动源，刚接件可连接机座或已有部件。模型最多含 256 个机座以外的部件。标识符采用首字符为字母的 ASCII 字母、数字及下划线，最长 48 字符，不能使用 Windows 保留设备名。忽略大小写后各部件名称仍需唯一，引用需精确匹配。
@@ -40,6 +47,7 @@ print(result["mates"])
 | `prismatic` | 导向并防转，只保留沿轴线的平移。 |
 | `rigid` | 相对父件保持完整刚体变换。 |
 | `gear` | 齿轮配合，`ratio` 是本件与直接父件带符号的转角比。 |
+| `screw` | 防转螺母的直线位移由父轴转角和带符号的 `lead_mm_per_rev` 确定。 |
 | `rack_pinion` | 齿条配合，`pitch_mm_per_rev` 为父件每转一周产生的有向毫米位移。 |
 | `limit_angle`、`limit_distance` | 仅限制活动范围，保留范围内的运动。 |
 

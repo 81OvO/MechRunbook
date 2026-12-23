@@ -60,13 +60,13 @@ def _parts(items, base, driver):
             if kind == "revolute":
                 fields(p, "id", "kind", "axis", "parent", "ratio")
                 require(_scalar(p["ratio"], "ratio") != 0, "gear ratio cannot be zero")
-            elif kind == "prismatic":
-                fields(p, "id", "kind", "axis", "parent", "pitch_mm_per_rev", "limits_mm")
-                require(_scalar(p["pitch_mm_per_rev"], "pitch_mm_per_rev") != 0,
-                        "rack travel per revolution cannot be zero")
+            elif kind in ("prismatic", "screw"):
+                field = "lead_mm_per_rev" if kind == "screw" else "pitch_mm_per_rev"
+                fields(p, "id", "kind", "axis", "parent", field, "limits_mm")
+                require(_scalar(p[field], field) != 0, "travel per revolution cannot be zero")
                 _bounds(p["limits_mm"], "limits_mm")
             else:
-                require(kind == "rigid", "expected revolute, prismatic or rigid")
+                require(kind == "rigid", "expected revolute, prismatic, screw or rigid")
                 fields(p, "id", "kind", "parent")
             parent = identifier(p["parent"])
             children.setdefault(parent, []).append(key)
@@ -83,6 +83,9 @@ def _parts(items, base, driver):
             if p["kind"] == "prismatic":
                 dot = sum(x*y for x, y in zip(nodes[parent]["axis"], p["axis"]))
                 require(abs(dot) <= 1e-9, "rack travel must be perpendicular to pinion axis")
+            elif p["kind"] == "screw":
+                require(hypot(*(a-b for a,b in zip(nodes[parent]["axis"], p["axis"]))) <= 1e-9,
+                        "nut travel axis must match the screw direction, sign the lead for reverse travel")
     order = []
     remaining = deque([driver, *children.get(base, [])])
     while remaining:
@@ -103,7 +106,8 @@ def _mechanism(order, req, travel, angle_tol, length_tol):
         if kind == "rigid":
             mates.append(dict(kind="rigid", part=key, parent=parent))
             continue
-        mates.append(dict(kind=kind, part=key, parent=base, axis=p["axis"].copy()))
+        support = "prismatic" if kind == "screw" else kind
+        mates.append(dict(kind=support, part=key, parent=base, axis=p["axis"].copy()))
         tolerance = angle_tol
         if key == driver:
             rate = Fraction(1)
@@ -113,13 +117,14 @@ def _mechanism(order, req, travel, angle_tol, length_tol):
             rate = exact[parent] * _scalar(p["ratio"], "ratio")
             mates.append(dict(kind="gear", part=key, parent=parent, ratio=p["ratio"]))
         else:
-            pitch = p["pitch_mm_per_rev"]
-            rate = exact[parent] * _scalar(pitch, "pitch_mm_per_rev") / 360
+            coupling, field = (("screw", "lead_mm_per_rev") if kind == "screw"
+                               else ("rack_pinion", "pitch_mm_per_rev"))
+            rate = exact[parent] * _scalar(p[field], field) / 360
             tolerance = length_tol
             lo, hi = _bounds(p["limits_mm"], "limits_mm")
             require(all(lo <= rate*t <= hi for t in travel),
-                    f"{key}: rack limits do not cover the requested travel")
-            mates.append(dict(kind="rack_pinion", part=key, parent=parent, pitch_mm_per_rev=pitch))
+                    f"{key}: linear limits do not cover the requested travel")
+            mates.append(dict(kind=coupling, part=key, parent=parent, **{field:p[field]}))
             mates.append(dict(kind="limit_distance", part=key, parent=base,
                               limits_mm=p["limits_mm"].copy()))
         # A drag reading must be distinguishable from the initial pose.
@@ -131,7 +136,7 @@ def _mechanism(order, req, travel, angle_tol, length_tol):
         exact[key] = rate
     # Rigid attachments add no independent motion. Each transmission removes
     # one DOF from two supported joints. Limits apply only at stroke boundaries.
-    dof = len(rates) - sum(m["kind"] in ("gear", "rack_pinion") for m in mates)
+    dof = len(rates) - sum(m["kind"] in ("gear", "rack_pinion", "screw") for m in mates)
     require(dof == 1, "expected a single independent driver")
     return rates, mates, dof
 

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "roots": [
+    "ScrewSlide.SLDASM",
+    "Transmission.SLDASM"
+  ],
+  "assemblies": {
+    "Frame.SLDASM": {
+      "Carrier-1": "Carrier.SLDPRT",
+      "Rail-1": "Rail.SLDPRT"
+    },
+    "Transmission.SLDASM": {
+      "Frame-1": "Frame.SLDASM",
+      "InputRotor-1": "InputRotor.SLDPRT",
+      "OutputRotor-1": "OutputRotor.SLDPRT"
+    },
+    "ScrewSlide.SLDASM": {
+      "Carrier-1": "Carrier.SLDPRT",
+      "InputRotor-1": "InputRotor.SLDPRT"
+    }
+  },
+  "drawings": {
+    "Carrier.SLDDRW": [
+      "Carrier.SLDPRT"
+    ]
+  }
+}

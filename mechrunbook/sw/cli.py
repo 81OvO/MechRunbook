@@ -4,6 +4,7 @@ from pathlib import Path
 
 from ..artifacts import _read, decode
 from . import motion_plan, motion_pair, drag_check, JOBS, manifest, prepare, probe, screen, tools
+from .package import INDEX_LIMIT, package_check, package_index
 from .validation import local, require
 from .environment import APP_HELP
 from . import live_compare as compare_runs
@@ -58,6 +59,13 @@ def register(commands):
     source = env.add_mutually_exclusive_group()
     source.add_argument("--home", help="inspect only this installation directory")
     source.add_argument("--app", help=APP_HELP)
+    for name in ("package-index", "package-check"):
+        parser = sub.add_parser(name, allow_abbrev=False,
+                                help="check declared nested assembly and drawing files offline")
+        parser.add_argument("source", help="graph JSON for indexing, index JSON for checking, or '-'")
+        parser.add_argument("--folder", required=True, help="trusted local CAD package directory")
+        if name == "package-index":
+            parser.add_argument("--out", required=True, help="new index JSON file")
     files = sub.add_parser("manifest", allow_abbrev=False, help="hash a named set and print a sample request")
     files.add_argument("folder", help="local folder containing all named files")
     files.add_argument("--entry", required=True, help="top-level .SLDASM file name")
@@ -122,8 +130,13 @@ def dispatch(args):
         path = local(args.source)
         require(path.is_file(), "expected a regular JSON file")
         base = path.parent
-    raw = _read(str(path) if args.source != "-" else "-", 1048576)
+    limit = INDEX_LIMIT if op == "package-check" else 1048576
+    raw = _read(str(path) if args.source != "-" else "-", limit)
     request = decode(raw, decimal=op == "screen")
+    if op == "package-index":
+        return package_index(request, args.folder, args.out)
+    if op == "package-check":
+        return package_check(request, args.folder)
     if op == "motion-plan":
         return motion_plan(request,args.out)
     if op=="linkage-plan":

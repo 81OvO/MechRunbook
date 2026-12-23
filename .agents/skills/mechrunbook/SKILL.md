@@ -9,6 +9,9 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
+| 检查完整装配交付包 | 读[目录检查](../../../examples/sw/package/README.md)。按声明图运行 sw package-index 或 sw package-check。不要将文件一致性当作真实引用重开证明 |
+| 试验子装配、丝杠或轴承座图样 | 读[受控原生示例](../../../examples/sw/advanced/README.md)、[运动计划](../../../examples/sw/motion/plan.md)或[离线图样](../../../examples/sw/carrier/README.md)。三者输入独立 |
+| 验证机电抗扰能力 | 读[闭环与断控对照](../../../examples/adams/servo/README.md)，核对力方向、反馈延迟和两组时序，复核 CSV 与 REQ |
 | 查询实际特征、按实例选面，或编辑已有普通装配的副本 | 先读[专属会话约定](../../../examples/sw/live/README.md)。获准后用 `sw live` 的 query 和 select 核对活动模型。空会话中升级后重新用 inspect 识别副本和面键，再用 batch 或 edit 删建原生配合或换件。原件只读。超时、退出或结果不明时停下并保留记录 |
 | 对比插件和外部 COM 耗时 | 用 `sw live-compare --pair` 离线核对同一会话的两份请求和对应回执。提交实机请求须另有授权。分别报告总耗时、操作耗时、重建和调用次数。不得根据模拟数据推断提速 |
 | 给定初始位姿和运动要求，缺少关节表 | 读[自动规划说明](../../../examples/sw/mates/planner/README.md)。用 `sw mate-plan`，先检查几何和各输入的独立响应，含应静止的通道。有歧义时按设计给出显式规则 |

@@ -9,13 +9,21 @@ namespace MechRunbook.Controls {
         readonly List<string> seen=new List<string>();
         string fail;
         int commits,ends;
+        bool refined;
+        int failAt=-1;
+        readonly List<double> times=new List<double>();
+        readonly List<double[]> commands=new List<double[]>();
         bool badOutput,repartition,faultDuringCleanup;
         public void Initialize(Definition d) {
             Need(d.Pin==17 && d.Pout==0 && d.Inputs[0].Id==31 && d.Outputs[1].Name=="DriveEcho");
         }
         public void Conditions(){}
         public int Outputs(double time,double[] u,double[] y) {
-            Need(time==commits*.002);
+            if(refined) {
+                Need(times.Count==0 || time>times.Last());
+                times.Add(time);
+                commands.Add((double[])u.Clone());
+            } else Need(time==commits*.002);
             y[0]=time;y[1]=badOutput?Double.NaN:u[0];
             return repartition?1:0;
         }
@@ -24,7 +32,7 @@ namespace MechRunbook.Controls {
         public void Dispose(){seen.Add("Release");}
         public void Check(string stage) {
             seen.Add(stage);
-            if(stage==fail || (stage=="Terminate" && faultDuringCleanup))throw new InvalidOperationException(stage);
+            if((stage==fail && (failAt<0 || times.Count==failAt)) || (stage=="Terminate" && faultDuringCleanup))throw new InvalidOperationException(stage);
         }
         static int checks;
         static void Need(bool b) {
@@ -34,6 +42,73 @@ namespace MechRunbook.Controls {
         static Exception Reject(Action action) {
             try {action();} catch(Exception e) {checks++;return e;}
             throw new Exception("Unexpected success");
+        }
+        static void CheckRefinement(Definition spec,string json) {
+            foreach(int n in new[]{-1,0,1,1025})
+                Need(Reject(()=>Session.OpenRefined(spec,null,null,n)) is ArgumentOutOfRangeException);
+            Reject(()=>new Session(Definition.Parse(json.Replace("0.002","5e-324")),new Contract(),null,1024));
+            foreach(int n in new[]{2,20,200,1024}) {
+                var fake=new Contract{refined=true};
+                using(var s=new Session(spec,fake,null,n)) {
+                    Need(s.EdgeDivisions==n && Double.IsNaN(s.LastEdgeStart));
+                    double last=0;
+                    int index=0,changes=0;
+                    for(int i=0;i<=spec.Steps;i++) {
+                        double value=(i>=3 && i<9)?4:i==10?-3:i==spec.Steps?1:0;
+                        double t=i*spec.Interval;
+                        var u=new[]{value};
+                        var y=s.Sample(t,u);
+                        u[0]=99;
+                        Need(y[0]==t && y[1]==value);
+                        y[1]=-1;
+                        Need(s.Sample(t,new[]{value})[1]==value);
+                        if(value!=last) {
+                            double cut=t-spec.Interval/n;
+                            Need(fake.times[index]==cut && fake.commands[index][0]==last && s.LastEdgeStart==cut);
+                            changes++;
+                            index++;
+                        }
+                        Need(fake.times[index]==t && fake.commands[index][0]==value);
+                        index++;
+                        Need(s.ExchangeCount==index && fake.commits==index && s.ChangedFrames==changes);
+                        last=value;
+                    }
+                    Need(s.Complete && fake.seen.Count(x=>x=="Outputs")==index &&
+                        fake.seen.Count(x=>x=="Update")==index);
+                }
+                Need(fake.ends==1);
+            }
+            var pair=Definition.Parse(json.Replace("\"inputs\": [","\"inputs\": [{\"id\": 31, \"name\": \"Alt\"}, ")
+                .Replace("\"id\": 31, \"name\": \"Drive\"","\"id\": 32, \"name\": \"Drive\""));
+            var vector=new Contract{refined=true};
+            using(var s=new Session(pair,vector,null,20)) {
+                s.Sample(0,new[]{0d,0d});s.Sample(pair.Interval,new[]{0d,7d});
+                Need(s.ChangedFrames==1 && s.ExchangeCount==3 && vector.commands[1][1]==0 && vector.commands[2][1]==7);
+                Reject(()=>s.Sample(pair.Interval,new[]{0d,8d}));
+                Need(vector.ends==1 && vector.commits==3);
+            }
+            foreach(int call in new[]{2,3})foreach(string op in new[]{"Outputs","Update"}) {
+                var fake=new Contract{refined=true,failAt=call,fail=op,faultDuringCleanup=true};
+                using(var s=new Session(spec,fake,null,20)) {
+                    s.Sample(0,new[]{0d});
+                    var err=Reject(()=>s.Sample(spec.Interval,new[]{1d}));
+                    Need(err.Message==op && s.ExchangeCount==call-1 && !s.Complete &&
+                        fake.ends==1 && fake.times.Count==call && err.Data.Contains("AEI cleanup"));
+                    Reject(()=>s.Sample(spec.Interval,new[]{1d}));
+                    Need(fake.times.Count==call);
+                }
+            }
+            foreach(string mode in new[]{"skip","badSubstep","repartition","offgrid","reverse"}) {
+                var fake=new Contract{refined=true};
+                using(var s=new Session(spec,fake,null,200)) {
+                    s.Sample(0,new[]{0d});
+                    s.Sample(spec.Interval,new[]{2d});
+                    fake.badOutput=mode=="badSubstep";fake.repartition=mode=="repartition";
+                    double t=mode=="skip"?3*spec.Interval:mode=="offgrid"?1.5*spec.Interval:mode=="reverse"?0:2*spec.Interval;
+                    Reject(()=>s.Sample(t,new[]{0d}));
+                    Need(fake.ends==1 && fake.commits==3 && s.ExchangeCount==3);
+                }
+            }
         }
         static void Main(string[] args) {
             string json=File.ReadAllText(Path.Combine(args[0],"config.json"));
@@ -93,6 +168,7 @@ namespace MechRunbook.Controls {
                 var error=Reject(()=>{using(var s=new Session(d,fake,null))s.Sample(0,new[]{0d});});
                 Need(error.Message==op && fake.ends==1 && fake.seen.Last()=="Release");
             }
+            CheckRefinement(d,json);
             Console.WriteLine("SIMULATED  assertions="+checks+"  samples="+(d.Steps+1)+"  vendor_calls=0");
         }
     }

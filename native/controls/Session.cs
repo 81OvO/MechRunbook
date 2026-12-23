@@ -22,6 +22,11 @@ namespace MechRunbook.Controls {
         readonly int thread;
         readonly string work;
         bool initialized,closed;
+        double lastExchange=-1;
+        public int EdgeDivisions {get;private set;}
+        public long ExchangeCount {get;private set;}
+        public long ChangedFrames {get;private set;}
+        public double LastEdgeStart {get;private set;}
         long previous=-1;
         double[] input,result;
         public bool Complete {get{return previous==spec.Steps;}}
@@ -37,7 +42,21 @@ namespace MechRunbook.Controls {
             return full;
         }
         public static Session Open(Definition config,string installation,string workingDirectory) {
+            return Connect(config,installation,workingDirectory,1);
+        }
+        public static Session OpenRefined(Definition config,string installation,string workingDirectory,int edgeDivisions) {
+            if(edgeDivisions<2 || edgeDivisions>1024)throw new ArgumentOutOfRangeException("edgeDivisions");
+            return Connect(config,installation,workingDirectory,edgeDivisions);
+        }
+        static void ValidateGrid(Definition config,int divisions) {
             if(config==null)throw new ArgumentNullException("config");
+            Definition.Require(divisions>=1 && divisions<=1024,"Invalid edge divisions");
+            if(divisions==1)return;
+            double end=config.Steps*config.Interval, cut=end-config.Interval/divisions;
+            Definition.Require(cut<end && cut>(config.Steps-1)*config.Interval,"Refinement not representable");
+        }
+        static Session Connect(Definition config,string installation,string workingDirectory,int divisions) {
+            ValidateGrid(config,divisions);
             string work=DirectoryPath(workingDirectory);
             string root=DirectoryPath(installation);
             Definition.Require(Environment.Is64BitProcess && String.Equals(work,Environment.CurrentDirectory,StringComparison.OrdinalIgnoreCase)
@@ -47,9 +66,12 @@ namespace MechRunbook.Controls {
             config.ValidateDeck(files[0]);
             Definition.Require(Environment.GetEnvironmentVariable("MSC_CONTROLS_SOLVER_SELECT")=="CXX","Expected CXX in the child environment");
             if(Interlocked.Exchange(ref used,1)!=0)throw new InvalidOperationException("A fresh process is required");
-            return new Session(config,new Native(root,work),work);
+            return new Session(config,new Native(root,work),work,divisions);
         }
-        internal Session(Definition config,IExchange transport,string cwd) {
+        internal Session(Definition config,IExchange transport,string cwd,int divisions=1) {
+            ValidateGrid(config,divisions);
+            EdgeDivisions=divisions;
+            LastEdgeStart=Double.NaN;
             spec=config; api=transport; work=cwd; thread=Thread.CurrentThread.ManagedThreadId;
             try {
                 api.Initialize(spec);
@@ -76,16 +98,35 @@ namespace MechRunbook.Controls {
                     return (double[])result.Clone();
                 }
                 Definition.Require(tick==previous+1,"Skipped or reversed communication time");
-                double[] y=Enumerable.Repeat(Double.NaN,spec.OutputCount).ToArray();
-                int repartition=api.Outputs(tick*spec.Interval,(double[])values.Clone(),y);
-                api.Check("Outputs");
-                Definition.Require(repartition==0,"Unexpected repartition request in discrete co-simulation");
-                Definition.Require(y.All(Valid),"Incomplete or non-finite plant outputs");
-                api.Update();
-                api.Check("Update");
-                input=(double[])values.Clone(); result=y; previous=(long)tick;
+                double endpoint=tick*spec.Interval;
+                double[] current=(double[])values.Clone();
+                bool changed=input!=null && !input.SequenceEqual(current);
+                if(changed && EdgeDivisions>1) {
+                    // Keep the previous command through the long portion of this
+                    // interval. The final exchange can apply the new command early.
+                    double cut=endpoint-spec.Interval/EdgeDivisions;
+                    Definition.Require(cut>lastExchange && cut<endpoint,"Unrepresentable transition");
+                    Exchange(cut,input);
+                    LastEdgeStart=cut;
+                }
+                double[] y=Exchange(endpoint,current);
+                if(changed)ChangedFrames++;
+                input=current; result=y; previous=(long)tick;
                 return (double[])y.Clone();
             } catch(Exception error){Abort(error);throw;}
+        }
+        double[] Exchange(double time,double[] u) {
+            Definition.Require(Valid(time) && time>lastExchange,"Non-increasing AEI time");
+            double[] y=Enumerable.Repeat(Double.NaN,spec.OutputCount).ToArray();
+            int repartition=api.Outputs(time,(double[])u.Clone(),y);
+            api.Check("Outputs");
+            Definition.Require(repartition==0,"Unexpected repartition request in discrete co-simulation");
+            Definition.Require(y.All(Valid),"Incomplete or non-finite plant outputs");
+            api.Update();
+            api.Check("Update");
+            lastExchange=time;
+            ExchangeCount++;
+            return y;
         }
         void Abort(Exception primary) {
             try {Dispose();} catch(Exception secondary){primary.Data["AEI cleanup"]=secondary.Message;}

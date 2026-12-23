@@ -6,13 +6,13 @@
 
 | 要回答的问题 | 工具 | 证据范围 |
 | --- | --- | --- |
-| 如何配合才能留下一个输入自由度 | `sw motion-plan REQUEST [--out NEW_DIR]` | [示例与约束](plan.md)。返回 `PLANNED`，可将输出的 `motion.json` 交给 [C# 配合模板](../../../native/motion/README.md) |
+| 如何配合才能留下一个输入自由度 | `sw motion-plan REQUEST [--out NEW_DIR]` | [示例与约束](plan.md)。返回 `PLANNED`，除丝杠外，可将输出的 `motion.json` 交给 [C# 配合模板](../../../native/motion/README.md) |
 | 两帧之间输入转了，从动件跟了吗 | `sw motion-pair REQUEST --frames PAIR` | 按实测输入角算刚体姿态、位移和限位，无法验证整段行程 |
 | 放手、重建、换目录重开后还能正反拖动吗 | `sw drag-check REQUEST --trace TRACE` | 两次采集的逐帧交叉核验，含独立测点、姿态和配合状态 |
 
 三个工具都可从 CLI、[PowerShell](../../../MechRunbook.ps1) 或 Python 使用。Python 可调用 `sw.motion_plan(request, out=None)`、`sw.motion_pair(request, frames)`、`sw.drag_check(request, trace)`。REQUEST 始终使用原始设计 JSON 或标准输入 `-`。PAIR 和 TRACE 读本地 UTF-8 JSON，最多 32 MiB。更换设计需重新采集。旧的 `sw drive` 可扫描变量，不能证明客户端原生手拖。静态快照只有明确选择 `mode=snapshot` 并使用单独的 `_snapshot` 名称才可规划，不能作为可动交付。
 
-适用范围为单个转动输入、固定轴齿轮传动、齿条移动和刚接组构成的树。原生模板只接受可绑定的几何，齿轮使用平行轴，限角需能映射到 0°～180° 内的绝对角，不跨界。完整凸轮轮廓接触、多输入、空间闭环等仍需专门的配合和验收关系。不能将不支持的运动改成固定配合。规划不会打开 CAD 或写入装配文件。
+适用范围为单个转动输入、固定轴齿轮传动、齿条移动、[丝杠传动](screw.json)和刚接组构成的树。丝杠目前仅接入离线规划与姿态复核，不能直接给 native/motion 模板。原生模板只接受可绑定的几何，齿轮使用平行轴，限角需能映射到 0°～180° 内的绝对角，不跨界。完整凸轮轮廓接触、多输入、空间闭环等仍需专门的配合和验收关系。不能将不支持的运动改成固定配合。规划不会打开 CAD 或写入装配文件。
 
 ## 复跑合成示例
 

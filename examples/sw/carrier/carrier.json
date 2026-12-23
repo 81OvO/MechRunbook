@@ -1,0 +1,16 @@
+{
+  "width": 130,
+  "height": 90,
+  "thickness": 8,
+  "chamfer": 8,
+  "pad_diameter": 24,
+  "pad_rise": 4,
+  "bore_diameter": 10,
+  "bearing_pitch": 48,
+  "mount_diameter": 6,
+  "mount_pitch_x": 108,
+  "mount_pitch_y": 68,
+  "relief_diameter": 16,
+  "relief_pitch": 44,
+  "min_web": 2
+}

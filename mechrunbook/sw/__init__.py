@@ -31,6 +31,7 @@ from .motion import motion_plan, motion_pair, drag_check
 from .linkage_tools import linkage_plan, linkage_pose, linkage_view, linkage_check
 from .environment import inspect_install
 from .live_compare import compare_live, COMMANDS as COMPARE_TOOLS
+from .package import package_index, package_check
 from .files import copy_set, read_set, validate_assembly
 from .geometry import dxf, overlap, plate
 from .validation import fields, new_output, require
@@ -65,6 +66,8 @@ def tools():
         "motion-pair": "sw motion-pair REQUEST --frames PAIR : diagnose two transform sets only",
         "drag-check": "sw drag-check REQUEST --trace TRACE : bidirectional hand-drag evidence and relocation",
         "probe": "sw probe [--home DIR | --app SLDWORKS.exe] : inspect file versions, no CAD access",
+        "package-index": "sw package-index GRAPH --folder DIR --out NEW.json",
+        "package-check": "sw package-check INDEX --folder DIR",
         "manifest": "sw manifest DIR --entry NAME.SLDASM --part NAME.SLDPRT [--part ...]",
         "screen": "sw screen REQUEST : discrete AABB overlap only, no native check",
         "validate": "sw validate JOB --validator SwJob.exe : offline compiled validator",
@@ -89,6 +92,7 @@ def tools():
             "driver_units":["deg","mm","scalar"], "positions":[1,512], "driver_range":[-1e6,1e6],
             "dimensions_mm":[0.01,10000], "holes":[0,256], "clearance_mm_exclusive":1e-8,
             "identifier":"[A-Za-z][A-Za-z0-9_]{0,47}, no reserved file names",
+            "package":"declared graph only, <=1024 CAD files and 1 GiB, see examples/sw/package/README.md",
             "assemblies":"one local flat assembly, 1..1023 parts, <= 1 GiB, no external references",
             "source_dir":"relative to request file or to cwd for stdin",
             "output":"fresh local directory outside source_dir, job.json written last"},
@@ -96,7 +100,7 @@ def tools():
                 "snapshot":"explicit mode=snapshot and distinct _snapshot name only",
                 "acceptance":"input and all followers, limits, release, rebuild, relocation, reverse and return",
                 "insufficient":["drive","zero interference","drag operator return","macro playback","pair alone"],
-                "templates":["examples/sw/motion/rotary.json","examples/sw/motion/rack.json"],
+                "templates":["examples/sw/motion/rotary.json","examples/sw/motion/rack.json","examples/sw/motion/screw.json"],
                 "guide":"examples/sw/motion/README.md","verified":False},
         linkage={"templates":["examples/sw/linkage/slider.json","examples/sw/linkage/rocker.json"],
                  "guide":"examples/sw/linkage/README.md","native_verified":False,

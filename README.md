@@ -4,7 +4,18 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.15.0 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.16.0 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 相比 v0.15.0 的新增功能
+
+| 任务 | 入口与范围 |
+| --- | --- |
+| 交付多层装配 | [整包索引与复核](examples/sw/package/README.md)按实例展开共用子装配，检查缺件、错件及多余文件。原生编辑仍使用原来的平级边界。 |
+| 试验装配和配合 | [受控原生样例](examples/sw/advanced/README.md)使用合成模型。另有 [丝杠离线规划](examples/sw/motion/plan.md)，可分别检查带符号导程、限位和两帧联动。 |
+| 设计双轴承座 | [参数化参考图](examples/sw/carrier/README.md)支持调整尺寸与孔位。原生样例的多特征零件与关联图使用固定尺寸。材料、公差及工艺需另审。 |
+| 验证闭环抗扰 | [Adams Controls 与 Simulink 伺服滑台](examples/adams/servo/README.md)提供闭环与断控对照、逐点复算及损坏数据测试。 |
+
+本版还为 [AEI 小车示例](examples/adams/controls/README.md)增加了可选的输入边沿细分。原生装配在专属视口中通过程序拖动验证了反向半速传动和 1 mm/转螺旋副。人工手拖、跨机重开和任意导程仍需另验。工程图仅供参考，伺服结果只覆盖软件联仿。
 
 ## 第一次运行
 
@@ -29,7 +40,7 @@ python -B -m mechrunbook compare examples/compare-pass.json
 
 ## 在 SOLIDWORKS 中检查和编辑装配
 
-新入口 [`sw live`](examples/sw/live/README.md) 通过本机管道与 C# 插件通信。Agent 可重复查询当前零件或装配的特征、实例和面，核对选择，或在隔离副本上检查普通平级装配、换件和删建配合。配合由 SOLIDWORKS 原生 API 创建，副本不需要随附执行插件。
+[`sw live`](examples/sw/live/README.md) 通过本机管道与 C# 插件通信。Agent 可重复查询当前零件或装配的特征、实例和面，核对选择，或在隔离副本上检查普通平级装配、换件和删建配合。配合由 SOLIDWORKS 原生 API 创建，副本不需要随附执行插件。
 
 先用 `python -B -m mechrunbook sw tools` 查看入口。Windows 上可[离线编译并测试管道](native/addin/IPC.md)。实机调用必须另获授权并使用专属空会话。[同负载对照](examples/sw/live/README.md)用 `sw live-compare` 离线比较插件与外部 COM 的回执。升级后请重新 `inspect` 获取面键。实测构建在 2023 SP5 上完成原生配合编辑、同几何换件及同负载计时。另一独立会话在未加载本插件时用原生拖动 API 驱动四杆并保存重开。**退出仍可能异常。** 未验证人工手拖、通用提速、异形换件或 2024 SP4。
 
@@ -37,7 +48,7 @@ python -B -m mechrunbook compare examples/compare-pass.json
 
 [联仿适配与合成示例](examples/adams/controls/README.md)提供可配置的 AEI 接口和 Level-2 MATLAB S-Function。先用 `adams controls-check MODEL.adm CONFIG.json` 核对变量名、编号和顺序。输入列表编号来自模型的 PINPUT 声明。运行后可追加 `--msg RUN.msg` 查找求解器错误，即使 MATLAB 退出码为零也要检查。
 
-在独立的 Adams 2020 和 MATLAB R2024b 案例中，显式传入正确的输入列表编号消除了 PINPUT/0 报错。本版通用适配器只做了离线验证。联仿需另备匹配的授权软件和接口，本包不含厂商组件。
+在独立的 Adams 2020 和 MATLAB R2024b 案例中，显式传入正确的输入列表编号消除了 PINPUT/0 报错。小车示例已在 Adams 2024.1.1 和 MATLAB R2026b 上测试，使用前请重新编译。三参数调用保留原交换方式，示例传入第四参数 200 启用细分。联仿需另备匹配的授权软件和接口，本包不含厂商组件。
 
 ## 从运动目标推断配合
 

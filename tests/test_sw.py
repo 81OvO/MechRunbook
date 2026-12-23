@@ -48,7 +48,7 @@ class SwTests(unittest.TestCase):
 
     def test_discovery_and_probe_missing_home(self):
         self.assertEqual(set(self.cli("tools")["tools"]),
-                         {"probe", "manifest", "screen", "validate", "execute", "audit", "isolation-test", "motion-plan", "motion-pair", "drag-check", "linkage-plan", "linkage-pose", "linkage-view", "linkage-check",
+                         {"probe", "manifest", "package-index", "package-check", "screen", "validate", "execute", "audit", "isolation-test", "motion-plan", "motion-pair", "drag-check", "linkage-plan", "linkage-pose", "linkage-view", "linkage-check",
                           "mate-list", "mate-add", "mate-prepare", "mate-resolve", "mate-validate",
                           "mate-execute", "mate-audit", "mate-patch", "mate-edit", "mate-diagnose", "mate-pick", "mate-catalog", "mate-compose", "mate-cam-cycle", "mate-train-cycle",
                           "mate-scan", "mate-build", "mate-repair", "mate-from-receipt",

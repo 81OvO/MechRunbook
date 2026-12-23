@@ -2,6 +2,16 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.16.0 预发行版 · 多层装配、关联图纸和机电闭环
+
+- **复杂装配**　[原生样例](examples/sw/advanced/README.md)分层建立支架和传动件。按[目录检查说明](examples/sw/package/README.md)列出直接子实例和图纸引用，交付前用 sw package-index 建索引，接收后用 sw package-check 复核。字节一致后仍需另址重开，检查实际解析路径、配合、放手保持和重建结果。
+- **丝杠**　执行 `python -B -m mechrunbook sw motion-plan examples/sw/motion/screw.json`。检查 Nut 的位移速率为 5/360 mm/度，平台随螺母刚接。该示例是丝杠转动、螺母防转直移的设计，区别于单个螺旋副中同一运动件同时转动和进给。旧 native/motion 模板不能写入该计划。
+- **零件与工程图**　按[参数化图样说明](examples/sw/carrier/README.md)修改轴距和孔位，复核理论体积与孔位。原生样例用于检查实体、特征和模型引用。离线图样的参数变更不会更新原生文件。
+- **机电联仿**　[伺服验证](examples/adams/servo/README.md)采用经过符号核验的轴向力。按匹配的采样周期成对比较闭环与断控结果。先检查宿主退出和求解器日志，再对 CSV 与 REQ 做逐点核算，区分跟踪误差、步长敏感性和数值对照残差。
+- **AEI 输入边沿细分**　0.15.0 提供了端口检查和基本交换。0.16.0 在[小车示例](examples/adams/controls/README.md)中增加可选第四参数。设为 200 且宏步长为 2 ms 时，旧指令保持到边沿前 10 µs。最后一段仍可能提前施加载荷。原三参数调用保持不变。
+
+原生螺旋副的实测示例限定为 1 mm/转。程序在私有视口内拖动输入件，人工手拖与跨机重开仍需复核。工程图仅供参考，伺服结果限于软件联仿。
+
 ## 0.15.0 · 联仿端口核验和装配编辑修复
 
 1. **联仿前核对模型。** 从[合成模型和配置](examples/adams/controls/README.md)开始。复制模板为 `cart_axis.adm`。在项目根目录执行 `python -B -m mechrunbook adams controls-check cart_axis.adm examples/adams/controls/config.json`。示例中输入列表是 17，变量是 31。两种编号对应不同对象。只读取本地文件，不启动外部程序。

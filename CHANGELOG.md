@@ -2,6 +2,17 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.16.0 预发行版 · 多层装配与机电闭环 / Pre-release · Nested assemblies and motor feedback
+
+- 增加多层装配交付索引、丝杠导程与行程检查、原生零件及装配实验、关联工程图和可调双轴承座参考图。
+- 在 0.15.0 的端口适配基础上新增可选 AEI 输入边沿细分和独立求解对照模板。新增带电机反电动势、输入限幅、延迟位置反馈及载荷扰动的闭环试验，使用有符号轴向力复核。
+- Added nested package checks, signed screw travel, native CAD examples and a parameterized reference drawing.
+- Extended the v0.15.0 AEI adapter with optional input transition refinement and a standalone solver comparison template. Added a DC motor and load-disturbance experiment with signed force readback and paired closed-loop and disabled-controller traces.
+
+原生样例限于固定尺寸和 1 mm/转螺旋副。程序驱动的视口测试与软件联仿均有适用范围，退出异常风险仍在。详见[装配验证](examples/sw/advanced/README.md)和[伺服验证](examples/adams/servo/README.md)。
+
+The native examples use fixed dimensions and a 1 mm/rev lead. Viewport tests and software co-simulation cover the example conditions only. Shutdown issues remain possible.
+
 ## v0.15.0 · 联仿端口与装配编辑修复 / Co-simulation ports and assembly fixes
 
 - 新增可配置的 [Adams Controls 与 Simulink 接口](examples/adams/controls/README.md)和 `adams controls-check`。显式选择输入列表，核对变量名及顺序，离线检查 MSG 中的 PINPUT/0 和求解器错误。通用适配器仅完成离线测试。

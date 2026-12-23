@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "roots": ["Drive.SLDASM"],
+  "assemblies": {
+    "Drive.SLDASM": {
+      "Front-1": "frame/Frame.SLDASM",
+      "Back-1": "frame/Frame.SLDASM",
+      "Spindle-1": "Spindle.SLDPRT"
+    },
+    "frame/Frame.SLDASM": {
+      "Left-1": "frame/座.SLDPRT",
+      "Right-1": "frame/座.SLDPRT"
+    }
+  },
+  "drawings": {"views/Frame.SLDDRW": ["frame/Frame.SLDASM"]}
+}

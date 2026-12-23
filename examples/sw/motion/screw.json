@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "name": "LeadScrew",
+  "base": "Frame",
+  "input": "Spindle",
+  "travel_deg": [-120, 120],
+  "angle_tol_deg": 0.05,
+  "length_tol_mm": 0.005,
+  "parts": [
+    {"id": "Spindle", "kind": "revolute", "axis": [0, 0, 1]},
+    {"id": "Nut", "kind": "screw", "parent": "Spindle", "axis": [0, 0, 1],
+     "lead_mm_per_rev": 5, "limits_mm": [-2, 2]},
+    {"id": "Platform", "kind": "rigid", "parent": "Nut"}
+  ]
+}

@@ -60,6 +60,13 @@ runtime/
 *.cer
 *.reg
 *.local.*
+# Add-in session descriptors, per-request audits and local comparison runs
+session.json
+session.json.new
+controller-*.jsonl
+server.jsonl
+*.reply.json
+.pending-*/
 .vscode/
 .idea/
 .venv/

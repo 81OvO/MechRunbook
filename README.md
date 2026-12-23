@@ -4,7 +4,7 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.13.0 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**0.14.0 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
 
 ## 第一次运行
 
@@ -26,6 +26,12 @@ python -B -m mechrunbook compare examples/compare-pass.json
 | [compare.json](examples/compare.json) | 1 | 0.020 mm | 0.005 mm | FAIL | 1 |
 
 把命令末尾的文件名换成 `compare.json` 即可复现越界。比较前请确认两列的物理量、基准、采样时刻和顺序一致。
+
+## 在 SOLIDWORKS 中检查和编辑装配
+
+新入口 [`sw live`](examples/sw/live/README.md) 通过本机管道与 C# 插件通信。Agent 可重复查询当前零件或装配的特征、实例和面，核对选择，或在隔离副本上检查普通平级装配、换件和删建配合。配合由 SOLIDWORKS 原生 API 创建，副本不需要随附执行插件。
+
+先用 `python -B -m mechrunbook sw tools` 查看入口。Windows 上可[离线编译并测试管道](native/addin/IPC.md)。实机调用必须另获授权并使用专属空会话。[同负载对照](examples/sw/live/README.md)用 `sw live-compare` 离线比较插件与外部 COM 的回执。本版只做接口编译和离线验证。尚未测得实际提速，也未验证无插件客户端的重开与手拖联动。
 
 ## 从运动目标推断配合
 

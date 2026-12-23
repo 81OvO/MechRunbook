@@ -77,8 +77,9 @@ def main():
             group = result["tool"]
             result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)
             if group == "sw":
-                result.update(mode="lab" if op in ("execute","mate-execute") else "offline",
-                              native_status="UNVERIFIED" if op in ("execute","mate-execute") else "NOT_RUN")
+                active = op in ("execute", "mate-execute", "live")
+                result.update(mode="lab" if active else "offline",
+                              native_status="UNVERIFIED" if active else "NOT_RUN")
     print(json.dumps(result, ensure_ascii=True, allow_nan=False))
     return {"FAIL": 1, "INTERFERENCE": 1, "ERROR": 2, "UNVERIFIED": 3}.get(result["status"], 0)
 

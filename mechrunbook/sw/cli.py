@@ -6,16 +6,19 @@ from ..artifacts import _read, decode
 from . import motion_plan, motion_pair, drag_check, JOBS, manifest, prepare, probe, screen, tools
 from .validation import local, require
 from .environment import APP_HELP
-from . import planner_tools, readback_tools
+from . import live_compare as compare_runs
+from . import planner_tools, readback_tools, live_tools
 from . import joint_tools, train_tools, cycle_tools, compose_tools, pick_tools, diagnose_tools, edit_tools, mates, mate_host, native, linkage_plan, linkage_pose, linkage_view, linkage_check
 
 
 def register(commands):
     group = commands.add_parser("sw", allow_abbrev=False,
         help="SolidWorks preparation, checks and controlled execution with approval",
-        description="Only execute and mate-execute can start CAD. Both require explicit approval and an exclusive controlled session.")
+        description="Only execute and mate-execute can start CAD. Both require explicit approval and an exclusive controlled session. Live can contact an opted-in session.")
     sub = group.add_subparsers(dest="operation", required=True)
+    live_tools.register(sub)
     native.register(sub)
+    compare_runs.register(sub)
     mates.register(sub)
     mate_host.register(sub)
     edit_tools.register(sub)
@@ -77,6 +80,10 @@ def register(commands):
 
 def dispatch(args):
     op = args.operation
+    if op in live_tools.COMMANDS:
+        return live_tools.dispatch(args)
+    if op == "live-compare":
+        return compare_runs.compare_live(args.pair)
     if op in planner_tools.COMMANDS:
         return planner_tools.dispatch(args)
     if op in readback_tools.COMMANDS:

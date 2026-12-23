@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.14.0 · 进程内执行和副本编辑 / In-process execution and copy editing
+
+- `sw live` 通过本地管道将请求排到 SOLIDWORKS 主线程。新增文档事件与缓存失效、按实例选面、分组重建、普通平级装配副本的换件与删建原生配合。保留原有独立宿主和审计入口。
+- `sw live-compare` 离线核对同输入的插件与外部 COM 回执，分别汇总操作、阶段和控制端耗时。只完成接口编译和离线验证，实机性能、退出、客户端重开手拖和 2024 SP4 待验证。
+- `sw live` queues local pipe requests on the SOLIDWORKS main thread. Inspect active documents, invalidate cached geometry on changes, select occurrence faces, schedule rebuilds and edit a staged flat assembly with native mates. The existing lab and audit commands remain available.
+- `sw live-compare` reviews paired add-in and external COM receipts offline. Build and offline checks only. Timing, shutdown, reopening and dragging without the add-in, and 2024 SP4 require live verification.
+
 ## v0.13.0 · 自动装配规划、修复与回读 / Mate inference, repair and readback
 
 - 新增 `sw mate-plan` 和 `sw mate-autofix`。基于实例几何、初始位姿与独立运动目标推断支承、导向、闭链和传动关系，或在有限候选中查找局部修复。附双输入装配和损坏草稿。

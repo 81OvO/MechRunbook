@@ -4,7 +4,7 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.13.0 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**0.14.0 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
 
 ## Try it offline
 
@@ -19,6 +19,12 @@ python -B -m mechrunbook compare examples/compare-pass.json
 ~~~
 
 The [sample](examples/compare-pass.json) compares measurements in mm against references in cm. The largest difference occurs at index 1 and equals the 5 µm limit. Expect `PASS` and exit code 0. Substitute [compare.json](examples/compare.json) to get a 0.020 mm difference, `FAIL` and exit code 1. Inputs must share a physical quantity, datum and sample order.
+
+## Inspect and edit an existing assembly
+
+[`sw live`](examples/sw/live/README.md) connects to a dedicated C# add-in over a local named pipe. Query the active part or assembly, check face selections by occurrence, or inspect a flat assembly in an isolated copy. Edits can replace a part, remove mates and add native mates in order. The saved assembly uses native SOLIDWORKS features. The add-in is an authoring tool.
+
+Start with `python -B -m mechrunbook sw tools` and the [offline Windows build and IPC test](native/addin/IPC.md). Real use requires a separately authorized, exclusive session. Use `sw live-compare` to review matched add-in and external COM runs offline. This release has passed compilation and offline checks only. Runtime performance and manual dragging after reopening without the add-in remain unverified.
 
 ## Infer mates from motion targets
 

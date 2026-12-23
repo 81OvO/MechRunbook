@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 
 from .. import __version__
+from . import live as live_tools
+from .live import live
 from . import mates, mate_host, mate_edit as edit_tools
 from .mate_edit import mate_edit, mate_patch
 from . import mate_diagnose as diagnose_tools
@@ -28,6 +30,7 @@ from .mate_host import mate_validate, mate_execute, mate_audit
 from .motion import motion_plan, motion_pair, drag_check
 from .linkage_tools import linkage_plan, linkage_pose, linkage_view, linkage_check
 from .environment import inspect_install
+from .live_compare import compare_live, COMMANDS as COMPARE_TOOLS
 from .files import copy_set, read_set, validate_assembly
 from .geometry import dxf, overlap, plate
 from .validation import fields, new_output, require
@@ -49,6 +52,8 @@ def _schema(request):
 def tools():
     """Return the command catalog without touching any installation."""
     return _result("tools", tools={
+        **COMPARE_TOOLS,
+        **live_tools.COMMANDS,
         **mates.COMMANDS, **mate_host.COMMANDS, **edit_tools.COMMANDS, **diagnose_tools.COMMANDS, **pick_tools.COMMANDS,
         **planner_tools.COMMANDS, **readback_tools.COMMANDS,
         **compose_tools.COMMANDS, **joint_tools.COMMANDS, **cycle_tools.COMMANDS, **train_tools.COMMANDS,
@@ -112,7 +117,8 @@ def tools():
                "native_verified":False, "client_drag_verified":False},
         drag_api="API-only evidence is UNVERIFIED. Inspect record_status and issues separately.",
         native="PREPARED only prepares input. No native generation, inspection, drive or interference result.",
-        documentation={"examples":"examples/sw/README.md","native":"native/README.md"},
+        documentation={"examples":"examples/sw/README.md","native":"native/README.md",
+                       "live":"examples/sw/live/README.md"},
         offline_validator={"usage":"SwJob.exe --validate PATH_TO_JOB.JSON",
                            "build":"native/Build.ps1 -ValidatorOnly -Out NEW_DIR",
                            "scope":"contract and file bytes only, no COM"},

@@ -52,7 +52,7 @@ class SwTests(unittest.TestCase):
                           "mate-list", "mate-add", "mate-prepare", "mate-resolve", "mate-validate",
                           "mate-execute", "mate-audit", "mate-patch", "mate-edit", "mate-diagnose", "mate-pick", "mate-catalog", "mate-compose", "mate-cam-cycle", "mate-train-cycle",
                           "mate-scan", "mate-build", "mate-repair", "mate-from-receipt",
-                          "mate-plan", "mate-autofix", "mate-readback", *sw.JOBS})
+                          "mate-plan", "mate-autofix", "mate-readback", "live", "live-compare", *sw.JOBS})
         probe = self.cli("probe", "--home", self.root/"absent")
         self.assertEqual(probe["status"], "OK")
         self.assertFalse(probe["available"])

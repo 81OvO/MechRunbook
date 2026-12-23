@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "joints": [
+    {
+      "id": "Input",
+      "kind": "revolute",
+      "a": "Base",
+      "b": {
+        "file": "ShortBar.SLDPRT",
+        "origin_mm": [
+          0,
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "id": "Output",
+      "kind": "revolute",
+      "a": "Base",
+      "b": "Output"
+    },
+    {
+      "id": "Transmission",
+      "kind": "gear",
+      "a": "Input",
+      "b": "Output",
+      "numerator": 2,
+      "denominator": 1,
+      "reverse": "auto",
+      "hints": {
+        "a": {
+          "through_mm": [
+            5,
+            5,
+            5
+          ]
+        },
+        "b": {
+          "through_mm": [
+            85,
+            5,
+            5
+          ]
+        }
+      }
+    }
+  ]
+}

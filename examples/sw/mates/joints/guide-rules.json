@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "joints": [
+    {
+      "id": "Rail",
+      "kind": "prismatic",
+      "a": "Bed",
+      "b": "Shoe"
+    },
+    {
+      "id": "Travel",
+      "kind": "limit_distance",
+      "a": "Bed",
+      "b": "Shoe",
+      "distance_mm": 20,
+      "min_mm": 5,
+      "max_mm": 90,
+      "flip": 0,
+      "hints": {
+        "a": {
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

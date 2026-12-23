@@ -1,0 +1,670 @@
+{
+  "schema": 1,
+  "joints": [
+    {
+      "id": "SeatWallLeft",
+      "kind": "coincident",
+      "a": "Bed",
+      "b": "Wall",
+      "hints": {
+        "a": {
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        "b": {
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "SeatWallFront",
+      "kind": "coincident",
+      "a": "Bed",
+      "b": "Wall",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        "b": {
+          "direction": [
+            0,
+            -1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "SeatWallBase",
+      "kind": "coincident",
+      "a": "Bed",
+      "b": "Wall",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "InputBearing",
+      "kind": "revolute",
+      "a": "Wall",
+      "b": "Input",
+      "hints": {
+        "a": {
+          "direction": [
+            1,
+            0,
+            0
+          ],
+          "radius_mm": 4,
+          "through_mm": [
+            0,
+            35,
+            26
+          ]
+        },
+        "b": {
+          "direction": [
+            1,
+            0,
+            0
+          ],
+          "radius_mm": 4
+        },
+        "seat_a": {
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        "seat_b": {
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "OutputBearing",
+      "kind": "revolute",
+      "a": "Bed",
+      "b": "Output",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 4,
+          "through_mm": [
+            72,
+            75,
+            0
+          ]
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 4
+        },
+        "seat_a": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        "seat_b": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "WormLock",
+      "kind": "concentric_locked",
+      "a": "Input",
+      "b": "Worm",
+      "hints": {
+        "a": {
+          "direction": [
+            1,
+            0,
+            0
+          ],
+          "radius_mm": 4
+        },
+        "b": {
+          "direction": [
+            1,
+            0,
+            0
+          ],
+          "radius_mm": 4
+        }
+      }
+    },
+    {
+      "id": "WormLevel",
+      "kind": "distance",
+      "distance_mm": 54,
+      "flip": "auto",
+      "a": "Bed",
+      "b": "Worm",
+      "hints": {
+        "a": {
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        "b": {
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "WheelLock",
+      "kind": "concentric_locked",
+      "a": "Output",
+      "b": "Wheel",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 4
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 4
+        }
+      }
+    },
+    {
+      "id": "WheelLevel",
+      "kind": "distance",
+      "distance_mm": 20,
+      "flip": "auto",
+      "a": "Bed",
+      "b": "Wheel",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "CrossDrive",
+      "kind": "worm_gear",
+      "numerator": 1,
+      "denominator": 30,
+      "reverse": "auto",
+      "a": "Worm",
+      "b": "Wheel",
+      "hints": {
+        "a": {
+          "direction": [
+            1,
+            0,
+            0
+          ],
+          "radius_mm": 10
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 29.5
+        }
+      }
+    },
+    {
+      "id": "Cam1Lock",
+      "kind": "concentric_locked",
+      "a": "Output",
+      "b": "Cam1",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 4
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 4
+        }
+      }
+    },
+    {
+      "id": "Cam1Level",
+      "kind": "distance",
+      "distance_mm": 42,
+      "flip": "auto",
+      "a": "Bed",
+      "b": "Cam1",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "Height1",
+      "kind": "distance",
+      "distance_mm": 51.0,
+      "flip": "auto",
+      "a": "Bed",
+      "b": "Slide1",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "Track1",
+      "kind": "distance",
+      "distance_mm": 68.0,
+      "flip": "auto",
+      "a": "Bed",
+      "b": "Slide1",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        "b": {
+          "direction": [
+            0,
+            -1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "Post1",
+      "kind": "shaft_hub",
+      "a": "Slide1",
+      "b": "Pin1",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 2.5
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 2.5
+        },
+        "seat_a": {
+          "direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        "seat_b": {
+          "direction": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "Sleeve1",
+      "kind": "shaft_hub",
+      "a": "Pin1",
+      "b": "Roller1",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 2.5
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 2.5
+        },
+        "seat_a": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        "seat_b": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "Follower1",
+      "kind": "cam_follower",
+      "a": "Cam1",
+      "b": "Roller1",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 5
+        }
+      }
+    },
+    {
+      "id": "Cam2Lock",
+      "kind": "concentric_locked",
+      "a": "Output",
+      "b": "Cam2",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 4
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 4
+        }
+      }
+    },
+    {
+      "id": "Cam2Level",
+      "kind": "distance",
+      "distance_mm": 62,
+      "flip": "auto",
+      "a": "Bed",
+      "b": "Cam2",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "Height2",
+      "kind": "distance",
+      "distance_mm": 71.0,
+      "flip": "auto",
+      "a": "Bed",
+      "b": "Slide2",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "Track2",
+      "kind": "distance",
+      "distance_mm": 68.0,
+      "flip": "auto",
+      "a": "Bed",
+      "b": "Slide2",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        "b": {
+          "direction": [
+            0,
+            -1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "Post2",
+      "kind": "shaft_hub",
+      "a": "Slide2",
+      "b": "Pin2",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 2.5
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 2.5
+        },
+        "seat_a": {
+          "direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        "seat_b": {
+          "direction": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "Sleeve2",
+      "kind": "shaft_hub",
+      "a": "Pin2",
+      "b": "Roller2",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 2.5
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 2.5
+        },
+        "seat_a": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        "seat_b": {
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "Follower2",
+      "kind": "cam_follower",
+      "a": "Cam2",
+      "b": "Roller2",
+      "hints": {
+        "a": {
+          "direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        "b": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 5
+        }
+      }
+    }
+  ]
+}

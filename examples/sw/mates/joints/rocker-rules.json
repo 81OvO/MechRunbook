@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "joints": [
+    {
+      "id": "O",
+      "kind": "revolute",
+      "a": "Base",
+      "b": "Crank"
+    },
+    {
+      "id": "D",
+      "kind": "revolute",
+      "a": "Base",
+      "b": "Rocker"
+    },
+    {
+      "id": "A",
+      "kind": "revolute",
+      "a": "Crank",
+      "b": "Coupler"
+    },
+    {
+      "id": "B_axis",
+      "kind": "concentric",
+      "a": "Rocker",
+      "b": "Coupler"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "joints": [
+    {
+      "id": "Transmission",
+      "kind": "gear",
+      "a": "Input",
+      "b": "Output",
+      "numerator": 2,
+      "denominator": 1,
+      "reverse": "auto",
+      "hints": {
+        "a": {
+          "through_mm": [
+            5,
+            5,
+            5
+          ]
+        },
+        "b": {
+          "through_mm": [
+            85,
+            5,
+            5
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.12.0 · 实例选面和配合修复 / Occurrence selection and mate repair
+
+- 新增 `sw mate-scan`、`sw mate-build`、`sw mate-repair` 和 `sw mate-from-receipt`。可按装配坐标搜索、按关节和独立运动要求生成作业、修复请求并从可信回执复用已有目录。示例覆盖共用零件的四杆、导轨、齿轮和双凸轮。
+- 新命令只在离线准备阶段工作。公开的原生宿主和审计判据保持不变。独立试验中存在机械配合读数差异、关闭异常和清理超时。2024 SP4 仍待目标环境验证。
+- Added `sw mate-scan`, `sw mate-build`, `sw mate-repair` and `sw mate-from-receipt`. Search by occurrence and geometry, build jobs from joint rules and independent motion targets, correct a request or reuse a catalog from trusted receipts.
+- These commands operate offline. Native execution and strict audit checks are unchanged. Separate field trials encountered mechanical mate readback differences, abnormal shutdown and cleanup timeouts. Validation on 2024 SP4 remains pending.
+
 ## v0.11.0 · 径向凸轮与交错轴 / Radial cams and crossed axes
 
 - 新增基于滚子节曲线的径向凸轮、样条外侧壁选择及交错轴传动。双工位样例演示同文件的不同实例、停歇和独立滚子自转。mate-train-cycle 输出各轴和滑块的同步位移。原生代码仅编译，尚未实机验证。

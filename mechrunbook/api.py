@@ -27,7 +27,7 @@ def tools(*, registry=None):
         "tool": "tools", "status": "OK", "version": __version__, "schema": 1,
         "tools": {
             "tools": "tools",
-            "sw": "sw tools -> native instance and face mates, planar linkage poses and previews, movable assembly planning, hand-drag checks, preparation, controlled execution and audit",
+            "sw": "sw tools -> instance and geometry search, joint planning and repair, native face mates, planar linkage poses and previews, movable assembly planning, hand-drag checks, preparation, controlled execution and audit",
             "adams": "adams tools -> planar mechanism models, Adams Solver runs and measured traces",
             "compare": "compare SERIES -> stdout only, no solver or files required",
             "solve": "solve INPUT --out NEW_DIR -> solved.json",

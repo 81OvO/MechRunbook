@@ -4,7 +4,7 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.11.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**0.12.0 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
 
 ## Try it offline
 
@@ -19,6 +19,19 @@ python -B -m mechrunbook compare examples/compare-pass.json
 ~~~
 
 The [sample](examples/compare-pass.json) compares measurements in mm against references in cm. The largest difference occurs at index 1 and equals the 5 µm limit. Expect `PASS` and exit code 0. Substitute [compare.json](examples/compare.json) to get a 0.020 mm difference, `FAIL` and exit code 1. Inputs must share a physical quantity, datum and sample order.
+
+## Prepare a four-bar assembly offline
+
+Three occurrences share one long-bar file. Inspect the base and crank, then use the joint rules and independent motion targets to prepare all seven mates.
+
+~~~sh
+python -B -m mechrunbook sw mate-scan examples/sw/mates/joints/rocker-discover.json --between Base Crank
+python -B -m mechrunbook sw mate-build examples/sw/mates/joints/rocker-discover.json --rules examples/sw/mates/joints/rocker-rules.json --intent examples/sw/mates/joints/rocker-intent.json --out work/rocker-demo
+~~~
+
+Expect four occurrences, seven mates and one instantaneous degree of freedom. Inspect `work/rocker-demo/report.json` and `work/rocker-demo/job/job.json`. Use a new directory for every run. `PREPARED` describes an offline job. Native creation and motion require separate verification.
+
+Use `sw mate-repair` for a targeted correction and `sw mate-from-receipt` to bind a trusted catalog to the saved files. [Joint examples](examples/sw/mates/joints/README.md) include gear direction, slide guidance and repeated occurrences. Supply the initial poses, connections and motion targets. Ambiguous geometry stops the operation.
 
 ## Give an agent one question
 
@@ -59,13 +72,13 @@ The offline suite passed on Python 3.12. Two Adams 2024.1.1 runs were cross-chec
 
 We recommend SOLIDWORKS 2023 SP5 and 2024 SP4. You can try other releases. Run `python -B -m mechrunbook sw probe` to inspect installed versions. Use [Test-SwBuild.ps1](native/Test-SwBuild.ps1) with -App and a fresh -Out directory to compile all five targets and run offline checks without starting CAD. This build was compiled against the 2023 SP5 interop library. Compilation and operation on a 2024 SP4 installation remain unverified.
 
-The crossed-axis example uses a 1-start worm and a 30-tooth wheel represented by smooth envelopes and a native gear mate. Two instances of one generated radial cam drive guided rollers 90 degrees apart. The offline model predicts approximately 6 mm of stroke per slide. Each track must have a single outer spline face. Actual contact, direction, reopening and direct client dragging remain unverified.
+The crossed-axis example uses a 1-start worm and a 30-tooth wheel represented by smooth envelopes and a native gear mate. Two instances of one generated radial cam drive guided rollers 90 degrees apart. The offline model predicts approximately 6 mm of stroke per slide. Each track must have a single outer spline face. The example does not model tooth loads, efficiency or self-locking.
 
 The two-stage reducer turns the eccentric disk once per six input turns. The translating follower travels 8.107 mm between extremes. The example locks the roller to its pin. The cycle assumes maintained external contact between two circular rims and a straight guide. A separate 143-instance gear train passed offline checks. Client behavior, persistence and interference remain unverified.
 
-The two-rack example has six instances and twelve mates. Offline checks predict 2.5 mm of output travel per 1 mm of input. Native edge selection, solver direction and persistence still require testing on the client.
+The two-rack example has six occurrences and twelve mates. The expected displacement gain is +2.5. Check signed travel and shaft rotation independently of the reversal flag.
 
-A separate 0.7.0-based test build moved the four-bar mechanism through a full turn in each direction on 2023 SP5. It saved a new pose, reopened the copy and moved it again. **The session ended in ERROR/2** with heap corruption at shutdown. Manual dragging, clearance throughout the path and the other three mechanisms still need live verification.
+**Field observations and limitations.** A separate test build on 2023 SP5 used automated viewport input after saving, relocating and reopening the models. It showed both cam-driven slides moving, both racks travelling in the same direction at different speeds and full crank turns in each direction. Replacing one seat in a managed four-bar copy preserved the other mates. The test build used its own readback handling. Ratio order, reversal flags and cam alignment can differ from their input values. This release retains strict native checks and can reject those readings or extended receipts. Both four-bar sessions ended in ERROR/2 during shutdown. Manual dragging, continuous clearance and safe shutdown remain unverified.
 
 Native execution requires separately licensed software. Read the [native component guide](native/README.md) first. Earlier runs encountered shutdown and cleanup failures. Stop on abnormal exit and preserve the evidence. Never retry automatically.
 

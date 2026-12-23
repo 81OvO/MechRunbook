@@ -9,6 +9,8 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
+| 按实例和几何搜索关节，按目标运动准备配合 | 读[关节示例](../../../examples/sw/mates/joints/README.md)，用 `sw mate-scan` 查候选，以 `sw mate-build` 结合规则与独立运动目标。歧义时补充几何条件 |
+| 局部修复配合或复用可信回执 | `sw mate-repair` 生成修订作业或准备受管副本，`sw mate-from-receipt` 绑定已有零件和目录。核对输入摘要、保留项及改动项，区分离线准备和实际修改 |
 | 组装零件、查找几何面或添加原生 Mate | 先读[零件实例与配合](../../../examples/sw/mates/README.md)。用 sw mate-add 逐件、逐项建立请求，sw mate-resolve 检查候选面，sw mate-prepare 准备受控零件集，sw mate-validate 核对设计自由度 |
 | 只看某一曲柄角、交互简图、闭环配合或联动记录 | 按需选 `sw linkage-pose`、`sw linkage-view`、`sw linkage-plan` 或 `sw linkage-check`。见[独立调用示例](../../../examples/sw/linkage/README.md) |
 | 需要准备 SolidWorks 作业或了解可用范围 | `sw tools` 返回工具目录，`sw probe` 只读本机元数据。查看[作业示例](../../../examples/sw/README.md) |

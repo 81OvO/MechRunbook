@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "operation": "discover",
+  "name": "GearedIndicators",
+  "base": "Base",
+  "parts": [
+    {
+      "file": "LongBar.SLDPRT",
+      "plate": {
+        "width_mm": 90,
+        "height_mm": 10,
+        "thickness_mm": 5,
+        "holes": [
+          {
+            "x_mm": 5,
+            "y_mm": 5,
+            "diameter_mm": 4
+          },
+          {
+            "x_mm": 85,
+            "y_mm": 5,
+            "diameter_mm": 4
+          }
+        ]
+      }
+    },
+    {
+      "file": "ShortBar.SLDPRT",
+      "plate": {
+        "width_mm": 30,
+        "height_mm": 10,
+        "thickness_mm": 5,
+        "holes": [
+          {
+            "x_mm": 5,
+            "y_mm": 5,
+            "diameter_mm": 4
+          },
+          {
+            "x_mm": 25,
+            "y_mm": 5,
+            "diameter_mm": 4
+          }
+        ]
+      }
+    }
+  ],
+  "instances": [
+    {
+      "id": "Base",
+      "file": "LongBar.SLDPRT",
+      "origin_mm": [
+        0.0,
+        0.0,
+        0
+      ],
+      "rotation": [
+        1.0,
+        0.0,
+        0,
+        -0.0,
+        1.0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Input",
+      "file": "ShortBar.SLDPRT",
+      "origin_mm": [
+        0.0,
+        0.0,
+        5
+      ],
+      "rotation": [
+        1.0,
+        0.0,
+        0,
+        -0.0,
+        1.0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Output",
+      "file": "ShortBar.SLDPRT",
+      "origin_mm": [
+        80.0,
+        0.0,
+        5
+      ],
+      "rotation": [
+        1.0,
+        0.0,
+        0,
+        -0.0,
+        1.0,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "mates": []
+}

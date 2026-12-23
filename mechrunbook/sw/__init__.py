@@ -11,6 +11,8 @@ from . import mate_diagnose as diagnose_tools
 from .mate_diagnose import mate_diagnose
 from . import mate_pick as pick_tools
 from .mate_pick import mate_pick
+from . import mate_compose as compose_tools
+from .mate_compose import mate_catalog, mate_compose
 from .mates import mate_add, mate_list, mate_prepare, mate_resolve, mate_insert
 from .mate_host import mate_validate, mate_execute, mate_audit
 from .motion import motion_plan, motion_pair, drag_check
@@ -38,6 +40,7 @@ def tools():
     """Return the command catalog without touching any installation."""
     return _result("tools", tools={
         **mates.COMMANDS, **mate_host.COMMANDS, **edit_tools.COMMANDS, **diagnose_tools.COMMANDS, **pick_tools.COMMANDS,
+        **compose_tools.COMMANDS,
         "linkage-plan": "sw linkage-plan REQUEST [--out NEW_DIR] : full-turn slider crank or upper four-bar",
         "linkage-pose": "sw linkage-pose REQUEST --phase DEG : solve one planar pose",
         "linkage-view": "sw linkage-view REQUEST --out NEW_DIR : interactive offline preview",
@@ -83,8 +86,9 @@ def tools():
                  "guide":"examples/sw/linkage/README.md","native_verified":False,
                  "axis":"Z","phase":"unwrapped degrees","mode":"movable"},
         mates={"kinds":list(mates.KINDS), "templates":["examples/sw/mates/rocker.json","examples/sw/mates/discover.json","examples/sw/mates/gear.json","examples/sw/mates/guide.json","examples/sw/mates/laminated.json","examples/sw/mates/extra/hub.json","examples/sw/mates/extra/gear_pair.json"],
+               "composition":"examples/sw/mates/transmission/README.md",
                "guide":"examples/sw/mates/README.md", "native":"native/mates/README.md",
-               "scope":"new flat assemblies and managed copies, actual plane and cylinder face pairs, no implicit lock",
+               "scope":"new flat assemblies and managed copies, plane, cylinder and straight-edge references, rotation locks require explicit selection",
                "native_verified":False, "client_drag_verified":False},
         drag_api="API-only evidence is UNVERIFIED. Inspect record_status and issues separately.",
         native="PREPARED only prepares input. No native generation, inspection, drive or interference result.",

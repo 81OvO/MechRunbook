@@ -4,7 +4,7 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.8.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**0.9.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
 
 ## 第一次运行
 
@@ -48,6 +48,7 @@ python -B -m mechrunbook sw linkage-pose examples/sw/linkage/slider.json --phase
 | 复用已有解，试验新限值 | `check` | [原限值](examples/limits.json) · [收窄限值](examples/narrow.json) |
 | 将已有判定导出为 HTML 和 CSV | `report` | [报告和文件约定](GUIDE.md) |
 | 绘制可交互的机构简图 | `sw linkage-view` | [平面连杆](examples/sw/linkage/README.md) |
+| 按轴线、端面和直边组合配合 | `sw mate-catalog`、`sw mate-compose` | [双齿条传动](examples/sw/mates/transmission/README.md) |
 | 编辑装配副本、检查选点和传动关系 | `sw mate-patch`、`sw mate-edit`、`sw mate-pick`、`sw mate-diagnose` | [使用指南](GUIDE.md) · [错误传动示例](examples/sw/mates/diagnostics/README.md) |
 | 检查配合、自由度与联动证据 | `sw mate-list`、`sw drag-check` | [装配示例](examples/sw/mates/README.md) · [运动验收](examples/sw/motion/README.md) |
 | 生成 Adams 模型或复核已有求解结果 | `adams build`、`adams check` | [Adams 示例](examples/adams/README.md) |
@@ -67,6 +68,7 @@ python -B -m mechrunbook run examples/batch.json --out work/demo
 | Python 核心 | Python 3.12 离线单元测试通过 | `PASS` 仅覆盖输入中指定的判据 |
 | Adams 2024.1.1 | 两种平面机构共 722 个采样点完成实算与交叉复核 | 实际调用求解器需要本地安装和授权 |
 | SOLIDWORKS 版本 | 推荐 2023 SP5 和 2024 SP4，可指定其他正式版本。先用 `sw probe` 检查安装，再做[离线构建](native/README.md) | 本版使用 2023 SP5 接口库编译。2024 SP4 未在目标安装编译或实测 |
+| 双齿条传动 | 六个实例、十二项配合。输入 1 mm 时，名义输出 2.5 mm。选边、锁转和方向反例已离线核对 | 原生宿主已编译，实际选边、方向和重开待验证 |
 | 四杆机构 | 基于 0.7.0 的独立验收构建在 2023 SP5 上测得正反转各超过一圈，另存后重开可继续拖动 | **现场 ERROR/2**。应用关闭时出现堆损坏。普通用户手拖、全程干涉及其他三种机构的实机结果待验证 |
 
 原生作业涉及本机工程软件。运行前阅读[原生组件说明](native/README.md)和[装配宿主说明](native/mates/README.md)。曾出现退出异常和清理超时，遇到异常请停止并保留记录，勿自动重试。仓库不附带商业软件、商业授权文件或私有模型。

@@ -14,6 +14,7 @@ namespace MechRunbook.Native {
         public readonly Dictionary<string,string> Names=new Dictionary<string,string>();
         public readonly List<Step> Before=new List<Step>();
         public bool Editing {get{return EditFiles.Count!=0;}}
+        public bool NeedsLines {get{return Operation=="discover" || Steps.Concat(Before).Any(s=>s.Kind=="rack_pinion");}}
         internal static bool Same(Step a,Step b){return Job.Json(a)==Job.Json(b);}
         void ReadEdit(object raw){
             Job.Need(Operation=="assemble","cannot edit a discovery");
@@ -70,13 +71,15 @@ namespace MechRunbook.Native {
             var d=ObjectValue(value);
             var fields=new List<string>{"instance","surface","point_mm","direction"};
             if(shape=="cylinder")fields.Add("radius_mm");
-            if(d.ContainsKey("area_mm2"))fields.Add("area_mm2");
+            if(shape=="line")fields.Add("length_mm");
+            else if(d.ContainsKey("area_mm2"))fields.Add("area_mm2");
             Job.Obj(d,fields.ToArray());
             var r=new SurfaceRef{Instance=Job.Id(d["instance"]),Surface=shape,
                 Point=Vector(d["point_mm"],3,1e5),Direction=Vector(d["direction"],3,2)};
             Job.Need(Equals(d["surface"],shape)&&Parts.Any(i=>i.Id==r.Instance),"wrong surface or unknown instance");
             Geometry.Unit(r.Direction);
             if(shape=="cylinder")r.Radius=Positive(d["radius_mm"],1e5);
+            if(shape=="line")r.Length=Positive(d["length_mm"],1e5);
             if(d.ContainsKey("area_mm2"))r.Area=Positive(d["area_mm2"],1e12);
             return r;
         }
@@ -89,7 +92,10 @@ namespace MechRunbook.Native {
                 case "gear":
                     fields.AddRange(new[]{"numerator","denominator","reverse"});
                     shape="cylinder";break;
-                case "concentric":shape="cylinder";break;
+                case "rack_pinion":
+                    fields.AddRange(new[]{"pitch_diameter_mm","reverse"});
+                    shape="line";break;
+                case "concentric":case "concentric_locked":shape="cylinder";break;
                 case "parallel":case "coincident":break;
                 case "distance":case "limit_distance":
                     fields.AddRange(new[]{"distance_mm","flip"});
@@ -97,11 +103,15 @@ namespace MechRunbook.Native {
                     break;
                 default:throw new InvalidDataException("unsupported mate kind");
             }
-            if(s.Kind!="gear")fields.Add("alignment");
+            if(s.Kind!="gear" && s.Kind!="rack_pinion")fields.Add("alignment");
             Job.Obj(d,fields.ToArray());
-            s.A=ReadRef(d["a"],shape);s.B=ReadRef(d["b"],shape);
+            s.A=ReadRef(d["a"],shape);s.B=ReadRef(d["b"],s.Kind=="rack_pinion"?"cylinder":shape);
             Job.Need(s.A.Instance!=s.B.Instance,"self mate");
-            if(s.Kind=="gear"){
+            if(s.Kind=="rack_pinion"){
+                s.PitchDiameter=Positive(d["pitch_diameter_mm"],1e4);
+                Job.Need(s.PitchDiameter*.001>0,"pitch diameter underflows native length units");
+                s.Reverse=Flag(d["reverse"]);
+            }else if(s.Kind=="gear"){
                 s.Numerator=Positive(d["numerator"],1e6);s.Denominator=Positive(d["denominator"],1e6);
                 s.Reverse=Flag(d["reverse"]);
                 Job.Need(Job.Finite(s.Numerator/s.Denominator) && s.Numerator/s.Denominator>0,"invalid gear ratio");
@@ -170,7 +180,7 @@ namespace MechRunbook.Native {
             if(d.ContainsKey("edit"))r.ReadEdit(d["edit"]);
             // Generated stock can be checked before launching the native application.
             foreach(var p in r.Parts.Where(i=>r.Plates.ContainsKey(i.File))){
-                var faces=Geometry.PlateFaces(p.Id,p.File,r.Plates[p.File]);
+                var faces=Geometry.PlateFaces(p.Id,p.File,r.Plates[p.File],r.NeedsLines);
                 foreach(var step in r.Steps.Concat(r.Before)){
                     if(step.A.Instance==p.Id)Geometry.Resolve(step.A,p.File,faces);
                     if(step.B.Instance==p.Id)Geometry.Resolve(step.B,p.File,faces);

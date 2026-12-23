@@ -35,7 +35,11 @@ def mate_patch(request, patch):
     result=deepcopy(dict(request, mates=kept+patch["replace"]+patch["add"]))
     _validate(result)
     _encode(result)
-    return _result("mate-patch","DRAFT",request=result,changes=changes,
+    # Surface intentional lock transitions separately from general replacement
+    # operations. These are declarations, never evidence of a native lock.
+    locks = {label:[m["id"] for m in recipe["mates"] if m["kind"]=="concentric_locked"]
+             for label,recipe in (("before",request),("after",result))}
+    return _result("mate-patch","DRAFT",request=result,changes=changes,rotation_locks=locks,
                    retained=[r["id"] for r in kept],references_verified=False)
 
 
@@ -88,7 +92,7 @@ def mate_edit(request, model, names, patch, out):
         f.write(raw)
     return _result("mate-edit","PREPARED",action="edit_copy",artifact=str(artifact),
                    job_sha256=sha256(raw).hexdigest(),source_files=job["edit"]["files"],
-                   retained=diff["retained"],changes=diff["changes"],bytes=size,
+                   retained=diff["retained"],changes=diff["changes"],rotation_locks=diff["rotation_locks"],bytes=size,
                    references_verified=False,cad_started=False)
 
 

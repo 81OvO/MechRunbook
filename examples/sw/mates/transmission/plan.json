@@ -1,0 +1,252 @@
+{
+  "schema": 1,
+  "entities": {
+    "BedAxis": {
+      "instance": "Bed",
+      "surface": "cylinder",
+      "radius_mm": 4,
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    "ShaftAxis": {
+      "instance": "Shaft",
+      "surface": "cylinder",
+      "radius_mm": 4,
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    "SmallAxis": {
+      "instance": "Small",
+      "surface": "cylinder",
+      "radius_mm": 4,
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    "LargeAxis": {
+      "instance": "Large",
+      "surface": "cylinder",
+      "radius_mm": 4,
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    "BedBottom": {
+      "instance": "Bed",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "ShaftBottom": {
+      "instance": "Shaft",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "SmallBottom": {
+      "instance": "Small",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "LargeBottom": {
+      "instance": "Large",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "InRackBottom": {
+      "instance": "InRack",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "OutRackBottom": {
+      "instance": "OutRack",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "BedTop": {
+      "instance": "Bed",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    "SmallTop": {
+      "instance": "Small",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    "BedSide": {
+      "instance": "Bed",
+      "surface": "plane",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    "InRackSide": {
+      "instance": "InRack",
+      "surface": "plane",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    "OutRackSide": {
+      "instance": "OutRack",
+      "surface": "plane",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    "InRackEdge": {
+      "instance": "InRack",
+      "surface": "line",
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "through_mm": [
+        80,
+        28,
+        6
+      ]
+    },
+    "OutRackEdge": {
+      "instance": "OutRack",
+      "surface": "line",
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "through_mm": [
+        80,
+        13,
+        11
+      ]
+    }
+  },
+  "mates": [
+    {
+      "id": "Bearing",
+      "kind": "revolute",
+      "a": "BedAxis",
+      "b": "ShaftAxis",
+      "seat_a": "BedBottom",
+      "seat_b": "ShaftBottom"
+    },
+    {
+      "id": "SmallBore",
+      "kind": "concentric_locked",
+      "a": "ShaftAxis",
+      "b": "SmallAxis"
+    },
+    {
+      "id": "SmallSeat",
+      "kind": "coincident",
+      "a": "BedTop",
+      "b": "SmallBottom"
+    },
+    {
+      "id": "LargeBore",
+      "kind": "concentric_locked",
+      "a": "ShaftAxis",
+      "b": "LargeAxis"
+    },
+    {
+      "id": "LargeSeat",
+      "kind": "coincident",
+      "a": "SmallTop",
+      "b": "LargeBottom"
+    },
+    {
+      "id": "LowerLevel",
+      "kind": "coincident",
+      "a": "BedTop",
+      "b": "InRackBottom"
+    },
+    {
+      "id": "LowerRail",
+      "kind": "distance",
+      "a": "BedSide",
+      "b": "InRackSide",
+      "distance_mm": 20,
+      "flip": 0
+    },
+    {
+      "id": "UpperLevel",
+      "kind": "distance",
+      "a": "BedBottom",
+      "b": "OutRackBottom",
+      "distance_mm": 11,
+      "flip": 0
+    },
+    {
+      "id": "UpperRail",
+      "kind": "distance",
+      "a": "BedSide",
+      "b": "OutRackSide",
+      "distance_mm": 5,
+      "flip": 0
+    },
+    {
+      "id": "InRackDrive",
+      "kind": "rack_pinion",
+      "a": "InRackEdge",
+      "b": "SmallAxis",
+      "pitch_diameter_mm": 20,
+      "reverse": 0
+    },
+    {
+      "id": "OutRackDrive",
+      "kind": "rack_pinion",
+      "a": "OutRackEdge",
+      "b": "LargeAxis",
+      "pitch_diameter_mm": 50,
+      "reverse": 0
+    }
+  ]
+}

@@ -4,7 +4,7 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.8.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**0.9.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
 
 ## Try it offline
 
@@ -36,6 +36,7 @@ The [example geometry](examples/sw/linkage/slider.json) gives **28.1754 mm**. Th
 | Solve and retain curves | `solve examples/solve.json --out work/solution` |
 | Try tighter limits on that solution | `check work/solution/solved.json --limits examples/narrow.json --out work/check` |
 | Turn the saved decision into a report | `report work/check/checked.json --out work/report` |
+| Compose a [two-rack transmission](examples/sw/mates/transmission/README.md) | `sw mate-compose examples/sw/mates/transmission/discover.json --plan examples/sw/mates/transmission/plan.json --intent examples/sw/mates/transmission/intent.json` |
 | Inspect [assembly constraints](examples/sw/mates/README.md) offline | `sw mate-list examples/sw/mates/rocker.json` |
 | Check [transmission intent](examples/sw/mates/diagnostics/README.md) | `sw mate-diagnose examples/sw/mates/gear.json --intent examples/sw/mates/diagnostics/gear.json` |
 | Generate [Adams input files](examples/adams/README.md) offline | `adams build examples/adams/slider.json --out work/model` |
@@ -53,6 +54,8 @@ Open `work/demo/report.html`. Two of the four synthetic cases intentionally exce
 The offline suite passed on Python 3.12. Two Adams 2024.1.1 runs were cross-checked at 722 sample points in total.
 
 We recommend SOLIDWORKS 2023 SP5 and 2024 SP4. You can try other releases. Run `python -B -m mechrunbook sw probe` to inspect installed versions. Use [Test-SwBuild.ps1](native/Test-SwBuild.ps1) with -App and a fresh -Out directory to compile all five targets and run offline checks without starting CAD. This build was compiled against the 2023 SP5 interop library. Compilation and operation on a 2024 SP4 installation remain unverified.
+
+The new two-rack example has six instances and twelve mates. Offline checks predict 2.5 mm of output travel per 1 mm of input. Native edge selection, solver direction and persistence still require testing on the client.
 
 A separate 0.7.0-based test build moved the four-bar mechanism through a full turn in each direction on 2023 SP5. It saved a new pose, reopened the copy and moved it again. **The session ended in ERROR/2** with heap corruption at shutdown. Manual dragging, clearance throughout the path and the other three mechanisms still need live verification.
 

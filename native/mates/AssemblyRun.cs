@@ -44,18 +44,22 @@ namespace MechRunbook.Native {
             var rows=cad.Faces(id);
             var unique=new HashSet<string>();
             foreach(var f in rows){
-                Job.Need(f.Instance==id && f.File==specs[id].File && !string.IsNullOrWhiteSpace(f.Key) &&
-                    unique.Add(f.Key) && f.Point.Length==3 && f.Point.All(Job.Finite) &&
-                    f.Area.HasValue && Job.Finite(f.Area.Value) && f.Area.Value>0 &&
-                    (f.Surface=="plane" || (f.Surface=="cylinder" && Job.Finite(f.Radius) && f.Radius>0)),
-                    "invalid face identity or geometry: "+id);
+                bool valid=f.Surface=="line"
+                    ? plan.NeedsLines && !f.Area.HasValue && Job.Finite(f.Length) && f.Length>0
+                    : f.Area.HasValue && Job.Finite(f.Area.Value) && f.Area.Value>0 &&
+                        (f.Surface=="plane" || (f.Surface=="cylinder" && Job.Finite(f.Radius) && f.Radius>0));
+                Job.Need(valid && f.Instance==id && f.File==specs[id].File && !string.IsNullOrWhiteSpace(f.Key) &&
+                    unique.Add(f.Key) && f.Point.Length==3 && f.Point.All(Job.Finite),
+                    "invalid entity identity or geometry: "+id);
                 Geometry.Unit(f.Direction);
             }
             return rows;
         }
         static Map Describe(Face f){
             var row=new Map{{"instance",f.Instance},{"file",f.File},{"key",f.Key},{"surface",f.Surface},
-                {"point_mm",f.Point},{"direction",f.Direction},{"area_mm2",f.Area}};
+                {"point_mm",f.Point},{"direction",f.Direction}};
+            if(f.Surface=="line")row.Add("length_mm",f.Length);
+            else row.Add("area_mm2",f.Area);
             if(f.Surface=="cylinder")row.Add("radius_mm",f.Radius);
             return row;
         }
@@ -71,9 +75,14 @@ namespace MechRunbook.Native {
             string[] expected=keys[s.Id];
             bool normal=o.First==s.A.Instance && o.Second==s.B.Instance && o.KeyA==expected[0] && o.KeyB==expected[1];
             bool swapped=o.First==s.B.Instance && o.Second==s.A.Instance && o.KeyA==expected[1] && o.KeyB==expected[0];
-            Job.Need(o.Id==s.Id && o.Kind==s.Kind && !o.Locked && (normal || swapped),
+            Job.Need(o.Id==s.Id && o.Kind==s.Kind && o.Locked==(s.Kind=="concentric_locked") && (normal || swapped),
                 "mate identity, geometry, type or lock mismatch: "+s.Id);
-            if(s.Kind=="gear"){
+            if(s.Kind=="rack_pinion"){
+                var rack=o as RackObserved;
+                Job.Need(normal && rack!=null && rack.Reverse==s.Reverse && rack.PitchDiameter>0 &&
+                    rack.PitchDiameter<=1e4 && Math.Abs(rack.PitchDiameter-s.PitchDiameter)<=1e-5,
+                    "rack order, pitch diameter or reversal mismatch: "+s.Id);
+            }else if(s.Kind=="gear"){
                 Job.Need(normal && o.Reverse==s.Reverse && o.Numerator>0 && o.Denominator>0 &&
                     Math.Abs((o.Numerator/o.Denominator)/(s.Numerator/s.Denominator)-1)<=1e-8,
                     "gear order, ratio or reversal mismatch: "+s.Id);

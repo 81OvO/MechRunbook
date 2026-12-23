@@ -102,10 +102,12 @@ namespace MechRunbook.Native {
             }
             Inventory();
             // List() resolves mate references through anchors. Populate these
-            // from actual component faces before reading any pre-existing mate.
+            // from actual component entities before reading any pre-existing mate.
             foreach(var i in instances)Faces(i.Id);
             var observed=List();
-            Job.Need(observed.All(m=>!m.Locked),"locked rotation in working copy");
+            // AssemblyRun verifies the exact lock state against each declared original
+            // before any removal. The input may include a deliberately locked sleeve.
+            Job.Need(observed.All(m=>m.Locked==(m.Kind=="concentric_locked")),"inconsistent rotation lock");
             foreach(var f in MateFeatures()){
                 string id=Job.Id(f.Name.Substring(Prefix.Length));
                 originalMates.Add(id,f.GetID());

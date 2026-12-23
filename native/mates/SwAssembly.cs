@@ -16,6 +16,7 @@ namespace MechRunbook.Native {
         readonly ISldWorks app;
         readonly Action guard;
         readonly string template;
+        readonly bool includeLines;
         readonly Dictionary<string,Slot> slots=new Dictionary<string,Slot>();
         readonly Dictionary<int,Slot> numbers=new Dictionary<int,Slot>();
         readonly Dictionary<string,IModelDoc2> loaded=new Dictionary<string,IModelDoc2>(StringComparer.OrdinalIgnoreCase);
@@ -25,7 +26,8 @@ namespace MechRunbook.Native {
         bool reopened;
         internal readonly Dictionary<string,int> OpenWarnings=new Dictionary<string,int>();
 
-        internal SwAssembly(ISldWorks app,Action guard,string assemblyTemplate){
+        internal SwAssembly(ISldWorks app,Action guard,string assemblyTemplate,bool includeLines){
+            this.includeLines=includeLines;
             this.app=app;
             this.guard=guard;
             template=assemblyTemplate;

@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "operation": "discover",
+  "name": "CompoundTransfer",
+  "base": "Bed",
+  "parts": [
+    {
+      "file": "Bed.SLDPRT",
+      "plate": {
+        "width_mm": 160,
+        "height_mm": 76,
+        "thickness_mm": 6,
+        "holes": [
+          {
+            "x_mm": 80.0,
+            "y_mm": 38.0,
+            "diameter_mm": 8
+          }
+        ]
+      }
+    },
+    {
+      "file": "Shaft.SLDPRT",
+      "plate": {
+        "width_mm": 8,
+        "height_mm": 8,
+        "thickness_mm": 18,
+        "holes": [],
+        "profile": "disk"
+      }
+    },
+    {
+      "file": "Small.SLDPRT",
+      "plate": {
+        "width_mm": 19,
+        "height_mm": 19,
+        "thickness_mm": 5,
+        "holes": [
+          {
+            "x_mm": 9.5,
+            "y_mm": 9.5,
+            "diameter_mm": 8
+          }
+        ],
+        "profile": "disk"
+      }
+    },
+    {
+      "file": "Large.SLDPRT",
+      "plate": {
+        "width_mm": 49,
+        "height_mm": 49,
+        "thickness_mm": 5,
+        "holes": [
+          {
+            "x_mm": 24.5,
+            "y_mm": 24.5,
+            "diameter_mm": 8
+          }
+        ],
+        "profile": "disk"
+      }
+    },
+    {
+      "file": "Strip.SLDPRT",
+      "plate": {
+        "width_mm": 120,
+        "height_mm": 8,
+        "thickness_mm": 5,
+        "holes": []
+      }
+    }
+  ],
+  "instances": [
+    {
+      "id": "Bed",
+      "file": "Bed.SLDPRT",
+      "origin_mm": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Shaft",
+      "file": "Shaft.SLDPRT",
+      "origin_mm": [
+        76,
+        34,
+        0
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Small",
+      "file": "Small.SLDPRT",
+      "origin_mm": [
+        70.5,
+        28.5,
+        6
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Large",
+      "file": "Large.SLDPRT",
+      "origin_mm": [
+        55.5,
+        13.5,
+        11
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "InRack",
+      "file": "Strip.SLDPRT",
+      "origin_mm": [
+        20,
+        20,
+        6
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "OutRack",
+      "file": "Strip.SLDPRT",
+      "origin_mm": [
+        20,
+        5,
+        11
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "mates": []
+}

@@ -2,6 +2,12 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.9.0 · 实例选面与齿轮齿条 / Geometry selection and rack mates
+
+- 新增 mate-catalog 和 mate-compose。可按实例与装配坐标选择平面、圆柱面和有限直边，展开转动副、轴毂连接。可用独立运动要求阻止错误方案导出。
+- 新增显式锁转同心和齿轮齿条配合，接入原生创建、逐项回读、保存重开校验和离线诊断。双齿条样例的名义位移比为 2.5。2023 SP5 接口库编译通过，实际客户端方向、引用和重开未验证。
+- Compose native requests from named instance selectors and independent motion requirements. Explicit rotation locks and rack-and-pinion mates now have creation, readback and offline diagnosis paths. The example predicts a travel ratio of 2.5. Compiled with 2023 SP5 interop. Client operation remains unverified.
+
 ## v0.8.0 · 多版本检测与构建 / SOLIDWORKS version detection and builds
 
 - `sw probe` 枚举已登记的安装，也可用 `--app` 或 `--home` 单独检查。2023 SP5 与 2024 SP4 为推荐版本。原生构建读取所选接口库，受控运行按目标进程核实身份和版本，设置监测跟随所选年版。

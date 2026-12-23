@@ -3,7 +3,7 @@
 from math import hypot, isclose, isfinite
 
 from ..artifacts import _read, decode
-from .mates import (JOB_LIMIT, _cross, _delta, _dot, _read_local, _result, _validate,
+from .mates import (CONCENTRIC, JOB_LIMIT, TRANSMISSIONS, _cross, _delta, _dot, _read_local, _result, _validate,
                     _vector, _world)
 from .validation import fields, identifier, number, require
 
@@ -118,6 +118,14 @@ def _constraints(step, instances, frame):
     a,b = (step[side]["instance"] for side in ("a","b"))
     p,n = _world(step["a"],instances[a])
     kind = step["kind"]
+    if kind == "rack_pinion":
+        # v_rack [mm/s] = signed pitch radius [mm] * pinion omega [rad/s].
+        # This is the requested direction, not a measured native convention.
+        _,axis = _world(step["b"],instances[b])
+        radius = step["pitch_diameter_mm"]/2
+        row = frame.row(a,None,n,p)
+        row.update(frame.row(b,None,axis,weights=(radius if step["reverse"] else -radius,0.)))
+        return [row], None
     if kind == "gear":
         # Nominal external gear equation in one common axis convention.
         sign = -1. if step["reverse"] else 1.
@@ -126,8 +134,10 @@ def _constraints(step, instances, frame):
     v = _cross(n,u)
     rows = [frame.row(a,b,u),frame.row(a,b,v)]
     limit = None
-    if kind == "concentric":
+    if kind in CONCENTRIC:
         rows.extend((frame.row(a,b,u,p),frame.row(a,b,v,p)))
+        if kind=="concentric_locked":
+            rows.append(frame.row(a,b,n))
     elif kind in ("coincident","distance"):
         rows.append(frame.row(a,b,n,p))
     elif kind == "limit_distance":
@@ -136,6 +146,76 @@ def _constraints(step, instances, frame):
     else:
         require(kind == "parallel", "unsupported local mate model")
     return rows, limit
+
+
+def _supported_rack(system, step, instances, frame):
+    """Check actual joint support before the transmission can hide an unwanted mode."""
+    a,b = (step[k]["instance"] for k in ("a","b"))
+    p,n = _world(step["a"],instances[a])
+    q,axis = _world(step["b"],instances[b])
+    probe = system.copy()
+    # A has no angular speed and B's axis point is stationary. Neither
+    # body's allowed velocity may have a transverse component.
+    for e in BASIS:
+        probe.add(frame.row(a,None,e),"rack orientation")
+        probe.add(frame.row(b,None,e,q),"pinion center")
+    for name,direction,point in ((a,n,p),(b,axis,None)):
+        u = _unit(_cross(direction,BASIS[0] if abs(direction[0]) < .8 else BASIS[1]))
+        for side in (u,_cross(direction,u)):
+            probe.add(frame.row(name,None,side,point),"transverse")
+    if probe.rank!=system.rank:
+        return False
+    # Before meshing, both scalar motions must be independent.
+    probe.add(frame.row(a,None,n,p),"rack stroke")
+    probe.add(frame.row(b,None,axis),"pinion spin")
+    return probe.rank==system.rank+2
+
+
+def _transmission_check(spec, instances):
+    """Check complete jobs only. Draft composition may add the supports later."""
+    steps = spec["mates"]
+    if not any(s["kind"] in ("concentric_locked","rack_pinion") for s in steps):
+        return [], None
+    frame = _Frame(instances,spec["base"])
+    system = _System(6*len(frame.cols))
+    issues = []
+    drives, limits = [], []
+    for step in steps:
+        if step["kind"] in TRANSMISSIONS:
+            drives.append(step)
+            continue
+        rows,limit = _constraints(step,instances,frame)
+        if limit is not None:
+            limits.append((step,limit))
+        old = system.rank
+        locked = step["kind"]=="concentric_locked"
+        for row in (rows[:-1] if locked else rows):
+            system.add(row,step["id"])
+        if locked:
+            # An independent spin lock cannot make a duplicated axis valid.
+            if system.rank==old:
+                issues.append(("redundant_concentric",step))
+            added,_ = system.add(rows[-1],step["id"])
+            if not added:
+                issues.append(("redundant_rotation_lock",step))
+        elif limit is None and old==system.rank:
+            issues.append(("redundant_or_singular",step))
+    for step in drives:
+        if step["kind"]=="rack_pinion" and not _supported_rack(system,step,instances,frame):
+            issues.append(("unsupported_rack_motion",step))
+    for step in drives:
+        rows,_ = _constraints(step,instances,frame)
+        added,_ = system.add(rows[0],step["id"])
+        if not added:
+            issues.append(("redundant_transmission",step))
+    dof = system.n-system.rank
+    for step,row in limits:
+        added,_ = system.add(row,step["id"])
+        if not added:
+            issues.append(("travel_locked_or_repeated",step))
+    if not dof:
+        issues.append(("no_remaining_mobility",steps[-1]))
+    return issues, dof
 
 
 def _design(spec):
@@ -158,7 +238,7 @@ def _design(spec):
         key = step["id"].lower()
         require(key not in ids, "duplicate mate identifier")
         ids.add(key)
-        if step["kind"] != "gear":
+        if step["kind"] not in TRANSMISSIONS:
             a,b = step["a"]["instance"],step["b"]["instance"]
             graph[a].add(b)
             graph[b].add(a)
@@ -300,6 +380,10 @@ def mate_diagnose(spec, intent):
         targets = _target_rates(intent,frame)
     for name in free:
         issue("disconnected",[name])
+    problems,_ = _transmission_check(spec,instances)
+    for code,step in problems:
+        if code in ("unsupported_rack_motion","redundant_rotation_lock","redundant_transmission","redundant_concentric"):
+            issue(code,[step[k]["instance"] for k in ("a","b")],mates=[step["id"]])
     for step in spec["mates"]:
         mid = step["id"]
         names = [step[k]["instance"] for k in ("a","b")]

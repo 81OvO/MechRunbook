@@ -6,8 +6,8 @@ from math import isclose
 from ..units import finite
 from .environment import describe_version
 from .files import _stream
-from .mate_host import _read_doc
-from .mates import _digest, _result, mate_resolve
+from .mate_host import _check_mobility, _read_doc
+from .mates import CONCENTRIC, _digest, _result, mate_resolve
 from .native import _expect, _file, _inventory, _vector, _close, _process_error
 from .validation import local, require
 
@@ -85,20 +85,25 @@ def _mates(doc, request, bindings):
     rows = doc["mates"]
     require(type(rows) is list and len(rows)==len(bindings), "mate count changed")
     found = {x["Id"]:x for x in rows}
-    require(len(found)==len(rows), "duplicate mate")
+    require(len(found)==len(rows) and found.keys()==bindings.keys(), "duplicate or unknown mate")
     for step in request["mates"]:
         kind = step["kind"]
         row, refs = found[step["id"]], bindings[step["id"]]
-        _expect(row, Kind=kind, Locked=False)
+        _expect(row, Kind=kind, Locked=kind=="concentric_locked")
         actual = [(row["First"],row["KeyA"]), (row["Second"],row["KeyB"])]
         pair = [(refs[k]["instance"],refs[k]["key"]) for k in ("a","b")]
-        require(actual==pair or kind in ("parallel","coincident","concentric") and actual==pair[::-1],
-                "wrong instance or face on "+step["id"])
+        require(actual==pair or (kind in CONCENTRIC or kind in ("parallel","coincident")) and actual==pair[::-1],
+                "wrong instance or reference on "+step["id"])
         if kind=="gear":
             _expect(row, Reverse=bool(step["reverse"]))
             a,b = finite(row["Numerator"],"numerator"),finite(row["Denominator"],"denominator")
             require(a>0 and b>0 and isclose(a/b, step["numerator"]/step["denominator"],rel_tol=1e-8),
                     "gear ratio changed")
+        elif kind=="rack_pinion":
+            _expect(row, Reverse=bool(step["reverse"]))
+            pitch = finite(row.get("PitchDiameter"), "pitch diameter")
+            require(0 < pitch <= 10000 and abs(pitch-step["pitch_diameter_mm"]) <= 1e-5,
+                    "rack pitch diameter changed")
         else:
             _expect(row, Alignment=int(step["alignment"]=="opposed"))
         if kind in ("distance","limit_distance"):
@@ -177,6 +182,7 @@ def review(path, spec, digest, root):
             documents_remaining=0, client_drag_verified=False, engineering_release=False, exit="UNVERIFIED")
     dof = result["instantaneous_dof"]
     require(type(dof) is int and (dof>0 if assembling else dof==0), "invalid instantaneous mobility")
+    _check_mobility(spec,dof)
     hits = result["initial_interferences"]
     require(type(hits) is int and hits>=0 if assembling else hits is None, "invalid interference result")
     status, code = ("INTERFERENCE",1) if hits else ("UNVERIFIED",3)

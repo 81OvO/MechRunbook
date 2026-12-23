@@ -71,6 +71,15 @@ def _job(job):
     return path, request, sha256(raw).hexdigest()
 
 
+def _check_mobility(spec, observed):
+    # Independent of validator and receipt assertions, including the extra
+    # spin constraint of a deliberately locked concentric mate.
+    from .mate_diagnose import _transmission_check
+    instances = {item["id"]:item for item in spec["instances"]}
+    problems, planned = _transmission_check(spec, instances)
+    require(not problems and (planned is None or planned==observed), "transmission mobility mismatch")
+
+
 def mate_validate(job, validator, *, expect_dof=None, simulate=False):
     path, spec, digest = _job(job)
     cmd = "--simulate" if simulate else "--validate"
@@ -84,6 +93,7 @@ def mate_validate(job, validator, *, expect_dof=None, simulate=False):
             imports=len(spec["parts"]) if "edit" in spec else sum("sha256" in p for p in spec["parts"]))
     dof = doc["instantaneous_dof"]
     require(dof is None if spec["operation"]=="discover" else type(dof) is int and dof>0, "invalid mobility")
+    _check_mobility(spec,dof)
     if expect_dof is not None:
         require(type(expect_dof) is int and expect_dof == (dof or 0),
                 f"design mobility mismatch, expected {expect_dof}, computed {dof}")

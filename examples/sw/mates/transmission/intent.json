@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "base": "Bed",
+  "inputs": [
+    {
+      "instance": "InRack",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "followers": [
+    {
+      "instance": "Shaft",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        80,
+        38,
+        0
+      ],
+      "gains": [
+        0.1
+      ]
+    },
+    {
+      "instance": "Small",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        80,
+        38,
+        0
+      ],
+      "gains": [
+        0.1
+      ]
+    },
+    {
+      "instance": "Large",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        80,
+        38,
+        0
+      ],
+      "gains": [
+        0.1
+      ]
+    },
+    {
+      "instance": "OutRack",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "gains": [
+        2.5
+      ]
+    }
+  ],
+  "rigid_pairs": [
+    [
+      "Shaft",
+      "Small"
+    ],
+    [
+      "Shaft",
+      "Large"
+    ]
+  ]
+}

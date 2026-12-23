@@ -17,7 +17,7 @@ from .validation import fields, identifier, local, new_output, number, require
 COMMANDS = {
     "mate-list": "sw mate-list REQUEST : inspect requested instances and mate pairs",
     "mate-add": "sw mate-add REQUEST (--instance NEW [--part PART] | --mate STEP) [--out NEW_DIR] : append to a copy",
-    "mate-resolve": "sw mate-resolve REQUEST --catalog FILE [--mate STEP] : match exactly one face per reference",
+    "mate-resolve": "sw mate-resolve REQUEST --catalog FILE [--mate STEP] : match exactly one face or edge per reference",
     "mate-prepare": "sw mate-prepare REQUEST --out NEW_DIR : stage a discover or assemble job",
 }
 LENGTH = 1e-5
@@ -28,13 +28,18 @@ KINDS = {
     "coincident": ("alignment",),
     "parallel": ("alignment",),
     "concentric": ("alignment",),
+    "concentric_locked": ("alignment",),
     "distance": ("alignment", "distance_mm", "flip"),
     "limit_distance": ("alignment", "distance_mm", "flip", "min_mm", "max_mm"),
     "gear": ("numerator", "denominator", "reverse"),
+    "rack_pinion": ("pitch_diameter_mm", "reverse"),
 }
+TRANSMISSIONS = ("gear","rack_pinion")
+CONCENTRIC = ("concentric","concentric_locked")
 
 
 def _result(op, status, **details):
+    details.setdefault("native_direction_verified", False)
     return dict(schema=1, version=__version__, tool="sw "+op, operation=op, status=status,
                 native_status="NOT_RUN", mode="offline", cad_verified=False,
                 client_drag_verified=False, engineering_release=False, **details)
@@ -77,12 +82,14 @@ def _pose(item):
 
 
 def _local_ref(ref, instances, *, catalog=False):
-    require(type(ref) is dict and ref.get("surface") in ("plane","cylinder"),
-            "expected plane or cylinder reference")
+    require(type(ref) is dict and ref.get("surface") in ("plane","cylinder","line"),
+            "expected plane, cylinder or straight edge reference")
     keys = ["instance","point_mm","direction","surface"]
     if catalog:
-        keys.extend(("key","file","area_mm2"))
-    elif "area_mm2" in ref:
+        keys.extend(("key","file"))
+    if ref["surface"] == "line":
+        keys.append("length_mm")
+    elif catalog or "area_mm2" in ref:
         keys.append("area_mm2")
     if ref["surface"] == "cylinder":
         keys.append("radius_mm")
@@ -96,9 +103,15 @@ def _local_ref(ref, instances, *, catalog=False):
         _positive(ref, "area_mm2", 1e12)
     if "radius_mm" in ref:
         _positive(ref, "radius_mm")
+    if "length_mm" in ref:
+        _positive(ref, "length_mm")
     _vector(ref["point_mm"])
     _vector(ref["direction"], 3, 1)
-    require(abs(hypot(*ref["direction"])-1) <= 1e-8, "unit face direction required")
+    require(abs(hypot(*ref["direction"])-1) <= 1e-8, "unit reference direction required")
+
+
+def _other_end(edge):
+    return [p+edge["length_mm"]*n for p,n in zip(edge["point_mm"],edge["direction"])]
 
 
 def _matches(ref, face):
@@ -110,6 +123,14 @@ def _matches(ref, face):
             return False
     a, b = ref["direction"], face["direction"]
     p = _delta(ref["point_mm"], face["point_mm"])
+    if ref["surface"] == "line":
+        if abs(ref["length_mm"]-face["length_mm"]) > LENGTH or hypot(*_cross(a,b)) > DIRECTION:
+            return False
+        # Direction in the recipe defines the nominal positive stroke. The same
+        # physical edge may be enumerated with its vertices in the opposite order.
+        q, r = _other_end(ref), _other_end(face)
+        return ((hypot(*p)<=LENGTH and hypot(*_delta(q,r))<=LENGTH) or
+                (hypot(*_delta(ref["point_mm"],r))<=LENGTH and hypot(*_delta(q,face["point_mm"]))<=LENGTH))
     if ref["surface"] == "plane":
         return _dot(a,b) > 0 and hypot(*_cross(a,b)) <= DIRECTION and abs(_dot(p,a)) <= LENGTH
     return (abs(ref["radius_mm"]-face["radius_mm"]) <= LENGTH and
@@ -138,6 +159,20 @@ def _plate_faces(name, shape):
             yield dict(instance=name, surface="plane", direction=normal, point_mm=point, area_mm2=size)
 
 
+def _plate_edges(name, shape):
+    """Twelve finite box edges. Disk seams and circular hole rims are not straight stock edges."""
+    if shape.get("profile")=="disk":
+        return
+    dims = [shape[k+"_mm"] for k in ("width","height","thickness")]
+    for i, length in enumerate(dims):
+        j,k = (i+1)%3, (i+2)%3
+        for u in (0,dims[j]):
+            for v in (0,dims[k]):
+                p,n = [0,0,0],[0,0,0]
+                p[j],p[k],n[i] = u,v,1
+                yield dict(instance=name, surface="line", point_mm=p, direction=n, length_mm=length)
+
+
 def _world(ref, item):
     # Rows are the three local basis vectors expressed in assembly space.
     rows = item["rotation"]
@@ -157,10 +192,13 @@ def _initial(step, instances):
     pb, nb = _world(b, instances[b["instance"]])
     v = _delta(pa,pb)
     msg = "initial geometry does not satisfy "+step["id"]
+    if kind == "rack_pinion":
+        require(abs(_dot(na,nb)) <= DIRECTION, msg+" (rack edge must be perpendicular to pinion axis)")
+        return
     require(hypot(*_cross(na,nb)) <= DIRECTION, msg+" (directions)")
-    if kind in ("gear", "concentric"):
+    if kind=="gear" or kind in CONCENTRIC:
         gap = hypot(*_cross(v,na))
-        require(gap <= LENGTH if kind == "concentric" else gap > LENGTH, msg+" (axes)")
+        require(gap <= LENGTH if kind in CONCENTRIC else gap > LENGTH, msg+" (axes)")
     else:
         require((_dot(na,nb) > 0) == (step["alignment"] == "aligned"), msg+" (alignment)")
         if kind != "parallel":
@@ -173,11 +211,13 @@ def _mate(step, instances, known_faces):
     kind = step["kind"]
     fields(step, "id", "kind", "a", "b", *KINDS[kind])
     name = identifier(step["id"])
-    surface = "cylinder" if kind in ("concentric","gear") else "plane"
     for side in ("a","b"):
         ref = step[side]
         _local_ref(ref, instances)
-        require(ref["surface"] == surface, name+" requires two "+surface+" faces")
+        surface = "cylinder" if kind in CONCENTRIC or kind in TRANSMISSIONS else "plane"
+        if kind=="rack_pinion" and side=="a":
+            surface = "line"
+        require(ref["surface"] == surface, f"{name}.{side} requires {surface}")
         if ref["instance"] in known_faces:
             hits = sum(_matches(ref,f) for f in known_faces[ref["instance"]])
             require(hits == 1, f"{name}.{side} has {hits} matches on generated plate")
@@ -187,6 +227,9 @@ def _mate(step, instances, known_faces):
             _positive(step,key,1e6)
         ratio = step["numerator"]/step["denominator"]
         require(isfinite(ratio) and ratio > 0, "invalid gear ratio")
+    elif kind == "rack_pinion":
+        _positive(step,"pitch_diameter_mm",10000)
+        require(step["pitch_diameter_mm"]*.001 > 0, "unrepresentable pitch diameter in metres")
     else:
         require(step["alignment"] in ("aligned","opposed"), "unsupported alignment on "+name)
     for flag in ("reverse","flip"):
@@ -259,6 +302,7 @@ def _validate(request, *, draft=False):
         part = definitions[item["file"]]
         if "plate" in part:
             known_faces[ident] = list(_plate_faces(ident,part["plate"]))
+            known_faces[ident].extend(_plate_edges(ident,part["plate"]))
     require(set(definitions) == {item["file"] for item in bodies}, "unused part")
     base = identifier(request["base"])
     require(base in instances, "base instance missing")
@@ -273,11 +317,12 @@ def _validate(request, *, draft=False):
         x,y = a["instance"],b["instance"]
         if x > y:
             a,b,x,y = b,a,y,x
-        prior = pairs.setdefault((x,y,step["kind"]), [])
+        family = "concentric" if step["kind"] in CONCENTRIC else step["kind"]
+        prior = pairs.setdefault((x,y,family), [])
         require(not any(_matches(a,c) and _matches(b,d) for c,d in prior), "duplicate mate "+name)
         prior.append((a,b))
-        if step["kind"] == "gear":
-            require(base not in (x,y), "gear requires two moving shafts")
+        if step["kind"] in TRANSMISSIONS:
+            require(base not in (x,y), step["kind"]+" requires two moving instances")
         else:
             graph[x].add(y)
             graph[y].add(x)
@@ -288,6 +333,12 @@ def _validate(request, *, draft=False):
             todo.append(neighbor)
     free = sorted(set(instances)-visited)
     require(discovering or draft or not free, "disconnected instances: "+", ".join(free))
+    if not draft and any(s["kind"] in ("rack_pinion","concentric_locked") for s in mates):
+        from .mate_diagnose import _transmission_check
+        problems,_ = _transmission_check(request, instances)
+        if problems:
+            code,step = problems[0]
+            raise ValueError(code+" at "+step["id"])
     return instances, free
 
 
@@ -361,8 +412,9 @@ def mate_resolve(request, catalog, *, candidate=None):
             face = resolved[side] = hits[0]
             row[side] = {key:face[key] for key in ("instance","file","key")}
         _initial(resolved,instances)
-        pair = row["kind"], frozenset((row[k]["instance"],row[k]["key"]) for k in ("a","b"))
-        require(pair not in used, "multiple mates of one kind resolve to the same face pair")
+        family = "concentric" if row["kind"] in CONCENTRIC else row["kind"]
+        pair = family, frozenset((row[k]["instance"],row[k]["key"]) for k in ("a","b"))
+        require(pair not in used, "multiple mates of one family resolve to the same reference pair")
         used.add(pair)
         bindings.append(row)
     return _result("mate-resolve", "RESOLVED", scope="supplied_catalog", bindings=bindings,
@@ -412,7 +464,7 @@ def register(sub):
         parser = sub.add_parser(name, allow_abbrev=False, help=description)
         parser.add_argument("source", help="request JSON path or '-'")
         if name == "mate-resolve":
-            parser.add_argument("--catalog", required=True, help="local face catalog JSON")
+            parser.add_argument("--catalog", required=True, help="local face and edge catalog JSON")
             parser.add_argument("--mate", help="resolve only this candidate against the instance set")
         if name == "mate-add":
             item = parser.add_mutually_exclusive_group(required=True)

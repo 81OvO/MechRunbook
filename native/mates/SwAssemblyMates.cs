@@ -10,19 +10,25 @@ namespace MechRunbook.Native {
         // Persistent references belong to the *part*. A repeated part shares a
         // table, but the occurrence ID is checked separately on each mate side.
         // SW can change byte representations during a rebuild. Never rely on
-        // byte equality alone, or on the face enumeration order.
+        // byte equality alone, or on entity enumeration order.
         readonly Dictionary<string,Dictionary<string,byte[]>> anchors=
             new Dictionary<string,Dictionary<string,byte[]>>();
         bool SameObject(object x,object y){
             return x!=null && y!=null && (ReferenceEquals(x,y) || app.IsSame(x,y)==1);
         }
-        string Key(Slot s,IFace2 local,bool firstScan){
+        bool Supported(object entity){
+            return entity is IFace2 || (includeLines && entity is IEdge);
+        }
+        bool SameKind(object a,object b){
+            return Supported(a) && Supported(b) && (a is IEdge)==(b is IEdge);
+        }
+        string Key(Slot s,object local,bool firstScan){
             // IEntity.GetComponent is only defined for assembly entities.
             // Local identity is checked against the owning part extension below.
-            Job.Need(local!=null,"part-local face required: "+s.Id);
+            Job.Need(Supported(local),"part-local face or edge required: "+s.Id);
             var ext=(IModelDocExtension)loaded[s.File].Extension;
             var bytes=ext.GetPersistReference3(local) as byte[];
-            Job.Need(bytes!=null && bytes.Length>0,"face has no persistent reference: "+s.Id);
+            Job.Need(bytes!=null && bytes.Length>0,"entity has no persistent reference: "+s.Id);
             string key;
             using(var stream=new MemoryStream(bytes,false))key=Job.Sha(stream);
             var table=anchors[s.File];
@@ -30,23 +36,49 @@ namespace MechRunbook.Native {
                 if(firstScan)table.Add(key,bytes);
                 else {
                     var matches=table.Where(x=>ext.IsSamePersistentID(x.Value,bytes)==1).Take(2).ToArray();
-                    Job.Need(matches.Length==1,"unresolved or ambiguous persistent face: "+s.Id);
+                    Job.Need(matches.Length==1,"unresolved or ambiguous persistent entity: "+s.Id);
                     key=matches[0].Key;
                 }
             }
             int status=0;
-            var restored=ext.GetObjectByPersistReference3(table[key],out status) as IFace2;
-            Job.Need(status==0 && SameObject(local,restored),"persistent reference resolved to wrong face: "+s.Id);
+            object restored=ext.GetObjectByPersistReference3(table[key],out status);
+            Job.Need(status==0 && SameKind(local,restored) && SameObject(local,restored),
+                "persistent reference resolved to wrong entity: "+s.Id);
             return s.Id+"."+key;
         }
         string EntityKey(Slot s,object entity){
-            Job.Need(entity is IFace2 && Find(((IEntity)entity).GetComponent() as IComponent2)==s,
-                "wrong assembly face context: "+s.Id);
+            Job.Need(Supported(entity) && Find(((IEntity)entity).GetComponent() as IComponent2)==s,
+                "wrong assembly entity context: "+s.Id);
             var ext=(IModelDocExtension)loaded[s.File].Extension;
-            var local=ext.GetCorrespondingEntity2(entity) as IFace2;
-            Job.Need(local!=null && SameObject(entity,(object)s.Component.GetCorrespondingEntity(local)),
-                "failed assembly-to-part face mapping: "+s.Id);
+            object local=ext.GetCorrespondingEntity2(entity);
+            Job.Need(SameKind(local,entity) && SameObject(entity,(object)s.Component.GetCorrespondingEntity(local)),
+                "failed assembly-to-part entity mapping: "+s.Id);
             return Key(s,local,false);
+        }
+        static double[] VertexPoint(IVertex v){
+            var p=v==null?null:v.GetPoint() as double[];
+            Job.Need(p!=null && p.Length==3 && p.All(Job.Finite),"invalid straight edge endpoint");
+            return p.Select(x=>x*1000).ToArray();
+        }
+        IEnumerable<Face> Lines(Slot s,IBody2 body,bool firstScan){
+            foreach(IEdge edge in ArrayOf((object)body.GetEdges())){
+                var curve=edge.GetCurve() as ICurve;
+                Job.Need(curve!=null,"missing edge curve: "+s.Id);
+                if(!curve.IsLine())continue;
+                var adjacent=ArrayOf((object)edge.GetTwoAdjacentFaces2());
+                if(adjacent.Length!=2 || !(adjacent[0] is IFace2) || !(adjacent[1] is IFace2) ||
+                    SameObject(adjacent[0],adjacent[1]))continue; // ignore periodic seams
+                var start=VertexPoint(edge.GetStartVertex() as IVertex);
+                var end=VertexPoint(edge.GetEndVertex() as IVertex);
+                var delta=end.Zip(start,(x,y)=>x-y).ToArray();
+                double length=Math.Sqrt(delta.Sum(x=>x*x));
+                Job.Need(Job.Finite(length) && length>0,"invalid straight edge length: "+s.Id);
+                string key=Key(s,edge,firstScan);
+                object mapped=s.Component.GetCorrespondingEntity(edge);
+                Job.Need(mapped is IEdge && EntityKey(s,mapped)==key,"edge mapping lost local identity: "+s.Id);
+                yield return new Face{Instance=s.Id,File=s.File,Entity=mapped,Key=key,Surface="line",
+                    Point=start,Direction=delta.Select(x=>x/length).ToArray(),Length=length};
+            }
         }
         public Face[] Faces(string instance){
             Active();
@@ -77,11 +109,13 @@ namespace MechRunbook.Native {
                     Point=a.Skip(plane?3:0).Take(3).Select(x=>1000*x).ToArray(),
                     Radius=plane?0:a[6]*1000,Area=face.GetArea()*1e6});
             }
+            if(includeLines)results.AddRange(Lines(s,(IBody2)solids[0],firstScan));
             Job.Need(results.Count==anchors[s.File].Count,"part topology changed: "+instance);
             return results.ToArray();
         }
 
-        const int Coincident=0,Concentric=1,Parallel=3,Distance=5,Gear=10;
+        const int Coincident=0,Concentric=1,Parallel=3,Distance=5,Gear=10,RackPinion=13;
+        const int RackSide=0,PinionSide=1,PitchDiameterMode=0;
         const string Prefix="MR_";
         static void ValidMate(IFeature f){
             bool warning;
@@ -98,10 +132,11 @@ namespace MechRunbook.Native {
             var pair=new[]{new DispatchWrapper(a.Entity),new DispatchWrapper(b.Entity)};
             object definition;
             switch(step.Kind){
-                case "concentric":{
+                case "concentric":case "concentric_locked":{
                     var d=assembly.CreateMateData(Concentric) as IConcentricMateFeatureData;
-                    d.EntitiesToMate=pair;d.MateAlignment=step.Alignment;d.LockRotation=false;
-                    Job.Need(!d.LockRotation,"unexpected rotation lock");
+                    bool locked=step.Kind=="concentric_locked";
+                    d.EntitiesToMate=pair;d.MateAlignment=step.Alignment;d.LockRotation=locked;
+                    Job.Need(d.LockRotation==locked,"cannot set requested rotation lock: "+step.Id);
                     definition=d;break;}
                 case "coincident":{
                     var d=assembly.CreateMateData(Coincident) as ICoincidentMateFeatureData;
@@ -119,6 +154,17 @@ namespace MechRunbook.Native {
                     if(step.Kind=="limit_distance"){
                         d.MaximumDistance=step.Max*.001;d.MinimumDistance=step.Min*.001;
                     }
+                    definition=d;break;}
+                case "rack_pinion":{
+                    var d=assembly.CreateMateData(RackPinion) as IRackPinionMateFeatureData;
+                    Job.Need(d!=null && a.Surface=="line" && a.Entity is IEdge &&
+                        b.Surface=="cylinder" && b.Entity is IFace2,"rack edge and pinion face required");
+                    d.EntitiesToMate[RackSide]=a.Entity;
+                    d.EntitiesToMate[PinionSide]=b.Entity;
+                    d.DiameterType=PitchDiameterMode;
+                    d.DiameterVal=step.PitchDiameter*.001;d.Reverse=step.Reverse;
+                    Job.Need(d.DiameterType==PitchDiameterMode && d.Reverse==step.Reverse &&
+                        Math.Abs(d.DiameterVal*1000-step.PitchDiameter)<=1e-5,"invalid rack definition: "+step.Id);
                     definition=d;break;}
                 case "gear":{
                     var d=assembly.CreateMateData(Gear) as IGearMateFeatureData;
@@ -142,18 +188,30 @@ namespace MechRunbook.Native {
             instance=s.Id;
             return EntityKey(s,(object)e.Reference);
         }
+        string RackKey(object reference,string instance,bool edge){
+            // The indexed definition can return a dispatch or a one-item SAFEARRAY.
+            var array=reference as Array;
+            if(array!=null){
+                Job.Need(array.Rank==1 && array.Length==1,"ambiguous rack reference: "+instance);
+                reference=array.GetValue(array.GetLowerBound(0));
+            }
+            Job.Need(edge?reference is IEdge:reference is IFace2,"wrong rack entity role: "+instance);
+            return EntityKey(slots[instance],reference);
+        }
         Observed ReadMate(IFeature f){
             ValidMate(f);
             var mate=f.GetSpecificFeature2() as IMate2;
             Job.Need(mate!=null && f.Name.StartsWith(Prefix,StringComparison.Ordinal) &&
                 mate.GetMateEntityCount()==2,"foreign or unsupported mate: "+f.Name);
-            var o=new Observed{Id=f.Name.Substring(Prefix.Length)};
+            Observed o=mate.Type==RackPinion?new RackObserved():new Observed();
+            o.Id=f.Name.Substring(Prefix.Length);
             o.KeyA=Side(mate,0,out o.First);o.KeyB=Side(mate,1,out o.Second);
             Job.Need(o.First!=o.Second,"mate binds the same instance twice: "+f.Name);
-            if(mate.Type!=Gear)o.Alignment=mate.Alignment;
+            if(mate.Type!=Gear && mate.Type!=RackPinion)o.Alignment=mate.Alignment;
             switch(mate.Type){
                 case Concentric:
-                    o.Kind="concentric";o.Locked=(f.GetDefinition() as IConcentricMateFeatureData).LockRotation;break;
+                    o.Locked=(f.GetDefinition() as IConcentricMateFeatureData).LockRotation;
+                    o.Kind=o.Locked?"concentric_locked":"concentric";break;
                 case Coincident:o.Kind="coincident";break;
                 case Parallel:o.Kind="parallel";break;
                 case Distance:{
@@ -161,6 +219,15 @@ namespace MechRunbook.Native {
                     o.Kind=d.IsAdvancedMate?"limit_distance":"distance";
                     o.Distance=d.Distance*1000;o.Flip=d.FlipDimension;
                     if(d.IsAdvancedMate){o.Min=d.MinimumDistance*1000;o.Max=d.MaximumDistance*1000;}
+                    break;}
+                case RackPinion:{
+                    var d=f.GetDefinition() as IRackPinionMateFeatureData;
+                    Job.Need(d!=null && d.DiameterType==PitchDiameterMode &&
+                        RackKey((object)d.EntitiesToMate[RackSide],o.First,true)==o.KeyA &&
+                        RackKey((object)d.EntitiesToMate[PinionSide],o.Second,false)==o.KeyB,
+                        "rack definition, order or diameter mode mismatch: "+o.Id);
+                    o.Kind="rack_pinion";o.Reverse=d.Reverse;
+                    ((RackObserved)o).PitchDiameter=d.DiameterVal*1000;
                     break;}
                 case Gear:{
                     var d=f.GetDefinition() as IGearMateFeatureData;

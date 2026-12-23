@@ -36,7 +36,24 @@ $simulated=$result|ConvertFrom-Json
 $tested=$base|ConvertFrom-Json
 if($tested.status -ne 'TESTED' -or $simulated.status -ne 'VALIDATED' -or
    $simulated.cad_started -ne $false -or $simulated.mates -ne 7){throw 'Incomplete offline checks'}
+# Also exercise the same generic composition pipeline used by the CLI.
+$example=Join-Path $root 'examples\sw\mates\transmission'
+$composed=& $cli sw mate-compose "$example\discover.json" --plan "$example\plan.json" --intent "$example\intent.json" --out "$dir\design"
+if($LASTEXITCODE -ne 0){throw "Transmission composition failed. $composed"}
+$design=$composed|ConvertFrom-Json
+if($design.status -ne 'COMPOSED' -or $design.diagnosis.instantaneous_dof -ne 1){throw 'Unexpected design mobility'}
+$staged=& $cli sw mate-prepare "$dir\design\request.json" --out "$dir\transmission"
+if($LASTEXITCODE -ne 0){throw "Transmission preparation failed. $staged"}
+$data=& "$dir\mates\MateCheck.exe" --simulate "$dir\transmission\job.json" --expect-dof 1
+if($LASTEXITCODE -ne 0){throw "Transmission simulation failed. $data"}
+$rack=$data|ConvertFrom-Json
+if($rack.status -ne 'VALIDATED' -or $rack.mates -ne 12 -or $rack.instances -ne 6 -or
+   $rack.job_sha256 -ne ($staged|ConvertFrom-Json).job_sha256 -or $rack.cad_started -ne $false -or
+   $rack.offline_checks -notcontains 'rack_reverse' -or $rack.offline_checks -notcontains 'lost_lock'){
+    throw 'Incomplete offline transmission checks'
+}
 $report=[ordered]@{
+    transmission=$rack
     status='OFFLINE_BUILD_OK';version=$probe.version;file_version=$row.file_version
     year=$row.year;service_pack=$row.service_pack;recommended=$row.recommended
     interop_version=$row.interop_version;exact_version_match=$row.exact_version_match

@@ -39,10 +39,21 @@ namespace MechRunbook.Native {
         public Face[] Faces(string id){
             var file=states.Single(p=>p.Id==id).File;
             Job part=r.Plates[file];
-            var faces=Geometry.PlateFaces(id,file,part);
+            var faces=Geometry.PlateFaces(id,file,part,r.NeedsLines);
+            if(phase==4)foreach(var edge in faces.Where(f=>f.Surface=="line")){
+                switch(fault){
+                    case "edge_reversed":
+                        edge.Point=Geometry.EndPoint(edge);
+                        edge.Direction=edge.Direction.Select(x=>-x).ToArray();break;
+                    case "edge_identity":edge.Key+="changed";break;
+                    case "edge_length":edge.Length+=.001;break;
+                    case "edge_endpoint":
+                        edge.Point=edge.Point.Zip(edge.Direction,(x,n)=>x+.001*n).ToArray();break;
+                }
+            }
             if(fault=="ambiguous"){
                 var other=faces.Select(f=>new Face{Instance=id,File=file,Key="second"+f.Key,Surface=f.Surface,Point=f.Point,
-                    Direction=f.Direction,Radius=f.Radius,Area=f.Area}).ToArray();
+                    Direction=f.Direction,Radius=f.Radius,Area=f.Area,Length=f.Length}).ToArray();
                 faces.AddRange(other);
             }
             if(fault=="lost_identity"&&phase==4)foreach(var f in faces)f.Key+="changed";
@@ -50,9 +61,15 @@ namespace MechRunbook.Native {
         }
         public void Mate(Step s,Face a,Face b){
             Job.Need(phase==1,"mate outside transaction");
-            mates.Add(new Observed{Id=s.Id,Kind=s.Kind,KeyA=a.Key,KeyB=b.Key,First=a.Instance,Second=b.Instance,
-                Alignment=s.Alignment,Locked=fault=="lock"&&s.Kind=="concentric",Distance=s.Distance,Flip=s.Flip,
-                Min=s.Min,Max=s.Max,Numerator=s.Numerator,Denominator=s.Denominator,Reverse=s.Reverse});
+            if(s.Kind=="rack_pinion"){
+                mates.Add(new RackObserved{Id=s.Id,Kind=s.Kind,KeyA=a.Key,KeyB=b.Key,First=a.Instance,Second=b.Instance,
+                    PitchDiameter=s.PitchDiameter,Reverse=s.Reverse});
+            }else{
+                bool locked=s.Kind=="concentric_locked" || (fault=="lock" && s.Kind=="concentric");
+                mates.Add(new Observed{Id=s.Id,Kind=s.Kind,KeyA=a.Key,KeyB=b.Key,First=a.Instance,Second=b.Instance,
+                    Alignment=s.Alignment,Locked=locked,Distance=s.Distance,Flip=s.Flip,
+                    Min=s.Min,Max=s.Max,Numerator=s.Numerator,Denominator=s.Denominator,Reverse=s.Reverse});
+            }
         }
         public Observed[] List(){return mates.ToArray();}
         public void Rebuild(){Job.Need(phase==1||phase==4,"rebuild outside transaction");}
@@ -76,6 +93,13 @@ namespace MechRunbook.Native {
                 case "reference":p.File="Foreign.SLDPRT";break;
                 case "translation":p.Origin[2]+=.01;break;
                 case "rotation":for(int i=0;i<6;i++)p.Rotation[i]*=-1;break;
+                case "lost_lock":mates.First(x=>x.Kind=="concentric_locked").Locked=false;break;
+                case "rack_pitch":mates.OfType<RackObserved>().First().PitchDiameter+=.01;break;
+                case "rack_reverse":mates.OfType<RackObserved>().First().Reverse^=true;break;
+                case "rack_order":{
+                    var o=mates.OfType<RackObserved>().First();
+                    string id=o.First,key=o.KeyA;
+                    o.First=o.Second;o.Second=id;o.KeyA=o.KeyB;o.KeyB=key;break;}
                 case "gear":mates.First(x=>x.Kind=="gear").Reverse^=true;break;
                 case "limits":mates.First(x=>x.Kind=="limit_distance").Max+=1;break;
             }
@@ -87,6 +111,9 @@ namespace MechRunbook.Native {
                 faults.AddRange(new[]{"ambiguous","lost_identity","wrong_instance","wrong_face","missing_mate","missing_part",
                     "overconstrained","fixed_follower","config","reference","translation","rotation","interference"});
                 if(plan.Steps.Any(s=>s.Kind=="concentric"))faults.Add("lock");
+                if(plan.Steps.Any(s=>s.Kind=="concentric_locked"))faults.Add("lost_lock");
+                if(plan.Steps.Any(s=>s.Kind=="rack_pinion"))faults.AddRange(new[]{"edge_reversed","edge_identity",
+                    "edge_length","edge_endpoint","rack_pitch","rack_reverse","rack_order"});
                 if(plan.Steps.Any(s=>s.Kind=="gear"))faults.Add("gear");
                 if(plan.Steps.Any(s=>s.Kind=="limit_distance"))faults.Add("limits");
             }
@@ -97,7 +124,7 @@ namespace MechRunbook.Native {
             foreach(string fault in faults){
                 var mock=new Simulation(plan,fault);
                 var run=new AssemblyRun(plan,mock,(k,v)=>{});
-                bool reject=fault!="baseline"&&fault!="interference";
+                bool reject=fault!="baseline"&&fault!="interference"&&fault!="edge_reversed";
                 int hits;
                 try{
                     hits=run.Execute("source","copy",delegate{Job.Need(mock.phase==3,"close before transfer");mock.phase=6;});

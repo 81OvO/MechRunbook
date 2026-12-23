@@ -94,18 +94,53 @@ def review(path, spec, digest, root):
     lab = local(root/"lab")
     folder = local(lab/"results")
     op = spec["operation"]
+    edit = spec.get("edit")
+    if edit:
+        from .mate_edit import validate_edit
+        original,spec = validate_edit(spec)
     errors = [local(lab/f) for f in ("worker-error.json","lab-error.json")]
     if any(f.is_file() for f in errors):
         a,b = [_read_doc(f) if f.is_file() else {} for f in errors]
         failure = _process_error(a,b,op,digest)
+        failure.update(open_warnings=None)
         detail = local(folder/"failure.json")
         if detail.is_file():
             record = _read_doc(detail)
             _expect(record, status="ERROR", job_sha256=digest)
             failure.update(component_stage=record["stage"], component_error=record["error"])
+            warnings=record.get("open_warnings")
+            if type(warnings) is dict and all(type(v) is int for v in warnings.values()):
+                failure["open_warnings"]=warnings
         if failure.get("sw_exit_code")==0 and failure.get("close_posted") is True:
             failure["shutdown"]="EXIT_CODE_ZERO"
-        return _result("mate-audit","ERROR",job_sha256=digest,action=op,provenance_verified=False,
+        # Keep the first component fault visible even if the application later
+        # failed at shutdown. Missing observations must not look like zero hits.
+        before,after=local(root/"before.json"),local(root/"after.json")
+        failure.update(event_hits=None,selected_settings_unchanged=None,post_session_pids=None)
+        if before.is_file() and after.is_file():
+            b0,b1=_read_doc(before),_read_doc(after)
+            logs=b1.get("logs",{})
+            if (b0.get("job_sha256")==digest and type(failure.get("sw_pid")) is int and failure["sw_pid"]>0
+                    and b1.get("sw_pid")==failure["sw_pid"]
+                    and type(logs) is dict):
+                if type(logs.get("hits")) is list:
+                    failure["event_hits"]=len(logs["hits"])
+                if type(logs.get("cad_pids")) is list:
+                    failure["post_session_pids"]=logs["cad_pids"]
+                if (type(b0.get("settings_before")) is dict and type(b1.get("settings_after")) is dict
+                        and set(b0["settings_before"])=={"AddInsStartup","General","Colors","Feature Colors"}):
+                    try:
+                        for data in (b0["settings_before"],b1["settings_after"]):
+                            require(data.keys()==b0["settings_before"].keys(),"incomplete setting sample")
+                            for item in data.values():
+                                require(type(item) is dict and type(item.get("count")) is int and item["count"]>0,
+                                        "invalid setting sample")
+                                _digest(item.get("sha256"))
+                    except ValueError:
+                        pass  # Unknown is distinct from a verified match or a definite change.
+                    else:
+                        failure["selected_settings_unchanged"]=b0["settings_before"]==b1["settings_after"]
+        return _result("mate-audit","ERROR",job_sha256=digest,action="edit_copy" if edit else op,provenance_verified=False,
                        evidence_consistent=False,**failure)
     _inventory(lab, ["lab.json","worker.json","results"])
     require(not local(folder/"failure.json").exists(), "worker failure recorded")
@@ -137,8 +172,14 @@ def review(path, spec, digest, root):
         filenames.add(entry)
     require(type(result["files"]) is dict and set(result["files"])==filenames, "wrong file inventory")
     warnings = result["open_warnings"]
-    require(type(warnings) is dict and set(warnings)==filenames and
+    warning_set=filenames | ({"edit:"+entry} if edit else set())
+    require(type(warnings) is dict and set(warnings)==warning_set and
             all(type(code) is int and code in (0,2,32,34) for code in warnings.values()), "missing or unexpected open warning")
+    if edit:
+        for part in spec["parts"]:
+            key=part["file"]
+            require(result["files"][key]==edit["files"][key], "edited job altered a part")
+        require(result["files"][entry]!=edit["files"][entry],"no assembly change")
     for part in spec["parts"]:
         if "sha256" in part:
             require(result["files"][part["file"]]==part["sha256"], "source part changed")
@@ -147,16 +188,26 @@ def review(path, spec, digest, root):
         _inventory(directory,filenames)
         for file in filenames:
             require(_stream(_file(directory/file),1<<32)[0]==result["files"][file],"saved file changed: "+file)
-    phases = ["inserted","catalog"]
+    phases = ["original","catalog","changes"] if edit else ["inserted","catalog"]
     if assembling:
         phases += ["assembled","saved","reopened","rebuilt","interference"]
     require(result["records"]==[k+".json" for k in phases], "unexpected record sequence")
     records = {k:_read_doc(folder/(k+".json")) for k in phases}
     for doc in records.values():
         _expect(doc, job_sha256=digest)
-    baseline = _states(records["inserted"], spec)
-    _expect(records["inserted"],mates=[])
     catalog = records["catalog"]
+    if edit:
+        baseline = _states(records["original"],original)
+        require({k:v[0] for k,v in baseline.items()}==edit["names"],"baseline occurrence mismatch")
+        refs={v["id"]:v for v in mate_resolve(original,catalog)["bindings"]}
+        _mates(records["original"],original,refs)
+        old={m["id"]:m for m in original["mates"]}
+        new={m["id"]:m for m in spec["mates"]}
+        _expect(records["changes"],removed=[k for k,m in reversed(list(old.items())) if new.get(k)!=m],
+                created=[k for k,m in new.items() if old.get(k)!=m],source_files=edit["files"])
+    else:
+        baseline = _states(records["inserted"], spec)
+        _expect(records["inserted"],mates=[])
     if assembling:
         bindings = {row["id"]:row for row in mate_resolve(spec,catalog)["bindings"]}
         for stage in ("assembled","saved","reopened","rebuilt"):
@@ -172,7 +223,7 @@ def review(path, spec, digest, root):
             pair = face["instance"],face["key"]
             require(pair not in seen,"duplicate face")
             seen.add(pair)
-    return _result("mate-audit",status,job_sha256=digest,action=op,instances=len(baseline),mates=len(spec["mates"]),
+    return _result("mate-audit",status,job_sha256=digest,action="edit_copy" if edit else op,instances=len(baseline),mates=len(spec["mates"]),
                    instantaneous_dof=dof if assembling else None,initial_interferences=hits,
                    package=str(folder/"package"/entry) if assembling else None, catalog=str(folder/"catalog.json"),
                    reopened_file=str(folder/"relocated"/entry) if assembling else None,

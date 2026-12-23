@@ -119,13 +119,19 @@ def _matches(ref, face):
 def _plate_faces(name, shape):
     # Analytic precheck only. The host must still resolve the physical faces.
     w, h, t = (shape[k+"_mm"] for k in ("width","height","thickness"))
-    area = w*h
+    disk=shape.get("profile")=="disk"
+    area=pi*(w/2)**2 if disk else w*h
+    if disk:
+        yield dict(instance=name,surface="cylinder",direction=[0,0,1],radius_mm=w/2,
+                   point_mm=[w/2,w/2,0],area_mm2=pi*w*t)
     for hole in shape["holes"]:
         r = hole["diameter_mm"]/2
         area -= pi*r*r
         yield dict(instance=name, surface="cylinder", direction=[0,0,1], radius_mm=r,
                    point_mm=[hole["x_mm"],hole["y_mm"],0], area_mm2=2*pi*r*t)
     for i, length, size in ((0,w,h*t),(1,h,w*t),(2,t,area)):
+        if disk and i!=2:
+            continue
         for sign in (-1,1):
             point, normal = [0,0,0], [0,0,0]
             point[i], normal[i] = length if sign > 0 else 0, sign
@@ -222,8 +228,20 @@ def _validate(request, *, draft=False):
             _digest(part["sha256"])
         else:
             fields(part,"file","plate")
-            fields(part["plate"],"width_mm","height_mm","thickness_mm","holes")
-            plate(dict(part["plate"], name=stem))
+            shape=part["plate"]
+            require(type(shape) is dict, "stock object required")
+            disk="profile" in shape
+            if disk:
+                require(shape["profile"]=="disk","unknown stock profile")
+            dims={k:v for k,v in shape.items() if k!="profile"}
+            fields(dims,"width_mm","height_mm","thickness_mm","holes")
+            plate(dict(dims, name=stem))
+            if disk:
+                r=dims["width_mm"]/2
+                require(dims["height_mm"]==dims["width_mm"],"disk width and height must equal diameter")
+                for h in dims["holes"]:
+                    require(hypot(h["x_mm"]-r,h["y_mm"]-r)+h["diameter_mm"]/2 < r-1e-8,
+                            "hole intersects disk boundary")
         definitions[file] = part
     if "source_dir" in request:
         require(type(request["source_dir"]) is str and request["source_dir"].strip()

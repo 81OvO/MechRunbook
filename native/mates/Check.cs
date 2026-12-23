@@ -15,7 +15,8 @@ namespace MechRunbook.Native {
                     "design mobility mismatch, computed "+r.Mobility);
                 var checks=args[0]=="--simulate"?Simulation.Test(r):null;
                 Console.WriteLine(Job.Json(new{schema=1,tool="sw.mate-check",status="VALIDATED",operation=r.Operation,
-                    job_sha256=r.Hash,instances=r.Parts.Count,mates=r.Steps.Count,generated=r.Plates.Count,imports=r.Imports.Count,
+                    job_sha256=r.Hash,instances=r.Parts.Count,mates=r.Steps.Count,generated=r.Editing?0:r.Plates.Count,imports=r.Editing?r.Plates.Count+r.Imports.Count:r.Imports.Count,
+                    edit_copy=r.Editing,
                     instantaneous_dof=r.Operation=="discover"?(int?)null:r.Mobility,offline_checks=checks,
                     cad_started=false,cad_verified=false,client_drag_verified=false,engineering_release=false}));
                 return 0;

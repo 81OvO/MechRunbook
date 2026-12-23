@@ -1,0 +1,408 @@
+{
+  "schema": 1,
+  "operation": "assemble",
+  "name": "PinnedHub",
+  "base": "Stand",
+  "parts": [
+    {
+      "file": "Stand.SLDPRT",
+      "plate": {
+        "width_mm": 50,
+        "height_mm": 50,
+        "thickness_mm": 8,
+        "holes": [
+          {
+            "x_mm": 25,
+            "y_mm": 25,
+            "diameter_mm": 16.2
+          }
+        ]
+      }
+    },
+    {
+      "file": "Shaft.SLDPRT",
+      "plate": {
+        "width_mm": 16,
+        "height_mm": 16,
+        "thickness_mm": 20,
+        "holes": [
+          {
+            "x_mm": 13,
+            "y_mm": 8,
+            "diameter_mm": 3
+          }
+        ],
+        "profile": "disk"
+      }
+    },
+    {
+      "file": "Wheel.SLDPRT",
+      "plate": {
+        "width_mm": 44,
+        "height_mm": 44,
+        "thickness_mm": 12,
+        "holes": [
+          {
+            "x_mm": 22,
+            "y_mm": 22,
+            "diameter_mm": 16.2
+          },
+          {
+            "x_mm": 22,
+            "y_mm": 37,
+            "diameter_mm": 3
+          },
+          {
+            "x_mm": 22,
+            "y_mm": 7,
+            "diameter_mm": 4
+          }
+        ],
+        "profile": "disk"
+      }
+    },
+    {
+      "file": "Bridge.SLDPRT",
+      "plate": {
+        "width_mm": 21.811388300841898,
+        "height_mm": 6,
+        "thickness_mm": 4,
+        "holes": [
+          {
+            "x_mm": 3,
+            "y_mm": 3,
+            "diameter_mm": 3
+          },
+          {
+            "x_mm": 18.811388300841898,
+            "y_mm": 3,
+            "diameter_mm": 3
+          }
+        ]
+      }
+    }
+  ],
+  "instances": [
+    {
+      "id": "Stand",
+      "file": "Stand.SLDPRT",
+      "origin_mm": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Shaft",
+      "file": "Shaft.SLDPRT",
+      "origin_mm": [
+        17,
+        17,
+        0
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Wheel",
+      "file": "Wheel.SLDPRT",
+      "origin_mm": [
+        3,
+        3,
+        8
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Bridge",
+      "file": "Bridge.SLDPRT",
+      "origin_mm": [
+        33.79473319220206,
+        23.102633403898974,
+        20
+      ],
+      "rotation": [
+        -0.31622776601683794,
+        0.9486832980505138,
+        0,
+        -0.9486832980505138,
+        -0.31622776601683794,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "mates": [
+    {
+      "id": "Bearing",
+      "kind": "concentric",
+      "alignment": "aligned",
+      "a": {
+        "instance": "Stand",
+        "surface": "cylinder",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          25,
+          25,
+          0
+        ],
+        "radius_mm": 8.1
+      },
+      "b": {
+        "instance": "Shaft",
+        "surface": "cylinder",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          8,
+          8,
+          0
+        ],
+        "radius_mm": 8
+      }
+    },
+    {
+      "id": "BearingStop",
+      "kind": "coincident",
+      "alignment": "aligned",
+      "a": {
+        "instance": "Stand",
+        "surface": "plane",
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "point_mm": [
+          0,
+          0,
+          0
+        ]
+      },
+      "b": {
+        "instance": "Shaft",
+        "surface": "plane",
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "point_mm": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "Hub",
+      "kind": "concentric",
+      "alignment": "aligned",
+      "a": {
+        "instance": "Shaft",
+        "surface": "cylinder",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          8,
+          8,
+          0
+        ],
+        "radius_mm": 8
+      },
+      "b": {
+        "instance": "Wheel",
+        "surface": "cylinder",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          22,
+          22,
+          0
+        ],
+        "radius_mm": 8.1
+      }
+    },
+    {
+      "id": "HubStop",
+      "kind": "coincident",
+      "alignment": "aligned",
+      "a": {
+        "instance": "Shaft",
+        "surface": "plane",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          0,
+          0,
+          20
+        ]
+      },
+      "b": {
+        "instance": "Wheel",
+        "surface": "plane",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          0,
+          0,
+          12
+        ]
+      }
+    },
+    {
+      "id": "DrivePin",
+      "kind": "concentric",
+      "alignment": "aligned",
+      "a": {
+        "instance": "Shaft",
+        "surface": "cylinder",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          13,
+          8,
+          0
+        ],
+        "radius_mm": 1.5
+      },
+      "b": {
+        "instance": "Bridge",
+        "surface": "cylinder",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          3,
+          3,
+          0
+        ],
+        "radius_mm": 1.5
+      }
+    },
+    {
+      "id": "DriveFace",
+      "kind": "coincident",
+      "alignment": "opposed",
+      "a": {
+        "instance": "Shaft",
+        "surface": "plane",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          0,
+          0,
+          20
+        ]
+      },
+      "b": {
+        "instance": "Bridge",
+        "surface": "plane",
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "point_mm": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "IndexPin",
+      "kind": "concentric",
+      "alignment": "aligned",
+      "a": {
+        "instance": "Wheel",
+        "surface": "cylinder",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          22,
+          37,
+          0
+        ],
+        "radius_mm": 1.5
+      },
+      "b": {
+        "instance": "Bridge",
+        "surface": "cylinder",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          18.811388300841898,
+          3,
+          0
+        ],
+        "radius_mm": 1.5
+      }
+    }
+  ]
+}

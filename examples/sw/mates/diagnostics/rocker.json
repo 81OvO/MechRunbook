@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "base": "Base",
+  "inputs": [
+    {
+      "instance": "Crank",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        5,
+        5,
+        5
+      ]
+    }
+  ],
+  "followers": [
+    {
+      "instance": "Rocker",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        85,
+        5,
+        5
+      ],
+      "gains": [
+        0.2003333569472097
+      ]
+    },
+    {
+      "instance": "Coupler",
+      "kind": "twist",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        5,
+        25,
+        10
+      ],
+      "gains": [
+        -0.08268629812368031
+      ],
+      "point_gains": [
+        [
+          -20,
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "rigid_pairs": []
+}

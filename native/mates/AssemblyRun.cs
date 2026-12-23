@@ -85,45 +85,86 @@ namespace MechRunbook.Native {
             }
         }
         void Inspect(int count,string label,bool verifyFaces){
+            InspectSet(plan.Steps.Take(count).ToList(),label,verifyFaces);
+        }
+        void InspectSet(List<Step> steps,string label,bool verifyFaces){
             var states=Inventory();
             var list=cad.List();
-            Job.Need(list.Length==count,"unexpected mate count");
+            Job.Need(list.Length==steps.Count,"unexpected mate count");
             var mates=list.ToDictionary(m=>m.Id);
             var surfaces=verifyFaces?specs.Keys.ToDictionary(k=>k,Catalog):null;
-            foreach(var step in plan.Steps.Take(count)){
+            foreach(var step in steps){
                 Job.Need(mates.ContainsKey(step.Id),"missing mate: "+step.Id);
                 Verify(step,mates[step.Id]);
                 if(verifyFaces)Resolve(step,surfaces);
             }
             if(label!=null)record(label,new{schema=1,job_sha256=plan.Hash,instances=states,mates=list});
         }
-        public int Execute(string folder,string relocated,Action transfer){
-            cad.Create(folder);
-            foreach(var body in plan.Parts.OrderByDescending(p=>p.Id==plan.Base)){
-                Stage="insert "+body.Id;cad.Insert(body,body.Id==plan.Base);
-            }
-            Stage="inventory";cad.Rebuild();Inspect(0,"inserted",false);
+        void EditCopy(string folder){
+            Stage="open assembly copy";
+            var editor=(IEditPort)cad;
+            editor.OpenCopy(Path.Combine(folder,plan.Name+".SLDASM"),plan.Parts.ToArray(),plan.Base,plan.Names);
+            Stage="inspect original";
+            cad.Rebuild();
             var catalog=specs.Keys.ToDictionary(k=>k,Catalog);
+            var current=new List<Step>(plan.Before);
+            foreach(var s in current)Resolve(s,catalog);
+            InspectSet(current,"original",true);
+            Job.Need(names.All(kv=>plan.Names[kv.Key]==kv.Value[0]),"occurrence differs from baseline");
             record("catalog",new{schema=1,job_sha256=plan.Hash,faces=catalog.Values.SelectMany(row=>row).Select(Describe).ToArray()});
-            if(plan.Operation=="discover"){Stage="close discovery";cad.Close();return 0;}
-            Stage="prebind";
+            var drop=plan.Before.Where(s=>!plan.Steps.Any(n=>Recipe.Same(n,s))).Reverse().ToArray();
+            var add=plan.Steps.Where(s=>!plan.Before.Any(n=>Recipe.Same(n,s))).ToArray();
+            // Resolve all new references before the first destructive change on the private copy.
+            foreach(var s in drop)keys.Remove(s.Id);
             foreach(var s in plan.Steps)Resolve(s,catalog);
-            int count=0;
-            foreach(var s in plan.Steps){
-                Stage="mate "+s.Id;
-                var pair=Resolve(s,null);
-                cad.Mate(s,pair[0],pair[1]);
-                cad.Rebuild();Inspect(++count,null,false);
+            var targetKeys=new Dictionary<string,string[]>(keys);
+            foreach(var s in drop){keys.Remove(s.Id);Resolve(s,catalog);}
+            var removed=new List<string>();
+            foreach(var s in drop){
+                Stage="remove "+s.Id;
+                editor.RemoveMate(s.Id);current.Remove(s);removed.Add(s.Id);
+                cad.Rebuild();InspectSet(current,null,true);
             }
-            Stage="final inspection";cad.Rebuild();Inspect(count,"assembled",true);
+            foreach(var s in add){
+                Stage="create "+s.Id;
+                keys[s.Id]=targetKeys[s.Id];
+                var pair=Resolve(s,null);
+                cad.Mate(s,pair[0],pair[1]);current.Add(s);
+                cad.Rebuild();InspectSet(current,null,true);
+            }
+            record("changes",new{schema=1,job_sha256=plan.Hash,removed,created=add.Select(s=>s.Id).ToArray(),source_files=plan.EditFiles});
+        }
+        public int Execute(string folder,string relocated,Action transfer){
+            if(plan.Editing)EditCopy(folder);
+            else{
+                cad.Create(folder);
+                foreach(var body in plan.Parts.OrderByDescending(p=>p.Id==plan.Base)){
+                    Stage="insert "+body.Id;cad.Insert(body,body.Id==plan.Base);
+                }
+                Stage="inventory";cad.Rebuild();Inspect(0,"inserted",false);
+                var catalog=specs.Keys.ToDictionary(k=>k,Catalog);
+                record("catalog",new{schema=1,job_sha256=plan.Hash,faces=catalog.Values.SelectMany(row=>row).Select(Describe).ToArray()});
+                if(plan.Operation=="discover"){Stage="close discovery";cad.Close();return 0;}
+                Stage="prebind";
+                foreach(var s in plan.Steps)Resolve(s,catalog);
+                int count=0;
+                foreach(var s in plan.Steps){
+                    Stage="mate "+s.Id;
+                    var pair=Resolve(s,null);
+                    cad.Mate(s,pair[0],pair[1]);
+                    cad.Rebuild();Inspect(++count,null,false);
+                }
+            }
+            int total=plan.Steps.Count;
+            Stage="final inspection";cad.Rebuild();Inspect(total,"assembled",true);
             int before=cad.Interferences();Job.Need(before>=0,"invalid interference count");
             string file=plan.Name+".SLDASM";
-            Stage="save";cad.Save(Path.Combine(folder,file));Inspect(count,"saved",true);
+            Stage="save";cad.Save(Path.Combine(folder,file));Inspect(total,"saved",true);
             Stage="close";cad.Close();
             Stage="relocate";transfer();
             Stage="relocated reopen";cad.Reopen(Path.Combine(relocated,file));
-            Inspect(count,"reopened",true);
-            Stage="reopened rebuild";cad.Rebuild();Inspect(count,"rebuilt",true);
+            Inspect(total,"reopened",true);
+            Stage="reopened rebuild";cad.Rebuild();Inspect(total,"rebuilt",true);
             int after=cad.Interferences();
             Job.Need(before==after,"interference count changed");
             record("interference",new{schema=1,job_sha256=plan.Hash,initial=before,relocated=after,full_travel_checked=false});

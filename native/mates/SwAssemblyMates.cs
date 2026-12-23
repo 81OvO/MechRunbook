@@ -93,6 +93,7 @@ namespace MechRunbook.Native {
             Job.Need(step.A.Instance!=step.B.Instance && a.Instance==step.A.Instance && b.Instance==step.B.Instance &&
                 EntityKey(slots[a.Instance],a.Entity)==a.Key && EntityKey(slots[b.Instance],b.Entity)==b.Key,
                 "wrong preselected pair: "+step.Id);
+            if(editing)Job.Need(!List().Any(m=>Same(m.Id,step.Id)),"duplicate mate name: "+step.Id);
             doc.ClearSelection2(true);
             var pair=new[]{new DispatchWrapper(a.Entity),new DispatchWrapper(b.Entity)};
             object definition;
@@ -131,6 +132,7 @@ namespace MechRunbook.Native {
             Job.Need(f!=null,"CreateMate failed: "+step.Id);
             f.Name=Prefix+step.Id;
             Job.Need(f.Name==Prefix+step.Id,"mate name unavailable: "+step.Id);
+            if(editing)dirtyCopy=true;
             doc.ClearSelection2(true);
         }
         string Side(IMate2 mate,int index,out string instance){
@@ -169,24 +171,28 @@ namespace MechRunbook.Native {
             }
             return o;
         }
-        public Observed[] List(){
-            Active();
-            var result=new List<Observed>();
+        IEnumerable<IFeature> MateFeatures(){
             // Enumerate the actual MateGroup each time, including after reopen.
             // Never report the planned steps or stale feature pointers as mates.
             for(var f=doc.FirstFeature() as IFeature;f!=null;f=f.GetNextFeature() as IFeature){
                 if(f.GetTypeName2()!="MateGroup")continue;
                 for(var child=f.GetFirstSubFeature() as IFeature;child!=null;child=child.GetNextSubFeature() as IFeature){
-                    result.Add(ReadMate(child));
+                    yield return child;
                 }
             }
+        }
+        public Observed[] List(){
+            Active();
+            var result=MateFeatures().Select(ReadMate).ToArray();
+            Job.Need(result.Select(m=>m.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count()==result.Length,
+                "ambiguous mate feature name");
             foreach(var s in slots.Values){
                 var attached=ArrayOf((object)s.Component.GetMates());
                 Job.Need(attached.All(m=>m is IMate2) &&
                     attached.Length==result.Count(m=>m.First==s.Id || m.Second==s.Id),
                     "component and assembly mate counts disagree: "+s.Id);
             }
-            return result.ToArray();
+            return result;
         }
     }
 }

@@ -48,7 +48,12 @@ namespace MechRunbook.Native {
                 string approvedSha256,string templatePath,string freshOutput) {
             Job.Need(owned!=null && exclusive!=null && assertIsolation!=null && System.Environment.Is64BitProcess &&
                 Thread.CurrentThread.GetApartmentState()==ApartmentState.STA,"dedicated x64 STA host required");
-            var j=Job.Load(jobPath);
+#if MATES
+            const bool diskStock=true;
+#else
+            const bool diskStock=false;
+#endif
+            var j=Job.Load(jobPath,diskStock);
             Job.Need(j.Hash==approvedSha256,"job digest changed");
             string dest=Destination(freshOutput,j.Source);
             if(j.Operation=="part")templatePath=Template(templatePath);
@@ -61,7 +66,7 @@ namespace MechRunbook.Native {
                 if(j.Operation=="part") worker.MakePart(templatePath);
                 else worker.Assembly();
                 worker.Empty();
-                Job.Need(Job.Load(jobPath).Hash==approvedSha256,"source changed during execution");
+                Job.Need(Job.Load(jobPath,diskStock).Hash==approvedSha256,"source changed during execution");
                 string result=Job.Json(new {schema=1,operation=j.Operation,job_sha256=j.Hash,
                     status=worker.collision?"INTERFERENCE":"COMPONENT_FINISHED",records=worker.records,
                     documents_remaining=0,exit="UNVERIFIED",events="UNVERIFIED",settings="UNVERIFIED",engineering_release=false});
@@ -152,7 +157,10 @@ namespace MechRunbook.Native {
                         Job.Need(active!=null,"missing active plate sketch");
                         double w=job.Width*.001,hgt=job.Height*.001;
                         double[] xs={0,w,w,0,0},ys={0,0,hgt,hgt,0};
-                        for(int edge=0;edge<4;edge++){
+                        if(job.Disk){
+                            var rim=sk.CreateCircleByRadius(w/2,w/2,0,w/2);
+                            Job.Need(rim!=null,"missing outer cylinder");Drop(rim);
+                        }else for(int edge=0;edge<4;edge++){
                             var line=sk.CreateLine(xs[edge],ys[edge],0,xs[edge+1],ys[edge+1],0);
                             Job.Need(line!=null,"failed sketch edge "+edge);
                             Drop(line);
@@ -163,8 +171,8 @@ namespace MechRunbook.Native {
                         }
                         sk.DisplayWhenAdded=draw;sk.AddToDB=db;
                         var segments=active.GetSketchSegments() as object[];
-                        try{Job.Need(segments!=null && segments.Length==4+job.Holes.Count,
-                            "sketch must contain four lines and one circle per hole");}
+                        try{Job.Need(segments!=null && segments.Length==(job.Disk?1:4)+job.Holes.Count,
+                            "unexpected profile or hole count");}
                         finally{DropAll(segments);}
                     }finally{sk.DisplayWhenAdded=draw;sk.AddToDB=db;}
                     doc.ClearSelection2(true);
@@ -215,7 +223,7 @@ namespace MechRunbook.Native {
                     double goal=side<0?0:new[]{job.Width,job.Height,job.Depth}[d];
                     Job.Need(Math.Abs(new[]{x,y,z}[d]*1000-goal)<=1e-4,"orientation or size mismatch");
                 }
-                var hits=new HashSet<int>();
+                var hits=new HashSet<int>();bool rim=false;
                 object[] faces=(object[])body.GetFaces();
                 try {
                     foreach(IFace2 face in faces){
@@ -223,6 +231,9 @@ namespace MechRunbook.Native {
                         try {
                             if(!surface.IsCylinder())continue;
                             double[] a=(double[])surface.CylinderParams;
+                            if(job.Disk && Math.Abs(a[6]*1000-job.Width/2)<=1e-5 &&
+                                Math.Abs(a[0]*1000-job.Width/2)<=1e-5 && Math.Abs(a[1]*1000-job.Width/2)<=1e-5 &&
+                                Math.Abs(Math.Abs(a[5])-1)<1e-8){rim=true;continue;}
                             int index=job.Holes.FindIndex(h=>Math.Abs(h[0]-a[0]*1000)<=1e-5 &&
                                 Math.Abs(h[1]-a[1]*1000)<=1e-5 && Math.Abs(h[2]-a[6]*1000)<=1e-5);
                             Job.Need(index>=0 && Math.Abs(Math.Abs(a[5])-1)<=1e-8,"unexpected cylinder");
@@ -230,7 +241,7 @@ namespace MechRunbook.Native {
                         }finally{Drop(surface);}
                     }
                 }finally{DropAll(faces);}
-                Job.Need(hits.Count==job.Holes.Count,"missing hole");
+                Job.Need(hits.Count==job.Holes.Count && rim==job.Disk,"missing hole or rim");
             }finally{DropAll(solids);}
             var ext=(IModelDocExtension)doc.Extension;
             try{

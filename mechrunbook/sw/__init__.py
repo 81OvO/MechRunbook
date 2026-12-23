@@ -5,7 +5,12 @@ import json
 from pathlib import Path
 
 from .. import __version__
-from . import mates, mate_host
+from . import mates, mate_host, mate_edit as edit_tools
+from .mate_edit import mate_edit, mate_patch
+from . import mate_diagnose as diagnose_tools
+from .mate_diagnose import mate_diagnose
+from . import mate_pick as pick_tools
+from .mate_pick import mate_pick
 from .mates import mate_add, mate_list, mate_prepare, mate_resolve, mate_insert
 from .mate_host import mate_validate, mate_execute, mate_audit
 from .motion import motion_plan, motion_pair, drag_check
@@ -32,7 +37,7 @@ def _schema(request):
 def tools():
     """Return the command catalog without touching any installation."""
     return _result("tools", tools={
-        **mates.COMMANDS, **mate_host.COMMANDS,
+        **mates.COMMANDS, **mate_host.COMMANDS, **edit_tools.COMMANDS, **diagnose_tools.COMMANDS, **pick_tools.COMMANDS,
         "linkage-plan": "sw linkage-plan REQUEST [--out NEW_DIR] : full-turn slider crank or upper four-bar",
         "linkage-pose": "sw linkage-pose REQUEST --phase DEG : solve one planar pose",
         "linkage-view": "sw linkage-view REQUEST --out NEW_DIR : interactive offline preview",
@@ -77,9 +82,9 @@ def tools():
         linkage={"templates":["examples/sw/linkage/slider.json","examples/sw/linkage/rocker.json"],
                  "guide":"examples/sw/linkage/README.md","native_verified":False,
                  "axis":"Z","phase":"unwrapped degrees","mode":"movable"},
-        mates={"kinds":list(mates.KINDS), "templates":["examples/sw/mates/rocker.json","examples/sw/mates/discover.json","examples/sw/mates/gear.json","examples/sw/mates/guide.json","examples/sw/mates/laminated.json"],
+        mates={"kinds":list(mates.KINDS), "templates":["examples/sw/mates/rocker.json","examples/sw/mates/discover.json","examples/sw/mates/gear.json","examples/sw/mates/guide.json","examples/sw/mates/laminated.json","examples/sw/mates/extra/hub.json","examples/sw/mates/extra/gear_pair.json"],
                "guide":"examples/sw/mates/README.md", "native":"native/mates/README.md",
-               "scope":"new flat assemblies, actual plane and cylinder face pairs, no implicit lock",
+               "scope":"new flat assemblies and managed copies, actual plane and cylinder face pairs, no implicit lock",
                "native_verified":False, "client_drag_verified":False},
         drag_api="API-only evidence is UNVERIFIED. Inspect record_status and issues separately.",
         native="PREPARED only prepares input. No native generation, inspection, drive or interference result.",

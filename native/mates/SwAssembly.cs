@@ -6,8 +6,8 @@ using SolidWorks.Interop.sldworks;
 
 namespace MechRunbook.Native {
     // Only the lab supplies the application and ownership check. All writes are
-    // to a new assembly. References stay in a single folder of staged copies.
-    internal sealed partial class SwAssembly : IAssemblyPort {
+    // to a new assembly or its verified working copy. Parts remain staged.
+    internal sealed partial class SwAssembly : IAssemblyPort, IEditPort {
         sealed class Slot {
             internal string Id,File,Name,Config;
             internal int Number;
@@ -49,7 +49,7 @@ namespace MechRunbook.Native {
                 !doc.IsOpenedViewOnly() && doc.IsOpenedReadOnly()==reopened &&
                 (path==null?string.IsNullOrEmpty(doc.GetPathName()):Same(doc.GetPathName(),path)),
                 "assembly identity or access mode changed");
-            Job.Need(!write || (path==null && !reopened),"can modify only an unsaved assembly");
+            Job.Need(!write || (!reopened && (path==null || editing)),"assembly is no longer writable");
             Job.Need(app.GetDocumentCount()==loaded.Count+1,"unexpected documents");
         }
         void CheckAssembly(){
@@ -126,7 +126,7 @@ namespace MechRunbook.Native {
         }
         public void Insert(Instance spec,bool ground){
             Active(true);
-            Job.Need(!slots.ContainsKey(spec.Id) && Path.GetFileName(spec.File)==spec.File &&
+            Job.Need(!editing && !slots.ContainsKey(spec.Id) && Path.GetFileName(spec.File)==spec.File &&
                 Same(Path.GetExtension(spec.File),".SLDPRT"),"invalid part binding");
             LoadPart(spec.File);
             Active(true);
@@ -203,15 +203,26 @@ namespace MechRunbook.Native {
             Active(true);
             string target=Job.Local(assemblyPath);
             Job.Need(Same(Path.GetDirectoryName(target),folder) && Same(Path.GetExtension(target),".SLDASM") &&
-                !File.Exists(target) && !Directory.Exists(target),"fresh assembly path required");
+                (editing?Same(target,path):(!File.Exists(target) && !Directory.Exists(target))),
+                "expected fresh assembly path or the exact working copy");
+            if(editing){
+                Job.Regular(target,false);
+                Job.Need(dirtyCopy,"refusing to save an unedited copy");
+                Inventory();List();
+            }
             doc.ClearSelection2(true);
-            doc.ViewZoomtofit2();
+            if(!editing)doc.ViewZoomtofit2();
             int e=0,w=0;
             var ext=(IModelDocExtension)doc.Extension;
             Active(true);
-            Job.Need(ext.SaveAs3(target,0,1,null,null,ref e,ref w) && e==0 && w==0 &&
-                !doc.GetSaveFlag() && new FileInfo(target).Length>0,"save assembly error/warning "+e+"/"+w);
+            Job.Need(ext.NeedsRebuild2==0,"assembly needs a rebuild before save");
+            // Silent only. Do not pass swSaveAsOptions_SaveReferenced.
+            bool saved=editing?doc.Save3(1,ref e,ref w):ext.SaveAs3(target,0,1,null,null,ref e,ref w);
+            Job.Need(saved && e==0 && w==0 && !doc.GetSaveFlag() && new FileInfo(target).Length>0,
+                "save assembly error/warning "+e+"/"+w);
             path=target;
+            editing=false;
+            Job.Need(ext.NeedsRebuild2==0,"assembly still needs a rebuild after save");
             CheckAssembly();
             CheckReferences(target,false);
         }
@@ -226,7 +237,7 @@ namespace MechRunbook.Native {
                 "ambiguous assembly title");
             guard();
             app.CloseDoc(title);
-            doc=null;assembly=null;
+            doc=null;assembly=null;editing=false;
             foreach(var s in slots.Values)s.Component=null;
             // AddComponent5 requires the part in memory. Parts opened in their
             // own windows may outlive the assembly. Close only these exact RCWs.

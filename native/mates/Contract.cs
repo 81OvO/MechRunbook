@@ -35,6 +35,10 @@ namespace MechRunbook.Native {
         public double Distance,Min,Max,Numerator,Denominator;
         public bool Reverse,Flip;
     }
+    internal interface IEditPort {
+        void OpenCopy(string path,Instance[] parts,string ground,System.Collections.Generic.Dictionary<string,string> names);
+        void RemoveMate(string id);
+    }
     internal interface IAssemblyPort {
         void Create(string folder); // blank assembly, no open docs. Parts already staged.
         void Insert(Instance spec,bool ground); // maintains active assembly, floats all except ground

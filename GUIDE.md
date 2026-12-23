@@ -2,11 +2,42 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
-## 0.6.0 · 让零件靠原生配合组成机构
+## 0.7.0 · 用原生配合建立和修改机构
 
 从[单项配合与四个装配示例](examples/sw/mates/README.md)开始。Agent 可给同一份 SLDPRT 分配多个实例，按局部孔轴线和有向平面为每一对实例指定 Mate。可逐项组合、检查可选面和初始自由度。独占[原生宿主](native/mates/README.md)负责实际插入零件、创建配合、重建、保存 SLDASM 和异地重开。初始定位只在插入阶段设置，保存后应由客户端配合求解器维持机构运动。
 
-**在 SolidWorks 2023 SP5 上，四杆样例已实际建成，保存、换目录只读重开和重建后仍有四个实例及七项配合。** 两次静态检查均未检出初始位置干涉。实测使用带额外观测代码的验收构建。视口尺寸未达到拖动检查下限，尚无客户端拖动结论。下列示例不启动 CAD，输出目录应当为新目录。
+**四杆实测已停在 ERROR/2。** 0.6.0 完成首次建模和迁移重开，当时视口太小，没有拖动。0.7.0 在受管副本上删除 A 处止推并改用 B 处止推，保存、关闭、迁移只读重开和重建后仍有四个实例、七项配合。专属视口用鼠标消息拖动，曲柄从 90° 依次到约 157.19°、216.53°、289.74°，连杆和摇杆在这些位置符合闭环几何。第三段目标为 345°，误差超过 10° 上限，试验中止。随后退出发生访问冲突。无法确认第三段实际命中了哪个实例，无法据此判定故障原因。未取得普通客户端手拖、整周正反运动和运动后另存重开证据。
+
+### 改一处配合，先看对运动的影响
+
+下面的命令均为离线操作，从源码根目录执行。第一次运行使用全新目录。`mate-patch` 只更改设计表，`mate-diagnose` 以独立的运动意图检查指定姿态。`mate-pick` 检查从 +Z 向下看时，曲柄上一个候选位置是否落在可见材料上。
+
+~~~powershell
+$mr = '.\MechRunbook.ps1'
+$ex = '.\examples\sw\mates'
+& $mr sw mate-patch "$ex\rocker.json" --patch "$ex\extra\rocker-change.json" --out .\revised
+& $mr sw mate-diagnose .\revised\request.json --intent "$ex\diagnostics\rocker.json"
+& $mr sw mate-pick .\revised\request.json --instance Crank --xy 5 15
+& $mr sw mate-diagnose "$ex\extra\gear_pair.json" --intent "$ex\diagnostics\gear.json"
+& $mr sw mate-diagnose "$ex\guide.json" --intent "$ex\diagnostics\guide.json"
+& $mr sw mate-diagnose "$ex\extra\hub.json" --intent "$ex\extra\hub-intent.json"
+~~~
+
+修改后的四杆预期仍有一个瞬时自由度。齿轮、滑台和轴轮只通过离线检查。要看为什么自由度正确仍可能传动错误，可复跑[方向、比率和刚接错位反例](examples/sw/mates/diagnostics/README.md)。
+
+已有受管装配时，将 `$model` 指向包含 RockerDrive.SLDASM、LongBar.SLDPRT 和 ShortBar.SLDPRT 的原包，先从真实回读确认实例名。源码包不含这些文件。`mate-edit` 使用**原设计**与变更单，向新目录复制三件文件，并生成绑定摘要的作业。`mate-validate` 会用板件参数模拟逻辑，无法识别二进制文件中的实际配合。
+
+~~~powershell
+& $mr sw mate-edit "$ex\rocker.json" --model $model --names "$ex\extra\rocker-names.json" --patch "$ex\extra\rocker-change.json" --out .\edit-job
+& .\native\mates\Build.ps1 -Out .\edit-check
+& $mr sw mate-validate .\edit-job\job.json --validator .\edit-check\MateCheck.exe --expect-dof 1 --simulate
+~~~
+
+原生写入另需明确授权。详见[副本边界和配合记录](native/mates/README.md)。Python 调用可从 `mechrunbook.sw` 导入 `mate_patch(request, patch)`、`mate_edit(request, model, names, patch, out)`、`mate_diagnose(spec, intent)` 和 `mate_pick(spec, instance, states=..., xy=..., margin=...)`。请求、变更单、名称映射与运动意图均传解析后的字典，文件夹传本地路径。
+
+### 从新零件开始
+
+以下示例只做预检。
 
 ~~~powershell
 $mr = '.\MechRunbook.ps1'
@@ -35,7 +66,7 @@ $ex = '.\examples\sw\mates'
 
 **0.3.0 增加 [Adams 求解与 Python 交叉校核](examples/adams/README.md)，接通 [SolidWorks 命令组](examples/sw/README.md)与[原生组件](native/README.md)。** 核心使用 Python 3.12 标准库。只要机构运动和解析校核时可以直接用 Python。需要外部求解时可选 Adams Modeler 2024.1.1。原生建模与装配操作面向 SolidWorks 2023 SP5，需本地授权安装。MATLAB 不是运行依赖。
 
-**实测边界**　两种机构的 Adams 平面运动学已在本地实算。保留早期单件退出异常和首次装配制件失败的记录。四杆修正后受控复测时软件正常退出。其他配合类型、导入件、手拖和全行程干涉仍需实测。不得自动重试、接管用户会话，或把保存成功当作整次执行成功。
+**实测边界**　两种机构的 Adams 平面运动学已在本地实算。保留早期单件退出异常和首次装配制件失败的记录。0.6.0 四杆复测时软件正常退出。0.7.0 副本试验发生新的退出异常。其他配合类型、导入件、手拖和全行程干涉仍需实测。不得自动重试、接管用户会话，或把保存成功当作整次执行成功。
 
 在含 `mechrunbook/`、`examples/` 的项目根目录使用 Python 命令。Windows 也可从任意目录用 [MechRunbook.ps1](MechRunbook.ps1) 替代 `python -B -m mechrunbook`，输入输出路径相对调用方解析。启动器优先使用 `MECHRUNBOOK_PYTHON` 指定的受信任 Python 可执行文件，否则查找 PATH 中的 Python 3.12+ 或 Codex 自带解释器。无需管理员权限或全局安装。不同版本的已有求解工件请交由原版本复核。
 

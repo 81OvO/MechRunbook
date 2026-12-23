@@ -4,11 +4,13 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.6.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**0.7.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
 
 ## 第一次运行
 
-准备 Git 和 Python 3.12。在终端执行以下命令即可离线比较两列数据，无需安装依赖包或 CAD。
+[预发行版与校验值](https://github.com/81OvO/MechRunbook/releases) · [更新日志](CHANGELOG.md)
+
+下载源码包后，在解压目录执行第三行即可。准备 Git 和 Python 3.12。在终端执行以下命令即可离线比较两列数据，无需安装依赖包或 CAD。
 
 ~~~sh
 git clone https://github.com/81OvO/MechRunbook.git
@@ -46,6 +48,7 @@ python -B -m mechrunbook sw linkage-pose examples/sw/linkage/slider.json --phase
 | 复用已有解，试验新限值 | `check` | [原限值](examples/limits.json) · [收窄限值](examples/narrow.json) |
 | 将已有判定导出为 HTML 和 CSV | `report` | [报告和文件约定](GUIDE.md) |
 | 绘制可交互的机构简图 | `sw linkage-view` | [平面连杆](examples/sw/linkage/README.md) |
+| 编辑装配副本、检查选点和传动关系 | `sw mate-patch`、`sw mate-edit`、`sw mate-pick`、`sw mate-diagnose` | [使用指南](GUIDE.md) · [错误传动示例](examples/sw/mates/diagnostics/README.md) |
 | 检查配合、自由度与联动证据 | `sw mate-list`、`sw drag-check` | [装配示例](examples/sw/mates/README.md) · [运动验收](examples/sw/motion/README.md) |
 | 生成 Adams 模型或复核已有求解结果 | `adams build`、`adams check` | [Adams 示例](examples/adams/README.md) |
 
@@ -61,9 +64,9 @@ python -B -m mechrunbook run examples/batch.json --out work/demo
 
 | 能力 | 已验证 | 仍需注意 |
 | --- | --- | --- |
-| Python 核心 | Python 3.12 下 145 项单元测试通过 | `PASS` 仅覆盖输入中指定的判据 |
+| Python 核心 | Python 3.12 下 176 项单元测试通过 | `PASS` 仅覆盖输入中指定的判据 |
 | Adams 2024.1.1 | 两种平面机构共 722 个采样点完成实算与交叉复核 | 实际调用求解器需要本地安装和授权 |
-| SOLIDWORKS 2023 SP5 | 验收构建完成四杆装配，四实例、七配合，保存并迁移重开后完成重建 | 重开警告 32，初始静态干涉为零。视口过小未拖动，联动仍为 `UNVERIFIED`。全行程干涉待测 |
+| SOLIDWORKS 2023 SP5 | 验收构建对四杆副本换了一处端面配合，保存并异地重开，四实例、七配合。专属视口观察到部分联动 | **现场 ERROR/2**。第三段偏差 55.26°，随后退出时发生访问冲突。已停测。普通客户端手拖和全行程待验，齿轮、滑台、轴轮仅做离线检查 |
 
 原生作业涉及本机工程软件。运行前阅读[原生组件说明](native/README.md)和[装配宿主说明](native/mates/README.md)。曾出现退出异常和清理超时，遇到异常请停止并保留记录，勿自动重试。仓库不附带商业软件、商业授权文件或私有模型。
 

@@ -93,12 +93,12 @@ namespace MechRunbook.Native {
             Job.Regular(template,false);
             Job.Need(string.Equals(Path.GetExtension(template),".asmdot",StringComparison.OrdinalIgnoreCase),"blank assembly template required");
             CheckNativeFile(template);
-            Job.Need((args.Length==16)==(input.Plates.Count>0),"supply part template exactly when generating parts");
+            Job.Need((args.Length==16)==(!input.Editing && input.Plates.Count>0),"supply part template exactly when generating parts");
             if(args.Length==16){partTemplate=SwWorker.Template(args[15]);CheckNativeFile(partTemplate);}
             string resultPath=Path.Combine(destination,"results");
             Job.Need(resultPath.Length<=144 && input.Plates.Values.All(p=>Path.Combine(resultPath,"part-"+p.Name).Length<=144),
                 "shorter native result directory required");
-            foreach(string file in input.Imports.Keys)CheckNativeFile(Path.Combine(input.Source,"model",file));
+            foreach(string file in (input.Editing?input.EditFiles:input.Imports).Keys)CheckNativeFile(Path.Combine(input.Source,"model",file));
 #else
             Job.Need((args.Length==9 || args.Length==11) && (args[0]=="--isolated-vm" || args[0]=="--controlled-local") &&
                 args[1]=="--job" && args[3]=="--sha256" && args[5]=="--app" && args[7]=="--out" &&

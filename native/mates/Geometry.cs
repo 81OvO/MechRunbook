@@ -27,7 +27,12 @@ namespace MechRunbook.Native {
         internal static List<Face> PlateFaces(string id,string file,Job part){
             var faces=new List<Face>();
             var dims=new[]{part.Width,part.Height,part.Depth};
-            for(int j=0;j<3;j++)foreach(int sign in new[]{-1,1}){
+            if(part.Disk){
+                double r=part.Width/2;
+                faces.Add(new Face{Instance=id,File=file,Key="outer",Surface="cylinder",Point=new[]{r,r,0},
+                    Direction=new double[]{0,0,1},Radius=r,Area=2*Math.PI*r*part.Depth});
+            }
+            for(int j=part.Disk?2:0;j<3;j++)foreach(int sign in new[]{-1,1}){
                 double[] n=new double[3],point=new double[3];n[j]=sign;
                 if(sign>0)point[j]=dims[j];
                 faces.Add(new Face{Instance=id,File=file,Key="plane"+j+"_"+sign,Surface="plane",Direction=n,Point=point,

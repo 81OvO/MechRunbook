@@ -6,13 +6,30 @@ using System.Linq;
 namespace MechRunbook.Native {
     // No interop, native files or launch paths. Solid geometry is independently
     // reconstructed from plate dimensions, never from the requested selectors.
-    internal sealed class Simulation : IAssemblyPort {
+    internal sealed class Simulation : IAssemblyPort,IEditPort {
         readonly Recipe r;
         readonly string fault;
         readonly List<State> states=new List<State>();
         readonly List<Observed> mates=new List<Observed>();
         int phase;
         Simulation(Recipe plan,string mode){r=plan;fault=mode;}
+        public void OpenCopy(string path,Instance[] parts,string ground,Dictionary<string,string> names){
+            Create(path);
+            foreach(var i in parts){
+                Insert(i,i.Id==ground);states.Last().Name=names[i.Id];
+            }
+            foreach(var s in r.Before){
+                var a=states.Single(i=>i.Id==s.A.Instance);var b=states.Single(i=>i.Id==s.B.Instance);
+                Mate(s,Geometry.Resolve(s.A,a.File,Faces(a.Id)),Geometry.Resolve(s.B,b.File,Faces(b.Id)));
+            }
+            if(fault=="source_mate")mates[0].KeyB="wrong";
+            if(fault=="source_occurrence")states[0].Name="other-15";
+        }
+        public void RemoveMate(string id){
+            int i=mates.FindIndex(s=>s.Id==id);
+            Job.Need(i>=0,"missing deletion target");
+            if(fault!="skipped_removal")mates.RemoveAt(i);
+        }
         public void Create(string folder){Job.Need(phase==0,"already started");phase=1;}
         public void Insert(Instance i,bool ground){
             states.Add(new State{Id=i.Id,Name=i.Id+"-1",File=i.File,Config="Default",Fixed=ground,Constraint=ground?3:2,
@@ -72,6 +89,10 @@ namespace MechRunbook.Native {
                 if(plan.Steps.Any(s=>s.Kind=="concentric"))faults.Add("lock");
                 if(plan.Steps.Any(s=>s.Kind=="gear"))faults.Add("gear");
                 if(plan.Steps.Any(s=>s.Kind=="limit_distance"))faults.Add("limits");
+            }
+            if(plan.Editing){
+                faults.AddRange(new[]{"source_mate","source_occurrence"});
+                if(plan.Before.Any(s=>!plan.Steps.Any(n=>Recipe.Same(n,s))))faults.Add("skipped_removal");
             }
             foreach(string fault in faults){
                 var mock=new Simulation(plan,fault);

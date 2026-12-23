@@ -157,6 +157,23 @@ class SyntheticMateEvidence(unittest.TestCase):
         result=self.audit()
         self.assertEqual((result["status"],result["shutdown"],result["sw_exit_code"]),("ERROR","FAILED",9))
 
+        self.assertIsNone(result["open_warnings"])
+        self.assertTrue(result["selected_settings_unchanged"])
+        write(self.out/"failure.json",dict(schema=1,job_sha256=self.meta["job_sha256"],status="ERROR",
+              stage="rebuild",error="first failure",open_warnings={"RockerDrive.SLDASM":32}))
+        after=self.session/"after.json"
+        doc=read(after)
+        doc["logs"]["hits"]=[{"event":1000}]
+        doc["settings_after"]["General"]={}
+        write(after,doc)
+        result=self.audit()
+        self.assertEqual((result["component_error"],result["event_hits"],result["shutdown"]),
+                         ("first failure",1,"FAILED"))
+        self.assertEqual(result["open_warnings"],{"RockerDrive.SLDASM":32})
+        self.assertIsNone(result["selected_settings_unchanged"])
+        after.unlink()
+        self.assertIsNone(self.audit()["event_hits"])
+
     def test_event_or_settings_mismatch(self):
         self.synthetic()
         p=self.session/"after.json"

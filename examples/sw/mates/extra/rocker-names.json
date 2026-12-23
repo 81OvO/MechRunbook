@@ -1,0 +1,6 @@
+{
+  "Base": "LongBar-1",
+  "Crank": "ShortBar-1",
+  "Rocker": "LongBar-2",
+  "Coupler": "LongBar-3"
+}

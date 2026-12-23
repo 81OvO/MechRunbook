@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "remove": [
+    "A_seat"
+  ],
+  "replace": [],
+  "add": [
+    {
+      "id": "B_seat",
+      "kind": "coincident",
+      "alignment": "opposed",
+      "a": {
+        "instance": "Rocker",
+        "surface": "plane",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          0,
+          0,
+          5
+        ]
+      },
+      "b": {
+        "instance": "Coupler",
+        "surface": "plane",
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "point_mm": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

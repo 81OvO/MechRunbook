@@ -6,6 +6,7 @@ using System.Linq;
 using SolidWorks.Interop.sldworks;
 
 namespace MechRunbook.Native {
+
     internal static class MateWorker {
         static void CheckFile(string path,string digest){
             Job.Regular(path,false);
@@ -25,6 +26,11 @@ namespace MechRunbook.Native {
         static string Plate(ISldWorks app,Process owner,Action guard,string blank,string folder,Job plate){
             string def=Job.Json(new{schema=1,operation="part",part=new{name=plate.Name,width_mm=plate.Width,height_mm=plate.Height,
                 thickness_mm=plate.Depth,holes=plate.Holes.Select(h=>new{x_mm=h[0],y_mm=h[1],diameter_mm=h[2]*2}).ToArray()}});
+            if(plate.Disk){
+                var data=(Dictionary<string,object>)StrictJson.Parse(def);
+                ((Dictionary<string,object>)data["part"]).Add("profile","disk");
+                def=Job.Json(data);
+            }
             string input=Path.Combine(folder,"spec-"+plate.Name),output=Path.Combine(folder,"part-"+plate.Name);
             SwWorker.Fresh(input);
             string path=Path.Combine(input,"job.json");
@@ -44,6 +50,7 @@ namespace MechRunbook.Native {
                 SwWorker.NewFile(Path.Combine(dest,id+".json"),Job.Json(value));records.Add(id+".json");
             };
             string stage="stage files";
+            SwAssembly port=null;
             AssemblyRun run=null;
             try{
                 guard();
@@ -52,21 +59,26 @@ namespace MechRunbook.Native {
                 var files=new Dictionary<string,string>();
                 foreach(string file in r.Files){
                     string sha,path;
-                    if(r.Imports.TryGetValue(file,out sha))path=Path.Combine(r.Source,"model",file);
+                    if(r.Editing){sha=r.EditFiles[file];path=Path.Combine(r.Source,"model",file);}
+                    else if(r.Imports.TryGetValue(file,out sha))path=Path.Combine(r.Source,"model",file);
                     else{
                         stage="generate "+file;
                         path=Plate(app,owner,guard,partTemplate,dest,r.Plates[file]);sha=Job.Sha(path);
                     }
                     Copy(path,Path.Combine(source,file),sha);files.Add(file,sha);
                 }
-                VerifySet(source,files);
+                if(r.Editing){
+                    Copy(Path.Combine(r.Source,"model",entry),Path.Combine(source,entry),r.EditFiles[entry]);
+                    VerifySet(source,r.EditFiles);
+                }else VerifySet(source,files);
                 stage="assembly";
-                var port=new SwAssembly(app,guard,template);
+                port=new SwAssembly(app,guard,template);
                 run=new AssemblyRun(r,port,record);
                 int hits=run.Execute(source,relocated,delegate {
                     string saved=Path.Combine(source,entry);
                     Job.Regular(saved,false);
                     files.Add(entry,Job.Sha(saved));
+                    Job.Need(!r.Editing||files[entry]!=r.EditFiles[entry],"assembly file did not change");
                     VerifySet(source,files);
                     SwWorker.Fresh(relocated);
                     foreach(var row in files)Copy(Path.Combine(source,row.Key),Path.Combine(relocated,row.Key),row.Value);
@@ -95,7 +107,7 @@ namespace MechRunbook.Native {
                 return result;
             }catch(Exception ex){
                 record("failure",new{schema=1,status="ERROR",job_sha256=approved,stage=run==null?stage:run.Stage,
-                    error=ex.Message,trace=ex.StackTrace,hresult=ex.HResult,exception_type=ex.GetType().Name,completed=records.ToArray(),
+                    open_warnings=port==null?null:port.OpenWarnings,error=ex.Message,trace=ex.StackTrace,hresult=ex.HResult,exception_type=ex.GetType().Name,completed=records.ToArray(),
                     client_drag_verified=false,engineering_release=false});
                 throw;
             }

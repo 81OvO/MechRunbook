@@ -4,11 +4,13 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.6.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**0.7.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
 
 ## Try it offline
 
-Install Git and Python 3.12. These examples use no CAD installation or third-party Python packages.
+[Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Changelog](CHANGELOG.md)
+
+From an extracted source archive, run only the third line. Install Git and Python 3.12. These examples use no CAD installation or third-party Python packages.
 
 ~~~sh
 git clone https://github.com/81OvO/MechRunbook.git
@@ -35,6 +37,7 @@ The [example geometry](examples/sw/linkage/slider.json) gives **28.1754 mm**. Th
 | Try tighter limits on that solution | `check work/solution/solved.json --limits examples/narrow.json --out work/check` |
 | Turn the saved decision into a report | `report work/check/checked.json --out work/report` |
 | Inspect [assembly constraints](examples/sw/mates/README.md) offline | `sw mate-list examples/sw/mates/rocker.json` |
+| Check [transmission intent](examples/sw/mates/diagnostics/README.md) | `sw mate-diagnose examples/sw/mates/gear.json --intent examples/sw/mates/diagnostics/gear.json` |
 | Generate [Adams input files](examples/adams/README.md) offline | `adams build examples/adams/slider.json --out work/model` |
 
 For a self-contained batch example, run the following command from the repository root. Always choose a fresh output directory.
@@ -47,7 +50,7 @@ Open `work/demo/report.html`. Two of the four synthetic cases intentionally exce
 
 ## Validation scope
 
-The offline suite passed 145 tests on Python 3.12. Two Adams 2024.1.1 runs were cross-checked at 722 sample points in total. A SOLIDWORKS 2023 SP5 acceptance build saved and reopened a four-bar assembly with four instances and seven mates after relocation. Reopening raised warning 32 and the rebuild completed. No interference was detected at the initial pose. The viewport was too small for the drag test. **Interactive motion and full-cycle clearance remain unverified.**
+The offline suite passed 176 tests on Python 3.12. Two Adams 2024.1.1 runs were cross-checked at 722 sample points in total. A SOLIDWORKS 2023 SP5 acceptance build changed a face mate on a four-bar copy. Four instances and seven mates survived a save, relocation and rebuild. The followers moved in a private viewport. **The run ended in ERROR/2.** The third drag missed its target by 55.26°. The application then exited with an access violation. Testing stopped. Normal client hand dragging and full-cycle clearance remain unverified. The gear, slide and hub examples have only offline results.
 
 Native execution requires separately licensed software. Read the [native component guide](native/README.md) first. Earlier runs encountered shutdown and cleanup failures. Stop on abnormal exit and preserve the evidence. Never retry automatically.
 

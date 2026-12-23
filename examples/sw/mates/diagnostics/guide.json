@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "base": "Bed",
+  "inputs": [
+    {
+      "instance": "Shoe",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "followers": [],
+  "rigid_pairs": [],
+  "limits": [
+    {
+      "mate": "Travel",
+      "min_mm": 5,
+      "max_mm": 90
+    }
+  ]
+}

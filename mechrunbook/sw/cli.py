@@ -5,7 +5,7 @@ from pathlib import Path
 from ..artifacts import _read, decode
 from . import motion_plan, motion_pair, drag_check, JOBS, manifest, prepare, probe, screen, tools
 from .validation import local, require
-from . import mates, mate_host, native, linkage_plan, linkage_pose, linkage_view, linkage_check
+from . import pick_tools, diagnose_tools, edit_tools, mates, mate_host, native, linkage_plan, linkage_pose, linkage_view, linkage_check
 
 
 def register(commands):
@@ -16,6 +16,9 @@ def register(commands):
     native.register(sub)
     mates.register(sub)
     mate_host.register(sub)
+    edit_tools.register(sub)
+    diagnose_tools.register(sub)
+    pick_tools.register(sub)
     for key,help_text in (
             ("linkage-plan","Plan a movable full-turn slider crank or upper four-bar"),
             ("linkage-pose","Solve body poses and joint positions at one crank phase"),
@@ -64,6 +67,12 @@ def register(commands):
 
 def dispatch(args):
     op = args.operation
+    if op in pick_tools.COMMANDS:
+        return pick_tools.dispatch(args)
+    if op in diagnose_tools.COMMANDS:
+        return diagnose_tools.dispatch(args)
+    if op in edit_tools.COMMANDS:
+        return edit_tools.dispatch(args)
     if op in mates.COMMANDS:
         return mates.dispatch(args)
     if op in mate_host.COMMANDS:

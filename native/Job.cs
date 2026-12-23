@@ -79,6 +79,7 @@ namespace MechRunbook.Native {
     internal sealed class Job {
         internal string Operation,Name,Driver,Unit,Source,Hash;
         internal double Width,Height,Depth,Area,X,Y;
+        internal bool Disk {get;private set;}
         internal double[] Steps;
         internal readonly List<double[]> Holes=new List<double[]>();
         internal readonly Dictionary<string,string> Files=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
@@ -110,20 +111,29 @@ namespace MechRunbook.Native {
                 "invalid name");
             return n;
         }
-        internal static Job Decode(string text) {
+        internal static Job Decode(string text,bool allowDisk=false) {
             var doc=StrictJson.Parse(text) as Map;
             Need(doc!=null && doc.ContainsKey("operation") && doc.ContainsKey("schema") && Equals(doc["schema"],1),"schema 1 expected");
             Job j=new Job { Operation=doc["operation"] as string };
             if(j.Operation=="part"){
                 Obj(doc,"schema","operation","part");
-                Map p=Obj(doc["part"],"name","width_mm","height_mm","thickness_mm","holes");
+                Map p=doc["part"] as Map;
+                Need(p!=null,"missing part definition");
+                j.Disk=allowDisk && p.ContainsKey("profile");
+                if(j.Disk){
+                    Obj(p,"profile","name","width_mm","height_mm","thickness_mm","holes");
+                    Need(Equals(p["profile"],"disk"),"unknown part profile");
+                }else Obj(p,"name","width_mm","height_mm","thickness_mm","holes");
                 j.Name=Id(p["name"]);
                 j.Width=Num(p["width_mm"]); j.Height=Num(p["height_mm"]); j.Depth=Num(p["thickness_mm"]);
-                j.Area=j.Width*j.Height; j.X=j.Area*j.Width/2; j.Y=j.Area*j.Height/2;
+                Need(!j.Disk || j.Width==j.Height,"expected disk diameter");
+                j.Area=j.Disk?Math.PI*j.Width*j.Width/4:j.Width*j.Height; j.X=j.Area*j.Width/2; j.Y=j.Area*j.Height/2;
                 foreach(object hole in ArrayOf(p["holes"],0,256)){
                     Map h=Obj(hole,"x_mm","y_mm","diameter_mm");
                     double x=Num(h["x_mm"],0),y=Num(h["y_mm"],0),r=Num(h["diameter_mm"])/2;
                     Need(Math.Min(Math.Min(x,j.Width-x),Math.Min(y,j.Height-y))-r>1e-8,"hole intersects plate boundary");
+                    if(j.Disk)Need(Math.Sqrt(Math.Pow(x-j.Width/2,2)+Math.Pow(y-j.Height/2,2))+r<j.Width/2-1e-8,
+                        "hole intersects disk boundary");
                     foreach(var other in j.Holes){
                         double dx=x-other[0],dy=y-other[1];
                         Need(Math.Sqrt(dx*dx+dy*dy)-r-other[2]>1e-8,"holes collide or touch");
@@ -174,7 +184,7 @@ namespace MechRunbook.Native {
             using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
         }
         internal static string Sha(string file){ using(var f=File.OpenRead(file))return Sha(f); }
-        internal static Job Load(string raw){
+        internal static Job Load(string raw,bool allowDisk=false){
             string path=Local(raw);
             Regular(path,false);
             Need(Path.GetFileName(path)=="job.json","expected job.json");
@@ -183,7 +193,7 @@ namespace MechRunbook.Native {
                 string digest=Sha(input); input.Position=0;
                 string text;
                 using(var reader=new StreamReader(input,Utf8,false))text=reader.ReadToEnd();
-                var j=Decode(text);
+                var j=Decode(text,allowDisk);
                 j.Hash=digest;
                 j.Source=Path.GetDirectoryName(path);
                 j.CheckModels(Path.Combine(j.Source,"model"));

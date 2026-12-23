@@ -45,6 +45,18 @@ def _job(job):
     raw = _read(path, 1 << 20)
     request = decode(raw)
     require(type(request) is dict and "source_dir" not in request, "expected staged data")
+    if "edit" in request:
+        from .mate_edit import validate_edit
+        validate_edit(request)
+        files=request["edit"]["files"]
+        folder=path.parent/"model"
+        _inventory(folder,list(files))
+        remaining=1 << 30
+        for name,expected in files.items():
+            actual,size=_stream(_file(folder/name),remaining)
+            require(actual==expected,"edit input changed: "+name)
+            remaining-=size
+        return path,request,sha256(raw).hexdigest()
     mate_list(request)
     imports = [p for p in request["parts"] if "sha256" in p]
     if imports:
@@ -67,7 +79,8 @@ def mate_validate(job, validator, *, expect_dof=None, simulate=False):
     _expect(doc, status="VALIDATED", tool="sw.mate-check", operation=spec["operation"], job_sha256=digest,
             instances=len(spec["instances"]), mates=len(spec["mates"]), cad_started=False,
             cad_verified=False, client_drag_verified=False, engineering_release=False,
-            generated=sum("plate" in p for p in spec["parts"]), imports=sum("sha256" in p for p in spec["parts"]))
+            generated=0 if "edit" in spec else sum("plate" in p for p in spec["parts"]),
+            imports=len(spec["parts"]) if "edit" in spec else sum("sha256" in p for p in spec["parts"]))
     dof = doc["instantaneous_dof"]
     require(dof is None if spec["operation"]=="discover" else type(dof) is int and dof>0, "invalid mobility")
     if expect_dof is not None:
@@ -76,7 +89,7 @@ def mate_validate(job, validator, *, expect_dof=None, simulate=False):
     checks = doc["offline_checks"]
     require(type(checks) is list and "baseline" in checks if simulate else checks is None,
             "missing or unexpected simulation checks")
-    return _result("mate-validate", "VALIDATED", job_sha256=digest, action=spec["operation"],
+    return _result("mate-validate", "VALIDATED", job_sha256=digest, action="edit_copy" if "edit" in spec else spec["operation"],
                    instantaneous_dof=dof, generated=doc["generated"], imports=doc["imports"],
                    instances=doc["instances"], mates=doc["mates"], offline_checks=checks,
                    scope="offline contract, geometry and local instantaneous mobility", cad_started=False)

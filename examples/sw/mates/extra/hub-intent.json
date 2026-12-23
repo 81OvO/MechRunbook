@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "base": "Stand",
+  "inputs": [
+    {
+      "instance": "Wheel",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        25,
+        25,
+        8
+      ]
+    }
+  ],
+  "followers": [
+    {
+      "instance": "Shaft",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        25,
+        25,
+        8
+      ],
+      "gains": [
+        1
+      ]
+    },
+    {
+      "instance": "Bridge",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        25,
+        25,
+        8
+      ],
+      "gains": [
+        1
+      ]
+    }
+  ],
+  "rigid_pairs": [
+    [
+      "Shaft",
+      "Wheel"
+    ],
+    [
+      "Wheel",
+      "Bridge"
+    ]
+  ]
+}

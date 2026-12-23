@@ -10,6 +10,38 @@ namespace MechRunbook.Native {
     internal sealed class Recipe {
         public string Name,Base,Operation,Hash,Source;
         public int Mobility;
+        public readonly Dictionary<string,string> EditFiles=new Dictionary<string,string>();
+        public readonly Dictionary<string,string> Names=new Dictionary<string,string>();
+        public readonly List<Step> Before=new List<Step>();
+        public bool Editing {get{return EditFiles.Count!=0;}}
+        internal static bool Same(Step a,Step b){return Job.Json(a)==Job.Json(b);}
+        void ReadEdit(object raw){
+            Job.Need(Operation=="assemble","cannot edit a discovery");
+            var edit=Job.Obj(raw,"files","names","before");
+            var names=Job.Obj(edit["names"],Parts.Select(p=>p.Id).ToArray());
+            var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach(var part in Parts){
+                var name=names[part.Id] as string;
+                Job.Need(name!=null && Regex.IsMatch(name,@"\A"+Regex.Escape(Path.GetFileNameWithoutExtension(part.File))+@"-[1-9][0-9]{0,8}\z") &&
+                    seen.Add(name),"invalid named occurrence: "+part.Id);
+                Names.Add(part.Id,name);
+            }
+            var files=Job.Obj(edit["files"],Files.Concat(new[]{Name+".SLDASM"}).ToArray());
+            foreach(var kv in files){
+                string hash=kv.Value as string;
+                Job.Need(hash!=null && Regex.IsMatch(hash,@"\A[a-f0-9]{64}\z") &&
+                   (!Imports.ContainsKey(kv.Key)||Imports[kv.Key]==hash),"wrong edit input digest");
+                EditFiles.Add(kv.Key,hash);
+            }
+            var ids=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach(var value in Job.ArrayOf(edit["before"],1,256)){
+                var s=ReadStep(value);
+                Job.Need(ids.Add(s.Id) && !Steps.Any(n=>n.Id!=s.Id && StringComparer.OrdinalIgnoreCase.Equals(n.Id,s.Id)),
+                    "ambiguous original mate id");
+                Before.Add(s);
+            }
+            Job.Need(Before.Count!=Steps.Count || Before.Any(s=>!Steps.Any(n=>Same(s,n))),"unchanged edit");
+        }
         public readonly List<Instance> Parts=new List<Instance>();
         public readonly List<Step> Steps=new List<Step>();
         public readonly Dictionary<string,string> Imports=new Dictionary<string,string>();
@@ -95,7 +127,10 @@ namespace MechRunbook.Native {
                 hash=Job.Sha(file);file.Position=0;
                 using(var reader=new StreamReader(file,Job.Utf8,false))text=reader.ReadToEnd();
             }
-            var d=Job.Obj(StrictJson.Parse(text),"schema","operation","name","base","parts","instances","mates");
+            var d=ObjectValue(StrictJson.Parse(text));
+            var fields=new List<string>{"schema","operation","name","base","parts","instances","mates"};
+            if(d.ContainsKey("edit"))fields.Add("edit");
+            Job.Obj(d,fields.ToArray());
             var r=new Recipe{Name=Job.Id(d["name"]),Operation=d["operation"] as string,Base=Job.Id(d["base"]),
                 Hash=hash,Source=Path.GetDirectoryName(path)};
             bool discovery=r.Operation=="discover";
@@ -108,9 +143,9 @@ namespace MechRunbook.Native {
                 string name=Part(part["file"]);
                 Job.Need(files.Add(name),"ambiguous part name");
                 if(plate){
-                    var spec=Job.Obj(part["plate"],"width_mm","height_mm","thickness_mm","holes");
+                    var spec=ObjectValue(part["plate"]);
                     spec.Add("name",Path.GetFileNameWithoutExtension(name));
-                    r.Plates.Add(name,Job.Decode(Job.Json(new{schema=1,operation="part",part=spec})));
+                    r.Plates.Add(name,Job.Decode(Job.Json(new{schema=1,operation="part",part=spec}),true));
                 }else{
                     string digest=part["sha256"] as string;
                     Job.Need(digest!=null&&Regex.IsMatch(digest,@"\A[a-f0-9]{64}\z"),"expected lower-case SHA-256");
@@ -132,18 +167,19 @@ namespace MechRunbook.Native {
                 Job.Need(ids.Add(step.Id),"duplicate mate id");
                 r.Steps.Add(step);
             }
+            if(d.ContainsKey("edit"))r.ReadEdit(d["edit"]);
             // Generated stock can be checked before launching the native application.
             foreach(var p in r.Parts.Where(i=>r.Plates.ContainsKey(i.File))){
                 var faces=Geometry.PlateFaces(p.Id,p.File,r.Plates[p.File]);
-                foreach(var step in r.Steps){
+                foreach(var step in r.Steps.Concat(r.Before)){
                     if(step.A.Instance==p.Id)Geometry.Resolve(step.A,p.File,faces);
                     if(step.B.Instance==p.Id)Geometry.Resolve(step.B,p.File,faces);
                 }
             }
             if(!discovery)r.Mobility=Geometry.CheckDesign(r);
-            if(r.Imports.Count>0){
+            if(r.Imports.Count>0 || r.Editing){
                 var check=new Job{Operation="assemble"};
-                foreach(var pair in r.Imports)check.Files.Add(pair.Key,pair.Value);
+                foreach(var pair in r.Editing?r.EditFiles:r.Imports)check.Files.Add(pair.Key,pair.Value);
                 check.CheckModels(Path.Combine(r.Source,"model"));
             }
             return r;

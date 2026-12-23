@@ -1,0 +1,54 @@
+# MechRunbook
+
+Mechanical engineering tools for AI agents and engineers. Compare measurements, solve a mechanism, check new limits against an existing solution, or generate a report. Each command can be called independently.
+
+[中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
+
+**0.6.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Try it offline
+
+Install Git and Python 3.12. These examples use no CAD installation or third-party Python packages.
+
+~~~sh
+git clone https://github.com/81OvO/MechRunbook.git
+cd MechRunbook
+python -B -m mechrunbook compare examples/compare-pass.json
+~~~
+
+The [sample](examples/compare-pass.json) compares measurements in mm against references in cm. The largest difference occurs at index 1 and equals the 5 µm limit. Expect `PASS` and exit code 0. Substitute [compare.json](examples/compare.json) to get a 0.020 mm difference, `FAIL` and exit code 1. Inputs must share a physical quantity, datum and sample order.
+
+## Give an agent one question
+
+> Using the slider-crank example, calculate the slider displacement at 90° offline. Show the command, units and limits of the result.
+
+~~~sh
+python -B -m mechrunbook sw linkage-pose examples/sw/linkage/slider.json --phase 90
+~~~
+
+The [example geometry](examples/sw/linkage/slider.json) gives **28.1754 mm**. The JSON reports `SOLVED`, with both `cad_started` and `motion_verified` set to `false`.
+
+| Goal | Command after `python -B -m mechrunbook` |
+| --- | --- |
+| Discover tools | `tools`, `sw tools`, `adams tools` |
+| Solve and retain curves | `solve examples/solve.json --out work/solution` |
+| Try tighter limits on that solution | `check work/solution/solved.json --limits examples/narrow.json --out work/check` |
+| Turn the saved decision into a report | `report work/check/checked.json --out work/report` |
+| Inspect [assembly constraints](examples/sw/mates/README.md) offline | `sw mate-list examples/sw/mates/rocker.json` |
+| Generate [Adams input files](examples/adams/README.md) offline | `adams build examples/adams/slider.json --out work/model` |
+
+For a self-contained batch example, run the following command from the repository root. Always choose a fresh output directory.
+
+~~~sh
+python -B -m mechrunbook run examples/batch.json --out work/demo
+~~~
+
+Open `work/demo/report.html`. Two of the four synthetic cases intentionally exceed their limits. Expect two passes, two failures and exit code 1. Code 2 indicates a tool or input error. Code 3 means verification is incomplete.
+
+## Validation scope
+
+The offline suite passed 145 tests on Python 3.12. Two Adams 2024.1.1 runs were cross-checked at 722 sample points in total. A SOLIDWORKS 2023 SP5 acceptance build saved and reopened a four-bar assembly with four instances and seven mates after relocation. Reopening raised warning 32 and the rebuild completed. No interference was detected at the initial pose. The viewport was too small for the drag test. **Interactive motion and full-cycle clearance remain unverified.**
+
+Native execution requires separately licensed software. Read the [native component guide](native/README.md) first. Earlier runs encountered shutdown and cleanup failures. Stop on abnormal exit and preserve the evidence. Never retry automatically.
+
+Licensed under the [Mozilla Public License 2.0](LICENSE).

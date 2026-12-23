@@ -1,168 +1,72 @@
-# MechRunbook · Agent 可按需调用的机械计算工具
+# MechRunbook
 
-Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
+**供 AI Agent 和工程师按需调用的机械工程工具集。** 比较测量数据、求机构位姿、复核限值，或用已有结果生成报告。每项工具都能单独调用，批处理可选。
 
-## 0.6.0 · 让零件靠原生配合组成机构
+[English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-从[单项配合与四个装配示例](examples/sw/mates/README.md)开始。Agent 可给同一份 SLDPRT 分配多个实例，按局部孔轴线和有向平面为每一对实例指定 Mate。可逐项组合、检查可选面和初始自由度。独占[原生宿主](native/mates/README.md)负责实际插入零件、创建配合、重建、保存 SLDASM 和异地重开。初始定位只在插入阶段设置，保存后应由客户端配合求解器维持机构运动。
+**0.6.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
 
-**在 SolidWorks 2023 SP5 上，四杆样例已实际建成，保存、换目录只读重开和重建后仍有四个实例及七项配合。** 两次静态检查均未检出初始位置干涉。实测使用带额外观测代码的验收构建。视口尺寸未达到拖动检查下限，尚无客户端拖动结论。下列示例不启动 CAD，输出目录应当为新目录。
+## 第一次运行
 
-~~~powershell
-$mr = '.\MechRunbook.ps1'
-$ex = '.\examples\sw\mates'
-& $mr sw mate-resolve "$ex\discover.json" --catalog "$ex\catalog.json" --mate "$ex\first.json"
-& $mr sw mate-list "$ex\rocker.json"
-& $mr sw mate-prepare "$ex\rocker.json" --out .\rocker-job
-& .\native\mates\Build.ps1 -Out .\bin-check
-& $mr sw mate-validate .\rocker-job\job.json --validator .\bin-check\MateCheck.exe --expect-dof 1 --simulate
-~~~
-
-## 其他工具
-
-**0.5.0 支持[平面闭环机构](examples/sw/linkage/README.md)。** 曲柄滑块、上支四连杆的装配计划、单点姿态、可交互简图和整周记录校核可各自调用。只看一个角度时无需先建模。仅有 DragAsUI 记录时，工具保留差异并标为“该接口未验证”，实际客户端手拖须另行取证。
-
-~~~powershell
-.\MechRunbook.ps1 sw linkage-pose examples/sw/linkage/slider.json --phase 90
-.\MechRunbook.ps1 sw linkage-view examples/sw/linkage/rocker.json --out work/rocker-view
-~~~
-
-**默认保留机构运动自由度。** [配合设计与手拖验收](examples/sw/motion/README.md)分别提供 `sw motion-plan`、`sw motion-pair` 和 `sw drag-check`。只固定机座，刚接件只相对父件固联。对可动装配，在普通客户端手拖输入时必须正确传动，松手、重建、换目录重开后仍能双向操作，且不会拖散。静态快照必须明确选择并单独命名。未取得完整证据时禁止宣称已验证手拖。使用上面的通用原生宿主建立实体配合。两帧诊断和轨迹回读仍需与对应设计的实际测点相符。
-
-~~~powershell
-.\MechRunbook.ps1 sw motion-plan .\examples\sw\motion\rack.json
-~~~
-
-**0.3.0 增加 [Adams 求解与 Python 交叉校核](examples/adams/README.md)，接通 [SolidWorks 命令组](examples/sw/README.md)与[原生组件](native/README.md)。** 核心使用 Python 3.12 标准库。只要机构运动和解析校核时可以直接用 Python。需要外部求解时可选 Adams Modeler 2024.1.1。原生建模与装配操作面向 SolidWorks 2023 SP5，需本地授权安装。MATLAB 不是运行依赖。
-
-**实测边界**　两种机构的 Adams 平面运动学已在本地实算。保留早期单件退出异常和首次装配制件失败的记录。四杆修正后受控复测时软件正常退出。其他配合类型、导入件、手拖和全行程干涉仍需实测。不得自动重试、接管用户会话，或把保存成功当作整次执行成功。
-
-在含 `mechrunbook/`、`examples/` 的项目根目录使用 Python 命令。Windows 也可从任意目录用 [MechRunbook.ps1](MechRunbook.ps1) 替代 `python -B -m mechrunbook`，输入输出路径相对调用方解析。启动器优先使用 `MECHRUNBOOK_PYTHON` 指定的受信任 Python 可执行文件，否则查找 PATH 中的 Python 3.12+ 或 Codex 自带解释器。无需管理员权限或全局安装。不同版本的已有求解工件请交由原版本复核。
-
-~~~powershell
-.\MechRunbook.ps1 adams tools
-.\MechRunbook.ps1 adams build .\examples\adams\slider.json --out .\work\slider-model
-.\MechRunbook.ps1 sw tools
-.\MechRunbook.ps1 sw probe
-.\MechRunbook.ps1 sw part .\examples\sw\plate.json --out .\work\plate
-Get-Content -Raw -Encoding UTF8 .\examples\sw\screen.json | .\MechRunbook.ps1 sw screen -
-~~~
-
-使用 Windows PowerShell 5.1 的 `powershell.exe -File` 入口时，使用 `--stdin` 代替单个 `-`，避开该宿主的参数解析限制。
-
-## 选一个入口
-
-运行 `python -B -m mechrunbook tools` 可得到 JSON 目录，包括工具用法、机构、参数、单位、可选默认值和判据。下表省略共同前缀 `python -B -m mechrunbook`。
-
-| Agent 当前要回答的问题 | 命令 | 返回内容 |
-| --- | --- | --- |
-| 只需看 Adams 模型方程 | `adams build examples/adams/rocker.json --out work/model` | 生成 ADM 和 ACF，未求解 |
-| 需要外部平面运动学求解 | `adams run examples/adams/slider.json --out work/ad1` | 调用本机已授权的 Adams Solver，保存日志、测量、清单。需无空格 ASCII 路径 |
-| 已有一份完整仿真目录，想换公差 | `adams check work/ad1 --tolerance 1 um` | 离线复核原始输出与模型身份，按 Python 解析位移找最大差，无需重跑 Adams |
-| 需要发现 SW 工具和输入范围 | `sw tools` | 读取 JSON 目录。输入 `sw --help` 可查看命令行帮助 |
-| 已有两列对齐数据，最大差在哪？ | `compare examples/compare.json` | 标准输出直接给出最差点与判据，不写文件 |
-| 给定几何的摇杆角能到多少？ | `solve examples/solve.json --out work/s1` | `solved.json`、曲线。无需容差，无合格结论 |
-| 现有结果能满足指定限值吗？ | `check work/s1/solved.json --limits examples/limits.json --out work/c1` | `checked.json`、所选曲线，复用现有解 |
-| 只看同一个解的四连杆，限值收窄会怎样？ | `check work/s1/solved.json --limits examples/narrow.json --out work/c2` | 只返回 `rocker`，两项均越界 |
-| 已有失败判定，能生成报告吗？ | `report work/c2/checked.json --out work/r2` | 生成 `report.html`、`report.json` 与 CSV，保留失败结论 |
-| 事先已给齐几何和判据，要一次运行示例批次 | `run examples/batch.json --out work/b1` | 四例报告，两项工况通过，两项工况越界 |
-
-参数和判据使用 UTF-8 JSON。支持标准输入的 JSON 请求可将输入文件名换成 `-`，从标准输入读取一个完整 JSON。原生作业、回执和已求解目录需要本地路径。一次只能从标准输入读一份。引用曲线时传入**主 JSON 文件**及其相邻 CSV，路径相对主文件目录解析。从标准输入传入主 JSON 时，曲线路径相对当前工作目录解析。每次写入都选一个新目录，已存在目录会被拒绝。
-
-每次正常工具调用只在标准输出写一个 JSON。若原生程序异常，先保留完整记录并停止操作。先读 `status`，再按需打开 `artifact` 或 `html`。曲线数据留在 CSV 中。命令行帮助 `--help` 面向人阅读。
-
-| 退出码 | status | Agent 可据此做什么 |
-| ---: | --- | --- |
-| 0 | `PLANNED` | 生成机械配合计划，尚未验证实物装配 |
-| 0 | `OK`、`SOLVED`、`PREPARED`、`VALIDATED` 或 `PASS` | 分别表示查询完成、求解完成、作业准备完成、离线校验完成或所列判据通过 |
-| 1 | `FAIL` 或 `INTERFERENCE` | 读取未通过的实际值、单位、限值、比较方向及位置，保留失败证据 |
-| 2 | `ERROR` | 查看 `error.message`，检查输入、引用文件、几何与路径。不能据此作出工程判定 |
-| 3 | `UNVERIFIED` | 原生结果仍需独立核验，不能作整体验收结论 |
-
-## 直接比较两列数值
-
-[临界通过例](examples/compare-pass.json) 中，第二个点相差 0.005 mm，刚好等于 5 µm 容差。[越界例](examples/compare.json) 把同一观测值改为 10.02 mm，最大差 0.02 mm，返回 `FAIL`。
-
-~~~json
-{
-  "schema": 1,
-  "observed": {"values": [0, 10.005, 20], "unit": "mm"},
-  "reference": {"values": [0, 1, 2], "unit": "cm"},
-  "tolerance": [5, "um"]
-}
-~~~
-
-`worst_index` 从零开始，并列时取最早一项。输出的 `observed` 和 `reference` 对应该点，`actual` 是最大绝对误差，按 `actual <= limit` 判定。长度统一为 mm，角度统一为 deg，容差非负。命令行按十进制读入数值，长度换算与相减用十进制计算。可读 `actual_decimal` 和 `limit_decimal` 核对接近边界的数字。rad 换算使用双精度系数。Python API 接受普通数值，需保留完整十进制时可传 `Decimal`。
-
-调用方须确认两列物理量、基准、采样时刻和顺序一致。工具逐项比较，不插值，也不把 359° 与 1° 自动折算为相差 2°。接受 1～250,000 对等长数据，JSON 最大 16 MiB，单值至多 64 位有效数字，输入与标准化结果须在有限浮点范围内。
-
-## 从机构参数取数
-
-[求解示例](examples/solve.json) 的每个工况有唯一 `id`、`mechanism`、`steps` 和 `parameters`。参数写成 `[数字, "单位"]`。长度接受 `um`、`mm`、`cm`、`m`，角度接受 `deg`、`rad`。JSON 不接受重复字段、未知参数、布尔数值或非有限数。
-
-- 工况数量 1～128。`id` 为 1～48 个 ASCII 字母、数字、下划线或连字符，以字母或数字开头，不区分大小写去重。
-- 每圈均分 `steps` 段，范围 4～36,000，输出包含 0° 和 360°，共 `steps + 1` 点。整组至多 250,000 点，参数或限值 JSON 最大 1 MiB。
-- 内置机构的长度范围为 0.000001～1,000,000,000 mm。按最长杆长的十亿分之一设置几何数值保护量。拒绝尺度比例过大、无法转满一周、奇异或非常接近奇异的配置。判据直接比较未舍入计算值，不额外加入通过余量。
-- `solve` 只接受几何、采样及声明的可选参数。判据放在单独的[限值文件](examples/limits.json)中，按精确工况 ID 选择一项或多项，选中的工况要给齐其全部判据。改判据时可以复用相同的解。改几何、偏差或采样密度时要重新求解。
-
-### 曲柄滑块 · slider_crank
-
-曲柄半径 `crank` 为 r，连杆 `rod` 为 L，要求 L 大于 r 且留有几何保护量。滑块在曲柄销右侧，沿通过固定轴的水平导轨运动。相位 θ 自水平正向逆时针计，位移从外止点向内为正。
-
-逐相位对杆长约束二分求解滑块位置。独立解析位移为 `r(1−cos θ) + L − √(L²−r²sin²θ)`，实现对后两项作有理化处理。可选 `bias` 是加在二分解上的恒定合成偏差，默认为 0 mm。CSV 中 `solved_mm`、`observed_mm`、`reference_mm` 和 `abs_error_mm` 分别给出二分解、加入偏差后的值、解析值和绝对误差。`observed_mm` 来自模拟。判据为全体采样点最大绝对误差 ≤ `tolerance`。
-
-### 四连杆 · four_bar
-
-固定轴 O、D 位于 (0,0)、(d,0)。`ground`、`crank`、`coupler`、`rocker` 分别为 d、a、b、c。要求 `d−a > |b−c|` 且 `d+a < b+c`，两项均须留出几何保护量。由曲柄销和 D 为中心的两圆求交，选择活动铰 B 在固定轴连线上方的装配支路。CSV 的 `rocker_deg` 表示从水平正向到 DB 的逆时针角。
-
-曲柄与连杆共线时，OB 长度 u 分别为 b+a、b−a。用 `acos((u²−d²−c²)/(2dc))` 求连续一周的最小角和最大角，并用两圆求交复核相位。判据为最小角 ≥ `min_angle`、最大角 ≤ `max_angle`，限值在 0°～180° 内且下限不大于上限。报告按解析极值判定，即使采样网格没有覆盖峰值也会拦截。
-
-## 示例结果与自测
-
-[四例合成输入](examples/batch.json) 用 `run` 将各自限值放在 `parameters` 中，预期整批退出码为 1。只需要成功例时用 [pass.json](examples/pass.json)，预期退出码为 0。
-
-| 工况 | 计算值 | 判据 | 预期 |
-| --- | --- | --- | --- |
-| slider-ok | 最大差小于 10⁻¹⁰ mm | ≤ 0.001 mm | PASS |
-| slider-bias | 注入偏差后最大差约 0.05 mm | ≤ 0.001 mm | FAIL |
-| rocker-ok | 106.068459°～139.685091° | 105°～141° | PASS |
-| rocker-narrow | 同一摆角区间 | 107°～139° | FAIL |
+准备 Git 和 Python 3.12。在终端执行以下命令即可离线比较两列数据，无需安装依赖包或 CAD。
 
 ~~~sh
-python -B -m unittest discover -s tests -v
+git clone https://github.com/81OvO/MechRunbook.git
+cd MechRunbook
+python -B -m mechrunbook compare examples/compare-pass.json
 ~~~
 
-自测覆盖运动约束、单位、临界相等、粗采样、反例、非法输入、同一解的重复校核、数据完整性、无覆盖写入及命令行退出码。测试通过只表示程序识别出了预期结果。上述运动学结论没有验证强度、接触力、装配干涉、制造公差或实际样机。
+[输入样例](examples/compare-pass.json)把毫米观测值与厘米参考值逐点比较。第二个点偏差最大，恰好等于 5 µm 容差，因而通过。下表列出返回 JSON 的关键字段。
 
-## 独立读取求解结果
+| 输入文件 | `worst_index`（从 0 起） | `actual` | `limit` | `status` | 退出码 |
+| --- | ---: | ---: | ---: | --- | ---: |
+| [compare-pass.json](examples/compare-pass.json) | 1 | 0.005 mm | 0.005 mm | PASS | 0 |
+| [compare.json](examples/compare.json) | 1 | 0.020 mm | 0.005 mm | FAIL | 1 |
 
-已有实际的 Adams 运行目录时，`adams read RUN_DIR` 核对文件和诊断信息，`adams check RUN_DIR --tolerance 0.001 deg` 可单独核验摇杆角度。加 `--out NEW_DIR` 保存逐点差值。滑块可用 mm、um、cm、m。摇杆可用 deg、rad。Python 入口为 `from mechrunbook import adams`，按需调用 `adams.tools()`、`probe()`、`build(case, out)`、`run(case, out)`、`read(folder)` 和 `check(folder, [1,"um"])`。只有 run 启动求解器。外部运行日志可能含路径和许可信息，应留在可信本地环境。
+把命令末尾的文件名换成 `compare.json` 即可复现越界。比较前请确认两列的物理量、基准、采样时刻和顺序一致。
 
-## Python 接口与扩展
+## 按问题选择工具
 
-~~~python
-import json
-from pathlib import Path
-from mechrunbook import api
+交给 Agent 时，先让它阅读 [SKILL.md](.agents/skills/mechrunbook/SKILL.md)。下面是一条可以直接交给它的请求。
 
-def read(name):
-    return json.loads(Path("examples", name + ".json").read_text(encoding="utf-8"))
+> 只做离线计算。用仓库里的曲柄滑块示例，求曲柄转到 90° 时的滑块位移，给出单位和命令，说明这个结果能验证什么。
 
-result = api.compare(read("compare-pass"))
-solution = api.solve(read("solve"))
-angles = solution.curves["rocker"]["rocker_deg"]
-normal = api.check(solution, read("limits"))
-narrow = api.check(solution, read("narrow"))
-print(normal.document["status"], narrow.document["status"])  # PASS FAIL
-html = api.report(narrow)
+~~~sh
+python -B -m mechrunbook sw linkage-pose examples/sw/linkage/slider.json --phase 90
 ~~~
 
-`api.tools()` 返回能力目录。`api.solve`、`api.check` 和便捷的 `api.run` 返回 `Bundle`，其 `document` 是摘要，`curves` 按工况 ID 保存数列。`api.report` 接收已校核的 Bundle 并返回 HTML 字符串，文件链接约定与命令行一致。需要包含相邻 CSV 和 JSON 的成套报告时使用命令行。API 在内存中工作，调用方应保留原对象，避免手动改写清单。
+[这组参数](examples/sw/linkage/slider.json)返回 **28.1754 mm**。这里的 `SOLVED` 表示位姿已算出，`cad_started` 和 `motion_verified` 都是 `false`。
 
-- 新机构可实现 [Mechanism](mechrunbook/model.py)，在 `registry` 中注册名称、标准单位、求解函数、指标对应的判据和限值验证函数。将同一映射传给 `api.tools`、`api.solve` 和 `api.check`，或传给 `api.run`。见[不改核心添加机构的测试](tests/test_api.py)。命令行只加载默认注册表，输入 JSON 不能导入任意模块。
-- 需要比对外部软件曲线时，可由受信任的调用端构造 [Trace](mechrunbook/adapters.py)，调用 `compare_trace(solution, "slider", "reference_mm", trace, [1, "um"])`。必须先核实来源、参数、相位、单位及计算、测量、保存、正常退出四项证据。缺项、失败或数据不匹配会拒绝比较。接口本身既不启动软件，也无法鉴别调用方提供的证明真伪。测试采用合成记录。
-- 成套文件中的 `input_sha256` 对解析后的 JSON 按键排序，以紧凑 UTF-8 形式计算，曲线摘要按原始 CSV 字节计算。清单摘要排除自身字段。复用时核对清单和曲线，生成报告前再核对指标、判据、标准化参数、状态及计数。摘要可发现意外改动，不能证明数据来源，也不能识别同步伪造的整套材料。校核和报告不会重新运行机构求解器。
+下表省略共同前缀 `python -B -m mechrunbook`。Windows 也可使用 [MechRunbook.ps1](MechRunbook.ps1)。
 
-## 许可证
+| 目标 | 入口 | 示例与说明 |
+| --- | --- | --- |
+| 发现可用能力和参数 | `tools`、`sw tools`、`adams tools` | [命令与 Python API](GUIDE.md) |
+| 求曲柄滑块位移或四连杆摆角 | `solve` | [机构参数](examples/solve.json) |
+| 复用已有解，试验新限值 | `check` | [原限值](examples/limits.json) · [收窄限值](examples/narrow.json) |
+| 将已有判定导出为 HTML 和 CSV | `report` | [报告和文件约定](GUIDE.md) |
+| 绘制可交互的机构简图 | `sw linkage-view` | [平面连杆](examples/sw/linkage/README.md) |
+| 检查配合、自由度与联动证据 | `sw mate-list`、`sw drag-check` | [装配示例](examples/sw/mates/README.md) · [运动验收](examples/sw/motion/README.md) |
+| 生成 Adams 模型或复核已有求解结果 | `adams build`、`adams check` | [Adams 示例](examples/adams/README.md) |
 
-[Mozilla Public License 2.0 (MPL-2.0)](LICENSE)
+## 看一份完整报告
+
+~~~sh
+python -B -m mechrunbook run examples/batch.json --out work/demo
+~~~
+
+打开 `work/demo/report.html`，可查看曲线、限值和最差点。[四个合成工况](examples/batch.json)中，滑块偏差和摇杆角度范围各有一个越界例。预期 **2 PASS、2 FAIL**，整批退出码为 `1`。再次运行请换用新目录，工具会拒绝覆盖已有结果。
+
+## 验证范围
+
+| 能力 | 已验证 | 仍需注意 |
+| --- | --- | --- |
+| Python 核心 | Python 3.12 下 145 项单元测试通过 | `PASS` 仅覆盖输入中指定的判据 |
+| Adams 2024.1.1 | 两种平面机构共 722 个采样点完成实算与交叉复核 | 实际调用求解器需要本地安装和授权 |
+| SOLIDWORKS 2023 SP5 | 验收构建完成四杆装配，四实例、七配合，保存并迁移重开后完成重建 | 重开警告 32，初始静态干涉为零。视口过小未拖动，联动仍为 `UNVERIFIED`。全行程干涉待测 |
+
+原生作业涉及本机工程软件。运行前阅读[原生组件说明](native/README.md)和[装配宿主说明](native/mates/README.md)。曾出现退出异常和清理超时，遇到异常请停止并保留记录，勿自动重试。仓库不附带商业软件、商业授权文件或私有模型。
+
+## 参与项目
+
+欢迎用最小合成示例[报告问题](https://github.com/81OvO/MechRunbook/issues/new)或扩展机构。提交前请阅读[贡献指南](CONTRIBUTING.md)。项目采用 [Mozilla Public License 2.0](LICENSE)。

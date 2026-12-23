@@ -4,7 +4,7 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.10.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**0.11.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
 
 ## Try it offline
 
@@ -36,6 +36,8 @@ The [example geometry](examples/sw/linkage/slider.json) gives **28.1754 mm**. Th
 | Solve and retain curves | `solve examples/solve.json --out work/solution` |
 | Try tighter limits on that solution | `check work/solution/solved.json --limits examples/narrow.json --out work/check` |
 | Turn the saved decision into a report | `report work/check/checked.json --out work/report` |
+| Compose a [crossed-axis dual cam drive](examples/sw/mates/radial_train/README.md) | `sw mate-compose examples/sw/mates/radial_train/discover.json --plan examples/sw/mates/radial_train/plan.json --intent examples/sw/mates/radial_train/intent.json --out work/radial` |
+| Sample synchronized shaft and slide motion | `sw mate-train-cycle work/radial/request.json --mate Follower1 --intent examples/sw/mates/radial_train/intent.json --out work/forward` |
 | Compose a [two-stage cam train](examples/sw/mates/cam_train/README.md) | `sw mate-compose examples/sw/mates/cam_train/discover.json --plan examples/sw/mates/cam_train/plan.json --intent examples/sw/mates/cam_train/intent.json --out work/design` |
 | Compute one ideal cam cycle | `sw mate-cam-cycle work/design/request.json --intent examples/sw/mates/cam_train/intent.json --mate Follower --out work/cycle` |
 | Compose a [two-rack transmission](examples/sw/mates/transmission/README.md) | `sw mate-compose examples/sw/mates/transmission/discover.json --plan examples/sw/mates/transmission/plan.json --intent examples/sw/mates/transmission/intent.json` |
@@ -56,6 +58,8 @@ Open `work/demo/report.html`. Two of the four synthetic cases intentionally exce
 The offline suite passed on Python 3.12. Two Adams 2024.1.1 runs were cross-checked at 722 sample points in total.
 
 We recommend SOLIDWORKS 2023 SP5 and 2024 SP4. You can try other releases. Run `python -B -m mechrunbook sw probe` to inspect installed versions. Use [Test-SwBuild.ps1](native/Test-SwBuild.ps1) with -App and a fresh -Out directory to compile all five targets and run offline checks without starting CAD. This build was compiled against the 2023 SP5 interop library. Compilation and operation on a 2024 SP4 installation remain unverified.
+
+The crossed-axis example uses a 1-start worm and a 30-tooth wheel represented by smooth envelopes and a native gear mate. Two instances of one generated radial cam drive guided rollers 90 degrees apart. The offline model predicts approximately 6 mm of stroke per slide. Each track must have a single outer spline face. Actual contact, direction, reopening and direct client dragging remain unverified.
 
 The two-stage reducer turns the eccentric disk once per six input turns. The translating follower travels 8.107 mm between extremes. The example locks the roller to its pin. The cycle assumes maintained external contact between two circular rims and a straight guide. A separate 143-instance gear train passed offline checks. Client behavior, persistence and interference remain unverified.
 

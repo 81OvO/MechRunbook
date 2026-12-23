@@ -21,7 +21,25 @@ namespace MechRunbook.Native {
         static bool Near(double[] a,double[] b,double tol){
             return a.Length==b.Length && a.Zip(b,(x,y)=>Math.Abs(x-y)<=tol).All(ok=>ok);
         }
-        State[] Inventory(){
+        // A bearing block seated against three independent base planes can
+        // legitimately report FullyConstrained. Only count mates already built.
+        bool Seated(string id,List<Step> active){
+            double[] first=null,normal=null;
+            foreach(var step in active){
+                if(step.Kind!="coincident" && step.Kind!="distance")continue;
+                var a=step.A;var b=step.B;
+                if(b.Instance==plan.Base){a=step.B;b=step.A;}
+                if(a.Instance!=plan.Base || b.Instance!=id)continue;
+                var u=a.Direction;
+                if(first==null){first=u;continue;}
+                if(normal==null){
+                    var n=new[]{first[1]*u[2]-first[2]*u[1],first[2]*u[0]-first[0]*u[2],first[0]*u[1]-first[1]*u[0]};
+                    if(n.Sum(x=>x*x)>1e-12)normal=n;
+                }else if(Math.Abs(normal[0]*u[0]+normal[1]*u[1]+normal[2]*u[2])>1e-6)return true;
+            }
+            return false;
+        }
+        State[] Inventory(List<Step> active){
             var rows=cad.Inventory();
             Job.Need(rows.Length==specs.Count && rows.Select(x=>x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count()==rows.Length,
                 "missing, extra or duplicate component");
@@ -33,7 +51,7 @@ namespace MechRunbook.Native {
                 var expected=names[row.Id];
                 Job.Need(row.Name==expected[0] && row.Config==expected[1],"instance or configuration changed: "+row.Id);
                 Job.Need(row.Fixed==(row.Id==plan.Base),"unexpected fixed state: "+row.Id);
-                Job.Need(row.Constraint==2 || (row.Fixed && row.Constraint==3),"invalid constraint state or locked component: "+row.Id);
+                Job.Need(row.Constraint==2 || (row.Constraint==3 && (row.Fixed || Seated(row.Id,active))),"invalid constraint state or locked component: "+row.Id);
                 Geometry.Rigid(row.Rotation);
                 Job.Need(Near(row.Origin,specs[row.Id].Origin,1e-5) && Near(row.Rotation,specs[row.Id].Rotation,1e-6),
                     "component translation or rotation drift: "+row.Id);
@@ -47,11 +65,17 @@ namespace MechRunbook.Native {
                 bool valid=f.Surface=="line"
                     ? plan.NeedsLines && !f.Area.HasValue && Job.Finite(f.Length) && f.Length>0
                     : f.Area.HasValue && Job.Finite(f.Area.Value) && f.Area.Value>0 &&
-                        (f.Surface=="plane" || (f.Surface=="cylinder" && Job.Finite(f.Radius) && f.Radius>0));
+                        (f.Surface=="plane" || (f.Surface=="cam_path" && f.ExteriorRim) || (f.Surface=="cylinder" && Job.Finite(f.Radius) && f.Radius>0));
                 Job.Need(valid && f.Instance==id && f.File==specs[id].File && !string.IsNullOrWhiteSpace(f.Key) &&
                     unique.Add(f.Key) && f.Point.Length==3 && f.Point.All(Job.Finite),
                     "invalid entity identity or geometry: "+id);
                 Geometry.Unit(f.Direction);
+                if(f.Surface=="cam_path"){
+                    Job profile;
+                    Job.Need(plan.Plates.TryGetValue(f.File,out profile) && profile.Cam!=null &&
+                        Math.Abs(f.Area.Value/(profile.Cam.Length*profile.Depth)-1)<=1e-7,
+                        "unexpected radial cam path or perimeter: "+id);
+                }
             }
             return rows;
         }
@@ -66,7 +90,7 @@ namespace MechRunbook.Native {
         Face[] Resolve(Step step,Dictionary<string,Face[]> catalog){
             var pair=new[]{step.A,step.B}.Select(s=>Geometry.Resolve(s,specs[s.Instance].File,
                 catalog==null?Catalog(s.Instance):catalog[s.Instance])).ToArray();
-            if(step.Kind=="cam_follower")Job.Need(pair.All(f=>f.ExteriorRim),"unverified exterior disk rim: "+step.Id);
+            if(step.Kind=="cam_follower")Job.Need(pair.All(f=>f.ExteriorRim),"unverified exterior rim: "+step.Id);
             var current=pair.Select(f=>f.Key).ToArray();
             if(!keys.ContainsKey(step.Id))keys.Add(step.Id,current);
             Job.Need(keys[step.Id].SequenceEqual(current),"entity changed after rebuild: "+step.Id);
@@ -85,7 +109,7 @@ namespace MechRunbook.Native {
                 Job.Need(normal && rack!=null && rack.Reverse==s.Reverse && rack.PitchDiameter>0 &&
                     rack.PitchDiameter<=1e4 && Math.Abs(rack.PitchDiameter-s.PitchDiameter)<=1e-5,
                     "rack order, pitch diameter or reversal mismatch: "+s.Id);
-            }else if(s.Kind=="gear"){
+            }else if(s.Kind=="gear" || s.Kind=="worm_gear"){
                 Job.Need(normal && o.Reverse==s.Reverse && o.Numerator>0 && o.Denominator>0 &&
                     Math.Abs((o.Numerator/o.Denominator)/(s.Numerator/s.Denominator)-1)<=1e-8,
                     "gear order, ratio or reversal mismatch: "+s.Id);
@@ -100,7 +124,7 @@ namespace MechRunbook.Native {
             InspectSet(plan.Steps.Take(count).ToList(),label,verifyFaces);
         }
         void InspectSet(List<Step> steps,string label,bool verifyFaces){
-            var states=Inventory();
+            var states=Inventory(steps);
             var list=cad.List();
             Job.Need(list.Length==steps.Count,"unexpected mate count");
             var mates=list.ToDictionary(m=>m.Id);

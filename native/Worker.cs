@@ -164,7 +164,14 @@ namespace MechRunbook.Native {
                         Job.Need(active!=null,"missing active plate sketch");
                         double w=job.Width*.001,hgt=job.Height*.001;
                         double[] xs={0,w,w,0,0},ys={0,0,hgt,hgt,0};
-                        if(job.Disk){
+                        if(job.Cam!=null){
+                            // Repeat the first node. Seam continuity needs a client check. Coordinates
+                            // are part-local millimetres, the sketch API accepts metres.
+                            var nodes=job.Cam.Rim;
+                            var points=nodes.Concat(nodes.Take(1)).SelectMany(q=>new[]{q[0]*.001,q[1]*.001,0}).ToArray();
+                            var spline=sk.CreateSpline2(points,true);
+                            Job.Need(spline!=null,"failed to create radial cam spline");Drop(spline);
+                        }else if(job.Disk){
                             var rim=sk.CreateCircleByRadius(w/2,w/2,0,w/2);
                             Job.Need(rim!=null,"missing outer cylinder");Drop(rim);
                         }else for(int edge=0;edge<4;edge++){
@@ -178,7 +185,7 @@ namespace MechRunbook.Native {
                         }
                         sk.DisplayWhenAdded=draw;sk.AddToDB=db;
                         var segments=active.GetSketchSegments() as object[];
-                        try{Job.Need(segments!=null && segments.Length==(job.Disk?1:4)+job.Holes.Count,
+                        try{Job.Need(segments!=null && segments.Length==(job.Disk || job.Cam!=null?1:4)+job.Holes.Count,
                             "unexpected profile or hole count");}
                         finally{DropAll(segments);}
                     }finally{sk.DisplayWhenAdded=draw;sk.AddToDB=db;}
@@ -216,6 +223,36 @@ namespace MechRunbook.Native {
             Job.Need(Job.Sha(target)==hash,"part changed upon reopening");
             Evidence("saved.json",new {file=Path.GetFileName(target),sha256=hash,reopened=true});
         }
+        internal static double[] NearestCamPoint(IFace2 face,double x,double y,double z){
+            var p=face.GetClosestPointOn(x*.001,y*.001,z*.001) as double[];
+            Job.Need(p!=null && p.Length==5 && p.All(Job.Finite),"missing closest point on cam sidewall");
+            return p.Take(3).Select(v=>v*1000).ToArray();
+        }
+        internal static void CheckCamWall(Job stock,IFace2 face,ISurface surface){
+            var profile=stock.Cam;
+            var uv=face.GetUVBounds() as double[];
+            Job.Need(uv!=null && uv.Length==4 && uv.All(Job.Finite),"cam surface has no parameter bounds");
+            var sample=surface.Evaluate((uv[0]+uv[1])/2,(uv[2]+uv[3])/2,0,0) as double[];
+            Job.Need(sample!=null && sample.Length==6 && sample.All(Job.Finite),"missing cam surface normal");
+            double radial=(sample[0]*1000-profile.Center)*sample[3]+(sample[1]*1000-profile.Center)*sample[4];
+            Job.Need((face.FaceInSurfaceSense()?-radial:radial)>0 && Math.Abs(sample[5])<1e-6,
+                "cam path must be an outward extrusion");
+            double area=face.GetArea()*1e6;
+            Job.Need(Math.Abs(area/(profile.Length*stock.Depth)-1)<=.005,"unexpected cam sidewall area");
+            // Test all interpolation nodes on the actual trimmed face, and
+            // verify both axial ends at several stations. Never accept a
+            // partial face by only testing the nearest point to the roller.
+            double mid=stock.Depth/2;
+            for(int i=0;i<profile.Rim.Length;i++){
+                var q=profile.Rim[i];
+                var levels=i%Math.Max(1,profile.Rim.Length/12)==0?new[]{0,mid,stock.Depth}:new[]{mid};
+                foreach(double z in levels){
+                    var p=NearestCamPoint(face,q[0],q[1],z);
+                    Job.Need(Math.Abs(p[0]-q[0])<=1e-4 && Math.Abs(p[1]-q[1])<=1e-4 && Math.Abs(p[2]-z)<=1e-4,
+                        "cam sidewall misses interpolation node "+i);
+                }
+            }
+        }
         void CheckPlate(IModelDoc2 doc,string label) {
             var part=(IPartDoc)doc;
             var boss=(IFeature)part.FeatureByName("Plate_body");
@@ -228,15 +265,24 @@ namespace MechRunbook.Native {
                     double x,y,z;
                     Job.Need(body.GetExtremePoint(d==0?side:0,d==1?side:0,d==2?side:0,out x,out y,out z),"missing extremum");
                     double goal=side<0?0:new[]{job.Width,job.Height,job.Depth}[d];
-                    Job.Need(Math.Abs(new[]{x,y,z}[d]*1000-goal)<=1e-4,"orientation or size mismatch");
+                    double value=new[]{x,y,z}[d]*1000;
+                    if(job.Cam!=null && d<2)Job.Need(value>=-1e-4 && value<=job.Width+1e-4,
+                        "cam outside stock envelope");
+                    else Job.Need(Math.Abs(value-goal)<=1e-4,"orientation or size mismatch");
                 }
-                var hits=new HashSet<int>();bool rim=false;
+                var hits=new HashSet<int>();bool rim=false;int walls=0;
                 object[] faces=(object[])body.GetFaces();
                 try {
                     foreach(IFace2 face in faces){
                         var surface=(ISurface)face.GetSurface();
                         try {
-                            if(!surface.IsCylinder())continue;
+                            if(!surface.IsCylinder()){
+                                if(job.Cam!=null && !surface.IsPlane()){
+                                    Job.Need(++walls==1,"a single radial cam sidewall is required");
+                                    CheckCamWall(job,face,surface);
+                                }
+                                continue;
+                            }
                             double[] a=(double[])surface.CylinderParams;
                             if(job.Disk && Math.Abs(a[6]*1000-job.Width/2)<=1e-5 &&
                                 Math.Abs(a[0]*1000-job.Width/2)<=1e-5 && Math.Abs(a[1]*1000-job.Width/2)<=1e-5 &&
@@ -249,6 +295,7 @@ namespace MechRunbook.Native {
                     }
                 }finally{DropAll(faces);}
                 Job.Need(hits.Count==job.Holes.Count && rim==job.Disk,"missing hole or rim");
+                if(job.Cam!=null)Job.Need(walls==1 && faces.Length==job.Holes.Count+3,"unexpected radial cam topology");
             }finally{DropAll(solids);}
             var ext=(IModelDocExtension)doc.Extension;
             try{
@@ -259,8 +306,13 @@ namespace MechRunbook.Native {
                     var center=((double[])mass.CenterOfMass).Take(3).Select(v=>v*1000).ToArray();
                     var reference=new[]{job.X,job.Y,job.Depth/2};
                     Evidence(label,new{volume_mm3=volume,expected_mm3=job.Area*job.Depth,centroid_mm=center,holes=job.Holes.Count});
-                    Job.Need(Math.Abs(volume/(job.Area*job.Depth)-1)<=1e-6 && center.Length==3 &&
-                        center.Zip(reference,(a,b)=>Math.Abs(a-b)).All(d=>d<=1e-4),"bad volume or centroid");
+                    // Sampled rim area and centroid differ from the continuous
+                    // interpolation, especially at the minimum 72 stations.
+                    double areaTol=job.Cam==null?job.Area*1e-6:job.Cam.Area*.005;
+                    double centerTol=job.Cam==null?1e-4:Math.Max(1e-4,job.Width*areaTol/job.Area);
+                    Job.Need(Math.Abs(volume/job.Depth-job.Area)<=areaTol && center.Length==3 &&
+                        Math.Abs(center[2]-reference[2])<=1e-4 &&
+                        center.Zip(reference,(a,b)=>Math.Abs(a-b)).All(d=>d<=centerTol),"bad volume or centroid");
                 }finally{Drop(mass);}
             }finally{Drop(ext);}
         }

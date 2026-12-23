@@ -2,7 +2,9 @@
 
 一个配合指定两个实例、各自的局部几何面和约束类型。装配中的同一份零件可以出现多次。先确定每个实例承担的运动，再逐项约束。此目录中的命令都可离线运行。实际创建、保存和重开需要[独占原生宿主](../../../native/mates/README.md)及另行明确的实测授权。**rocker 已在 2023 SP5 验收构建中写入原生装配并异地重开。尚未验证客户端手拖。** 0.7.0 初次拖动在第三段超差。后续专属视口试验正反各转一圈以上，另存新姿态后重开并续拖，关闭时出现堆损坏。整体验收为 ERROR/2。0.8.0 和其余机构尚未实机验证。
 
-用[两级齿轮与凸轮](cam_train/README.md)试算偏心盘升程，或生成大型齿轮列。cam_follower 只支持生成圆盘的两个外圆柱面，a 为凸轮，b 为直动从动件。支承与外切关系须在初姿成立。
+用[两级齿轮与凸轮](cam_train/README.md)试算偏心盘升程，或生成大型齿轮列。该例的 cam_follower 使用两个生成圆盘的外圆柱面，a 为凸轮，b 为直动从动件。支承与外切关系须在初姿成立。
+
+用[交错轴双凸轮](radial_train/README.md)按节曲线半径生成径向型线。cam_path 选定单一外侧壁，worm_gear 约束正交且不相交的两个转轴。mate-train-cycle 同步检查各实例的理想位移。
 
 可用[双齿条示例](transmission/README.md)试用装配坐标选面、轴毂锁转、齿轮齿条传动和独立诊断。0.9.0 新功能仅完成离线验证。
 
@@ -109,4 +111,4 @@ foreach ($case in 'rocker','guide','gear','laminated') {
 - 实例包含 `id`、`file`、`origin_mm`、`rotation`。九个旋转数依次给出局部 X、Y、Z 轴在装配坐标中的三个方向，须构成右手正交单位基。初始位姿须已满足各配合的几何关系。每一侧均用零件局部坐标选面。
 - 平面用 `surface=plane`、平面上一点和有向外法线。圆柱面用 `surface=cylinder`、轴线上一点、单位轴向和正半径 `radius_mm`。轴线查找允许方向反号。可用 `area_mm2` 进一步区分同轴或共面区域。匹配容差为长度 0.00001 mm、方向叉积模 0.000001、面积相对 0.0000001 或绝对 0.00001 mm²，面积取较宽者。无匹配或多匹配均拒绝。
 - `mate-list` 返回设计请求。`mate-resolve` 只按提供的目录试配，`--mate` 可单独检查候选项。目录中保存的摘要指向发现任务，添加配合后任务摘要会变。原生装配时会在实际零件上重新找面和校验实例。
-- 除 `gear`、`rack_pinion` 和 `cam_follower` 外均须指定 `alignment` 为 `aligned` 或 `opposed`。`concentric` 用两圆柱面并保留转动。显式锁转用 concentric_locked。rack_pinion 的 a 为有限直边，b 为圆柱面，另需 pitch_diameter_mm 和 reverse。`coincident`、`parallel`、`distance` 和 `limit_distance` 用两平面。后两项指定正的 `distance_mm` 和 `flip`，限距另需 `min_mm` 与 `max_mm`。`gear` 用两个运动件的平行异轴圆柱面，指定正的 `numerator`、`denominator` 和 `reverse`。`flip`、`reverse` 取整数 0 或 1，实际方向与实体顺序须实测核实。
+- 除 `gear`、`worm_gear`、`rack_pinion` 和 `cam_follower` 外均须指定 `alignment` 为 `aligned` 或 `opposed`。`concentric` 用两圆柱面并保留转动。显式锁转用 concentric_locked。rack_pinion 的 a 为有限直边，b 为圆柱面，另需 pitch_diameter_mm 和 reverse。`coincident`、`parallel`、`distance` 和 `limit_distance` 用两平面。后两项指定正的 `distance_mm` 和 `flip`，限距另需 `min_mm` 与 `max_mm`。`gear` 用两个运动件的平行异轴圆柱面，指定正的 `numerator`、`denominator` 和 `reverse`。`flip`、`reverse` 取整数 0 或 1，实际方向与实体顺序须实测核实。

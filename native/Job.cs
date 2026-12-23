@@ -36,7 +36,7 @@ namespace MechRunbook.Native {
             }
             throw new InvalidDataException("invalid JSON string");
         }
-        object Value(int depth){
+        object Value(int depth,int maxItems=1024){
             Job.Need(depth<=8,"nested JSON");
             if(Take('{')){
                 var result=new Map(StringComparer.Ordinal);
@@ -44,7 +44,7 @@ namespace MechRunbook.Native {
                     do {
                         string name=Str(); Expect(':');
                         Job.Need(!result.ContainsKey(name),"duplicate field");
-                        result.Add(name,Value(depth+1));
+                        result.Add(name,Value(depth+1,name=="pitch_mm"?1440:1024));
                     } while(Take(','));
                     Expect('}');
                 }
@@ -53,7 +53,7 @@ namespace MechRunbook.Native {
             if(Take('[')){
                 var values=new List<object>();
                 if(!Take(']')){
-                    do {Job.Need(values.Count<1024,"too many items"); values.Add(Value(depth+1));} while(Take(','));
+                    do {Job.Need(values.Count<maxItems,"too many items"); values.Add(Value(depth+1));} while(Take(','));
                     Expect(']');
                 }
                 return values.ToArray();
@@ -76,10 +76,140 @@ namespace MechRunbook.Native {
         }
     }
 
+    // Uniform clockwise pitch radii starting on +Y. The pitch curve is the
+    // centre locus of the specified roller. It is not the manufactured rim.
+    // Keep the derivatives in radians even though t is a fraction of a span.
+    internal sealed class RadialCam {
+        internal readonly double[] Pitch;
+        internal readonly double Roller,Center;
+        internal readonly double[][] Rim;
+        internal double Length,Core,Area,MomentX,MomentY;
+        readonly double delta;
+        internal struct Sample {
+            internal double Radius,NormalX,NormalY,X,Y;
+        }
+        struct Segment {
+            readonly double start,b,c,d,scale;
+            internal Segment(double[] pitch,int i,double invStep){
+                int n=pitch.Length;
+                start=pitch[i];scale=invStep;
+                double next=pitch[(i+1)%n],endSlope=(pitch[(i+2)%n]-start)/2;
+                b=(next-pitch[(i+n-1)%n])/2;
+                c=3*(next-start)-2*b-endSlope;d=b+endSlope-2*(next-start);
+            }
+            internal double Radius(double t){return start+t*(b+t*(c+t*d));}
+            internal double Slope(double t){return (b+t*(2*c+t*3*d))*scale;}
+            internal double Second(double t){return (2*c+t*6*d)*scale*scale;}
+            void Include(double t,double lo,double hi,ref double min,ref double max){
+                if(t>lo && t<hi){
+                    double r=Radius(t);
+                    min=Math.Min(min,r);max=Math.Max(max,r);
+                }
+            }
+            // Exact radial extrema in this cubic. Avoid cancellation when
+            // one root of b + 2*c*t + 3*d*t^2 is much nearer zero.
+            internal void Range(double lo,double hi,out double min,out double max){
+                double a=Radius(lo),z=Radius(hi);
+                min=Math.Min(a,z);max=Math.Max(a,z);
+                if(d==0){
+                    if(c!=0)Include(-b/(2*c),lo,hi,ref min,ref max);
+                    return;
+                }
+                double discriminant=c*c-3*b*d;
+                if(discriminant<0)return;
+                double q=-c-(c>=0?1:-1)*Math.Sqrt(discriminant);
+                Include(q/(3*d),lo,hi,ref min,ref max);
+                if(q!=0)Include(b/q,lo,hi,ref min,ref max);
+            }
+            // Enclose the two offset inequalities over the entire interval.
+            // If the interval is too broad to decide, bisect or fail closed.
+            internal bool Safe(double lo,double hi,double roller,int depth){
+                double low,high;
+                Range(lo,hi,out low,out high);
+                double left=Slope(lo),right=Slope(hi),p=Math.Min(left,right),q=Math.Max(left,right);
+                if(d!=0){
+                    double vertex=-c/(3*d);
+                    if(vertex>lo && vertex<hi){
+                        double v=Slope(vertex);
+                        p=Math.Min(p,v);q=Math.Max(q,v);
+                    }
+                }
+                double small=p<=0 && q>=0?0:Math.Min(Math.Abs(p),Math.Abs(q));
+                double large=Math.Max(Math.Abs(p),Math.Abs(q));
+                double minSecond=Math.Min(Second(lo),Second(hi));
+                double curvatureTop=high*high+2*large*large-Math.Min(low*minSecond,high*minSecond);
+                if(low*low>roller*Math.Sqrt(high*high+large*large) &&
+                    curvatureTop*roller<(1-1e-6)*Math.Pow(low*low+small*small,1.5))return true;
+                if(depth==0)return false;
+                double mid=(lo+hi)/2,r=Radius(mid),dr=Slope(mid),speed=Math.Sqrt(r*r+dr*dr);
+                if(r*r<=roller*speed || (r*r+2*dr*dr-r*Second(mid))*roller>=(1-1e-6)*speed*speed*speed)return false;
+                return Safe(lo,mid,roller,depth-1) && Safe(mid,hi,roller,depth-1);
+            }
+        }
+        Sample Evaluate(int k,double t){
+            var span=new Segment(Pitch,k,1/delta);
+            double r=span.Radius(t),dr=span.Slope(t),ddr=span.Second(t);
+            double speed=Math.Sqrt(r*r+dr*dr);
+            Job.Need(r>Roller+1e-5 && r<Center,"cam pitch radius outside working envelope");
+            double curvature=(r*r+2*dr*dr-r*ddr)/(speed*speed*speed);
+            Job.Need(1-Roller*curvature>1e-6 && r*r>Roller*speed,"cam undercut or radial fold");
+            double angle=(k+t)*delta,x=Math.Sin(angle),y=Math.Cos(angle);
+            double nx=(r*x-dr*y)/speed,ny=(r*y+dr*x)/speed;
+            return new Sample{Radius=r,NormalX=nx,NormalY=ny,X=r*x-Roller*nx,Y=r*y-Roller*ny};
+        }
+        internal Sample Contact(double x,double y){
+            double angle=Math.Atan2(x,y);
+            double index=(angle<0?angle+2*Math.PI:angle)/delta;
+            int k=Math.Min((int)index,Pitch.Length-1);
+            return Evaluate(k,index-k);
+        }
+        internal RadialCam(Map part,double halfWidth){
+            Center=halfWidth;
+            Roller=Job.Num(part["roller_radius_mm"],.005);
+            Pitch=Job.ArrayOf(part["pitch_mm"],72,1440).Select(x=>Job.Num(x,0)).ToArray();
+            Job.Need(Pitch.Max()-Pitch.Min()>1e-5,"constant pitch is not a radial cam");
+            int n=Pitch.Length;
+            Rim=new double[n][];
+            delta=2*Math.PI/n;
+            Core=Center;
+            for(int i=0;i<n;i++){
+                var span=new Segment(Pitch,i,1/delta);
+                double low,high;
+                span.Range(0,1,out low,out high);
+                Job.Need(low>Roller+1e-5 && high<Center,"interpolated pitch outside working envelope");
+                Job.Need(span.Safe(0,1,Roller,18),"cam undercut, fold or unresolved curvature");
+                Core=Math.Min(Core,low-Roller);
+            }
+            var previous=new Sample();
+            // Sample both ends of every cubic because curvature is one-sided
+            // at the knots. This screen cannot certify the CAD spline.
+            for(int i=0;i<n;i++)for(int j=0;j<=4;j++){
+                var point=Evaluate(i,j*.25);
+                Core=Math.Min(Core,point.Radius-Roller);
+                if(j==0)Rim[i]=new[]{Center+point.X,Center+point.Y};
+                else Job.Need(previous.X*point.Y-previous.Y*point.X<0,"nonmonotonic cam path");
+                previous=point;
+            }
+            // Clockwise polygon area and first moments are nominal. The real
+            // native surface is checked against the interpolation points.
+            for(int i=0;i<n;i++){
+                var a=Rim[i];var b=Rim[(i+1)%n];
+                double dx=a[0]-b[0],dy=a[1]-b[1];
+                double twice=(b[0]-Center)*(a[1]-Center)-(b[1]-Center)*(a[0]-Center);
+                Length+=Math.Sqrt(dx*dx+dy*dy);
+                Area+=twice/2;
+                MomentX+=twice*(a[0]+b[0]+Center)/6;
+                MomentY+=twice*(a[1]+b[1]+Center)/6;
+            }
+            Job.Need(Area>0 && Length>0,"invalid radial profile");
+        }
+    }
+
     internal sealed class Job {
         internal string Operation,Name,Driver,Unit,Source,Hash;
         internal double Width,Height,Depth,Area,X,Y;
         internal bool Disk {get;private set;}
+        internal RadialCam Cam {get;private set;}
         internal double[] Steps;
         internal readonly List<double[]> Holes=new List<double[]>();
         internal readonly Dictionary<string,string> Files=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
@@ -119,8 +249,11 @@ namespace MechRunbook.Native {
                 Obj(doc,"schema","operation","part");
                 Map p=doc["part"] as Map;
                 Need(p!=null,"missing part definition");
-                j.Disk=allowDisk && p.ContainsKey("profile");
-                if(j.Disk){
+                bool radial=allowDisk && p.ContainsKey("profile") && Equals(p["profile"],"radial_cam");
+                j.Disk=allowDisk && p.ContainsKey("profile") && !radial;
+                if(radial){
+                    Obj(p,"profile","name","width_mm","height_mm","thickness_mm","holes","pitch_mm","roller_radius_mm");
+                }else if(j.Disk){
                     Obj(p,"profile","name","width_mm","height_mm","thickness_mm","holes");
                     Need(Equals(p["profile"],"disk"),"unknown part profile");
                 }else Obj(p,"name","width_mm","height_mm","thickness_mm","holes");
@@ -128,12 +261,19 @@ namespace MechRunbook.Native {
                 j.Width=Num(p["width_mm"]); j.Height=Num(p["height_mm"]); j.Depth=Num(p["thickness_mm"]);
                 Need(!j.Disk || j.Width==j.Height,"expected disk diameter");
                 j.Area=j.Disk?Math.PI*j.Width*j.Width/4:j.Width*j.Height; j.X=j.Area*j.Width/2; j.Y=j.Area*j.Height/2;
+                if(radial){
+                    Need(j.Width==j.Height,"expected square cam envelope");
+                    j.Cam=new RadialCam(p,j.Width/2);
+                    j.Area=j.Cam.Area;j.X=j.Cam.MomentX;j.Y=j.Cam.MomentY;
+                }
                 foreach(object hole in ArrayOf(p["holes"],0,256)){
                     Map h=Obj(hole,"x_mm","y_mm","diameter_mm");
                     double x=Num(h["x_mm"],0),y=Num(h["y_mm"],0),r=Num(h["diameter_mm"])/2;
                     Need(Math.Min(Math.Min(x,j.Width-x),Math.Min(y,j.Height-y))-r>1e-8,"hole intersects plate boundary");
                     if(j.Disk)Need(Math.Sqrt(Math.Pow(x-j.Width/2,2)+Math.Pow(y-j.Height/2,2))+r<j.Width/2-1e-8,
                         "hole intersects disk boundary");
+                    if(radial)Need(Math.Sqrt(Math.Pow(x-j.Width/2,2)+Math.Pow(y-j.Height/2,2))+r<j.Cam.Core-1e-8,
+                        "hole outside guaranteed cam core");
                     foreach(var other in j.Holes){
                         double dx=x-other[0],dy=y-other[1];
                         Need(Math.Sqrt(dx*dx+dy*dy)-r-other[2]>1e-8,"holes collide or touch");

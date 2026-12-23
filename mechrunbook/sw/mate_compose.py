@@ -67,7 +67,7 @@ def _filter(query, ref, body):
     p,n = _world(ref,body)
     if "direction" in query:
         d = query["direction"]
-        if hypot(*_cross(d,n)) > DIRECTION or (ref["surface"]=="plane" and _dot(d,n)<0):
+        if hypot(*_cross(d,n)) > DIRECTION or (ref["surface"] in ("plane","cam_path") and _dot(d,n)<0):
             return False
     if "through_mm" in query:
         offset = _delta(query["through_mm"],p)
@@ -81,10 +81,10 @@ def _filter(query, ref, body):
 
 
 def _select(label, query, bodies, groups):
-    require(type(query) is dict and query.get("surface") in ("plane","cylinder","line"),
-            "expected plane, cylinder or line for "+label)
+    require(type(query) is dict and query.get("surface") in ("plane","cylinder","line","cam_path"),
+            "expected plane, cylinder, cam path or line for "+label)
     surface = query["surface"]
-    sizes = {"plane":["area_mm2"],"cylinder":["area_mm2","radius_mm"],"line":["length_mm"]}[surface]
+    sizes = {"plane":["area_mm2"],"cam_path":[],"cylinder":["area_mm2","radius_mm"],"line":["length_mm"]}[surface]
     required = {"instance","surface"}
     require(required <= set(query) <= required | {"direction","through_mm",*sizes},
             "unsupported or missing selector field for "+label)
@@ -105,7 +105,12 @@ def _select(label, query, bodies, groups):
     ref = deepcopy({k:v for k,v in item.items() if k not in ("file","key")})
     # A native edge may be returned in either order. Keep the requested positive
     # direction as the convention for the nominal motion model.
-    if surface != "plane" and "direction" in query:
+    if surface=="cam_path" or (surface=="plane" and any(f["surface"]=="cam_path" for f in pool)):
+        # A CAD spline's end area need not equal its chord polygon's area.
+        # The two stock end faces are unique by normal and plane alone.
+        require("area_mm2" not in query, "select radial cam end planes by direction and location")
+        del ref["area_mm2"]
+    if surface in ("line","cylinder") and "direction" in query:
         _, axis = _world(ref,bodies[name])
         if _dot(axis,query["direction"])<0:
             if surface=="line":
@@ -115,7 +120,7 @@ def _select(label, query, bodies, groups):
     return ref, item["key"]
 
 
-def _expand(step, refs, bodies, used):
+def _expand(step, refs, bodies, used, queries):
     require(type(step) is dict, "expected a mate or joint")
     mid = identifier(step["id"])
     kind = step["kind"]
@@ -127,6 +132,12 @@ def _expand(step, refs, bodies, used):
 
     def pair(name, op, a, b, **options):
         x,y = get(a),get(b)
+        if op=="worm_gear":
+            for ref,label in ((x,a),(y,b)):
+                # Cylinders are unoriented. Ignore incidental catalog sign,
+                # but keep an explicit request for strict convention checks.
+                if "direction" not in queries[label] and max(ref["direction"],key=abs)<0:
+                    ref["direction"] = [-d for d in ref["direction"]]
         if "alignment" in KINDS[op]:
             axes = [_world(s,bodies[s["instance"]])[1] for s in (x,y)]
             options["alignment"] = "aligned" if _dot(*axes)>0 else "opposed"
@@ -173,7 +184,7 @@ def mate_compose(request, plan, *, catalog=None, intent=None):
             for side in ("a","b"):
                 require("direction" in plan["entities"].get(item[side],{}),
                         "supply explicit world directions for both rack and pinion")
-        draft["mates"].extend(_expand(item,refs,bodies,used))
+        draft["mates"].extend(_expand(item,refs,bodies,used,plan["entities"]))
     require(used==set(refs), "unused geometry selectors: "+", ".join(sorted(set(refs)-used)))
     _encode(draft)
     analysis = None

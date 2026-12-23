@@ -3,12 +3,13 @@
 from copy import deepcopy
 from hashlib import sha256
 import json
-from math import hypot, isfinite, pi
+from math import atan2, hypot, isfinite, pi
 from pathlib import Path
 import re
 
 from .. import __version__
 from ..artifacts import _read, decode
+from . import radial_cam
 from .files import MAX_BYTES, _stream, copy_set
 from .geometry import plate
 from .validation import fields, identifier, local, new_output, number, require
@@ -34,10 +35,11 @@ KINDS = {
     "distance": ("alignment", "distance_mm", "flip"),
     "limit_distance": ("alignment", "distance_mm", "flip", "min_mm", "max_mm"),
     "gear": ("numerator", "denominator", "reverse"),
+    "worm_gear": ("numerator", "denominator", "reverse"),
     "rack_pinion": ("pitch_diameter_mm", "reverse"),
     "cam_follower": (),
 }
-TRANSMISSIONS = ("gear","rack_pinion","cam_follower")
+TRANSMISSIONS = ("gear","worm_gear","rack_pinion","cam_follower")
 CONCENTRIC = ("concentric","concentric_locked")
 
 
@@ -85,14 +87,14 @@ def _pose(item):
 
 
 def _local_ref(ref, instances, *, catalog=False):
-    require(type(ref) is dict and ref.get("surface") in ("plane","cylinder","line"),
-            "expected plane, cylinder or straight edge reference")
+    require(type(ref) is dict and ref.get("surface") in ("plane","cylinder","line","cam_path"),
+            "expected plane, cylinder, cam path or straight edge reference")
     keys = ["instance","point_mm","direction","surface"]
     if catalog:
         keys.extend(("key","file"))
     if ref["surface"] == "line":
         keys.append("length_mm")
-    elif catalog or "area_mm2" in ref:
+    elif catalog or (ref["surface"]!="cam_path" and "area_mm2" in ref):
         keys.append("area_mm2")
     if ref["surface"] == "cylinder":
         keys.append("radius_mm")
@@ -134,6 +136,8 @@ def _matches(ref, face):
         q, r = _other_end(ref), _other_end(face)
         return ((hypot(*p)<=LENGTH and hypot(*_delta(q,r))<=LENGTH) or
                 (hypot(*_delta(ref["point_mm"],r))<=LENGTH and hypot(*_delta(q,face["point_mm"]))<=LENGTH))
+    if ref["surface"] == "cam_path":
+        return hypot(*p)<=LENGTH and hypot(*_delta(a,b))<=DIRECTION
     if ref["surface"] == "plane":
         return _dot(a,b) > 0 and hypot(*_cross(a,b)) <= DIRECTION and abs(_dot(p,a)) <= LENGTH
     return (abs(ref["radius_mm"]-face["radius_mm"]) <= LENGTH and
@@ -144,7 +148,12 @@ def _plate_faces(name, shape):
     # Analytic precheck only. The host must still resolve the physical faces.
     w, h, t = (shape[k+"_mm"] for k in ("width","height","thickness"))
     disk=shape.get("profile")=="disk"
+    radial=shape.get("profile")=="radial_cam"
     area=pi*(w/2)**2 if disk else w*h
+    if radial:
+        area,perimeter = radial_cam.dimensions(shape)
+        yield dict(instance=name,surface="cam_path",direction=[0,0,1],
+                   point_mm=[w/2,w/2,0],area_mm2=perimeter*t)
     if disk:
         yield dict(instance=name,surface="cylinder",direction=[0,0,1],radius_mm=w/2,
                    point_mm=[w/2,w/2,0],area_mm2=pi*w*t)
@@ -154,7 +163,7 @@ def _plate_faces(name, shape):
         yield dict(instance=name, surface="cylinder", direction=[0,0,1], radius_mm=r,
                    point_mm=[hole["x_mm"],hole["y_mm"],0], area_mm2=2*pi*r*t)
     for i, length, size in ((0,w,h*t),(1,h,w*t),(2,t,area)):
-        if disk and i!=2:
+        if (disk or radial) and i!=2:
             continue
         for sign in (-1,1):
             point, normal = [0,0,0], [0,0,0]
@@ -164,7 +173,7 @@ def _plate_faces(name, shape):
 
 def _plate_edges(name, shape):
     """Twelve finite box edges. Disk seams and circular hole rims are not straight stock edges."""
-    if shape.get("profile")=="disk":
+    if shape.get("profile") in ("disk","radial_cam"):
         return
     dims = [shape[k+"_mm"] for k in ("width","height","thickness")]
     for i, length in enumerate(dims):
@@ -190,13 +199,24 @@ def _world(ref, item):
 
 
 def _cam_geometry(step, instances, parts):
-    """Use finite disk material. A selector's axis point need not lie on an end face."""
+    """Use finite generated solids. Axis points need not lie on an end face."""
+    path = step["a"]["surface"]=="cam_path"
     disks = []
     for side in ("a","b"):
         ref = step[side]
         name = ref["instance"]
         body = instances[name]
         shape = parts[body["file"]].get("plate")
+        if path and side=="a":
+            require(shape is not None and shape.get("profile")=="radial_cam",
+                    "cam_path requires a generated radial cam")
+            profile = shape
+            half = shape["width_mm"]/2
+            outer = dict(instance=name,surface="cam_path",direction=[0,0,1],point_mm=[half,half,0])
+            require(_matches(ref,outer), "expected the generated radial cam path")
+            center,axis = _world(outer,body)
+            disks.append((center,axis,None,shape["thickness_mm"]))
+            continue
         require(shape is not None and shape.get("profile")=="disk",
                 f"{step['id']}.{side} requires a generated disk")
         radius = shape["width_mm"]/2
@@ -213,6 +233,17 @@ def _cam_geometry(step, instances, parts):
     require(min(ta,span[1])-max(0,span[0])>LENGTH, "cam and follower need axial overlap")
     radial = _delta(delta,[offset*x for x in n])
     distance = hypot(*radial)
+    if path:
+        rotation = instances[step["a"]["instance"]]["rotation"]
+        x,y = rotation[:3],rotation[3:6]
+        angle = atan2(_dot(delta,x),_dot(delta,y))
+        pitch,slope = radial_cam.pitch_at(profile["pitch_mm"],angle)
+        require(abs(rb-profile["roller_radius_mm"])<=LENGTH and
+                abs(step["b"]["radius_mm"]-profile["roller_radius_mm"])<=LENGTH,
+                "radial cam needs the design roller radius")
+        require(abs(distance-pitch)<=LENGTH, "roller center must lie on the radial cam pitch curve")
+        nx,ny = radial_cam.normal(angle,pitch,slope)
+        return p,n,q,m,[nx*u+ny*v for u,v in zip(x,y)]
     require(abs(distance-ra-rb)<=LENGTH, "cam and follower require external tangency")
     return p,n,q,m,[x/distance for x in radial]
 
@@ -223,11 +254,18 @@ def _initial(step, instances):
     pb, nb = _world(b, instances[b["instance"]])
     v = _delta(pa,pb)
     msg = "initial geometry does not satisfy "+step["id"]
+    if kind == "worm_gear":
+        require(abs(_dot(na,nb))<=DIRECTION, msg+" (worm axes must be perpendicular)")
+        normal = _cross(na,nb)
+        require(abs(_dot(normal,v))>LENGTH*hypot(*normal), msg+" (worm axes must not intersect)")
+        return
     if kind == "rack_pinion":
         require(abs(_dot(na,nb)) <= DIRECTION, msg+" (rack edge must be perpendicular to pinion axis)")
         return
     require(hypot(*_cross(na,nb)) <= DIRECTION, msg+" (directions)")
     if kind=="cam_follower":
+        if a["surface"]=="cam_path":
+            return  # Pitch and stock are checked in _cam_geometry.
         # The pair of selected cylinders and the actual disk solids must
         # independently satisfy tangency, including after catalog resolution.
         require(abs(hypot(*_cross(v,na))-a["radius_mm"]-b["radius_mm"])<=LENGTH,
@@ -251,6 +289,8 @@ def _mate(step, instances, known_faces, definitions):
         ref = step[side]
         _local_ref(ref, instances)
         surface = "cylinder" if kind in CONCENTRIC or kind in TRANSMISSIONS else "plane"
+        if kind=="cam_follower" and side=="a" and ref["surface"]=="cam_path":
+            surface = "cam_path"
         if kind=="rack_pinion" and side=="a":
             surface = "line"
         require(ref["surface"] == surface, f"{name}.{side} requires {surface}")
@@ -258,7 +298,12 @@ def _mate(step, instances, known_faces, definitions):
             hits = sum(_matches(ref,f) for f in known_faces[ref["instance"]])
             require(hits == 1, f"{name}.{side} has {hits} matches on generated plate")
     require(step["a"]["instance"] != step["b"]["instance"], name+" needs two different instances")
-    if kind == "gear":
+    if kind in ("gear","worm_gear"):
+        if kind=="worm_gear":
+            for ref in (step["a"],step["b"]):
+                require(max(ref["direction"],key=abs)>0, "use canonical positive local worm axis")
+            require(type(step["numerator"]) is int and type(step["denominator"]) is int,
+                    "worm starts and wheel teeth must be integer counts")
         for key in ("numerator","denominator"):
             _positive(step,key,1e6)
         ratio = step["numerator"]/step["denominator"]
@@ -311,12 +356,17 @@ def _validate(request, *, draft=False, diagnose=False):
             fields(part,"file","plate")
             shape=part["plate"]
             require(type(shape) is dict, "stock object required")
-            disk="profile" in shape
-            if disk:
-                require(shape["profile"]=="disk","unknown stock profile")
-            dims={k:v for k,v in shape.items() if k!="profile"}
+            radial = shape.get("profile")=="radial_cam"
+            disk = shape.get("profile")=="disk"
+            require("profile" not in shape or disk or radial, "unknown stock profile")
+            extra = ("profile","pitch_mm","roller_radius_mm") if radial else ("profile",)
+            if radial:
+                require(all(k in shape for k in extra), "missing radial cam data")
+            dims={k:v for k,v in shape.items() if k not in extra}
             fields(dims,"width_mm","height_mm","thickness_mm","holes")
             plate(dict(dims, name=stem))
+            if radial:
+                radial_cam.dimensions(shape)
             if disk:
                 r=dims["width_mm"]/2
                 require(dims["height_mm"]==dims["width_mm"],"disk width and height must equal diameter")
@@ -374,7 +424,7 @@ def _validate(request, *, draft=False, diagnose=False):
             todo.append(neighbor)
     free = sorted(set(instances)-visited)
     require(discovering or draft or not free, "disconnected instances: "+", ".join(free))
-    if not draft and any(s["kind"] in ("rack_pinion","concentric_locked","cam_follower") for s in mates):
+    if not draft and any(s["kind"] in ("rack_pinion","concentric_locked","cam_follower","worm_gear") for s in mates):
         from .mate_diagnose import _transmission_check
         problems,_ = _transmission_check(request, instances)
         if problems:
@@ -443,6 +493,7 @@ def mate_resolve(request, catalog, *, candidate=None):
         require(face["key"] not in group, "duplicate face key on "+face["instance"])
         group[face["key"]] = face
     bindings, used = [], set()
+    definitions = {part["file"]:part for part in request["parts"]}
     for step in request["mates"]:
         row = dict(id=step["id"], kind=step["kind"])
         resolved = dict(step)
@@ -453,6 +504,15 @@ def mate_resolve(request, catalog, *, candidate=None):
             require(len(hits) == 1, f"{step['id']}.{side} has {len(hits)} catalog matches")
             face = resolved[side] = hits[0]
             row[side] = {key:face[key] for key in ("instance","file","key")}
+        if step["a"]["surface"]=="cam_path":
+            _cam_geometry(resolved,instances,definitions)
+            path = resolved["a"]
+            stock = definitions[path["file"]]["plate"]
+            faces = by_instance[path["instance"]].values()
+            require(sum(f["surface"]=="cam_path" for f in faces)==1,
+                    "expected a single unsplit radial cam path")
+            require(_matches(next(_plate_faces(path["instance"],stock)),path),
+                    "radial cam catalog area or axis mismatch")
         _initial(resolved,instances)
         family = "concentric" if row["kind"] in CONCENTRIC else row["kind"]
         pair = family, frozenset((row[k]["instance"],row[k]["key"]) for k in ("a","b"))

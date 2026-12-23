@@ -59,6 +59,31 @@ def _monitor(root, digest, worker, code, environment, dof):
         require(type(row["count"]) is int and row["count"]>0, "empty setting sample")
 
 
+def _seated(key, request, doc):
+    """A support is seated only after three independent base plane mates exist."""
+    from .mates import _cross, _dot
+    active = {row["Id"] for row in doc.get("mates", [])}
+    first = normal = None
+    for step in request["mates"]:
+        if step["id"] not in active or step["kind"] not in ("coincident", "distance"):
+            continue
+        a, b = step["a"], step["b"]
+        if b["instance"] == request["base"]:
+            a, b = b, a
+        if a["instance"] != request["base"] or b["instance"] != key:
+            continue
+        direction = a["direction"]
+        if first is None:
+            first = direction
+        elif normal is None:
+            n = _cross(first, direction)
+            if _dot(n, n) > 1e-12:
+                normal = n
+        elif abs(_dot(normal, direction)) > 1e-6:
+            return True
+    return False
+
+
 def _states(doc, request):
     states = doc["instances"]
     expected = {i["id"]:i for i in request["instances"]}
@@ -69,7 +94,8 @@ def _states(doc, request):
         item = expected[key]
         grounded = key==request["base"]
         _expect(row, File=item["file"], Fixed=grounded)
-        require(type(row["Constraint"]) is int and (row["Constraint"]==2 or grounded and row["Constraint"]==3),
+        require(type(row["Constraint"]) is int and (row["Constraint"]==2 or
+                row["Constraint"]==3 and (grounded or _seated(key, request, doc))),
                 "constraint or lock mismatch on "+key)
         name, conf = row["Name"], row["Config"]
         require(all(type(x) is str and x.strip() for x in (name,conf)) and
@@ -97,7 +123,7 @@ def _mates(doc, request, bindings):
         if kind=="cam_follower":
             # The native closest alignment is mandatory, with the profile first.
             _expect(row, Alignment=2)
-        elif kind=="gear":
+        elif kind in ("gear","worm_gear"):
             _expect(row, Reverse=bool(step["reverse"]))
             a,b = finite(row["Numerator"],"numerator"),finite(row["Denominator"],"denominator")
             require(a>0 and b>0 and isclose(a/b, step["numerator"]/step["denominator"],rel_tol=1e-8),

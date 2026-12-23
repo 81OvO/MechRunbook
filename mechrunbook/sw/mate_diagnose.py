@@ -126,6 +126,10 @@ def _constraints(step, instances, frame):
         # Smooth contact transmits only the normal component. A free roller
         # may spin independently, with no no-slip equation at the pitch point.
         ca,_,cb,_,normal = frame.cams[step["id"]]
+        if step["a"]["surface"]=="cam_path":
+            # The normal line passes through the roller center. Evaluating
+            # the cam velocity there is equivalent to using the contact point.
+            ca = cb
         row = frame.row(a,None,normal,ca)
         row.update(frame.row(b,None,normal,cb,weights=(-1.,0.)))
         return [row], None
@@ -136,6 +140,13 @@ def _constraints(step, instances, frame):
         radius = step["pitch_diameter_mm"]/2
         row = frame.row(a,None,n,p)
         row.update(frame.row(b,None,axis,weights=(radius if step["reverse"] else -radius,0.)))
+        return [row], None
+    if kind == "worm_gear":
+        # Each angular velocity projects onto its own signed shaft.
+        _,m = _world(step["b"],instances[b])
+        row = frame.row(a,None,n,weights=(step["numerator"],0.))
+        factor = -step["denominator"] if step["reverse"] else step["denominator"]
+        row.update(frame.row(b,None,m,weights=(factor,0.)))
         return [row], None
     if kind == "gear":
         # Nominal external gear equation in one common axis convention.
@@ -182,6 +193,27 @@ def _supported_rack(system, step, instances, frame):
     return probe.rank==system.rank+2
 
 
+def _supported_worm(system, step, instances, frame):
+    """Each axis line must be stationary, with two independent spins before meshing."""
+    probe = system.copy()
+    spins = []
+    for side in ("a","b"):
+        ref = step[side]
+        name = ref["instance"]
+        center,axis = _world(ref,instances[name])
+        for e in BASIS:
+            probe.add(frame.row(name,None,e,center),"worm center")
+        u = _unit(_cross(axis,BASIS[0] if abs(axis[0])<.8 else BASIS[1]))
+        for direction in (u,_cross(axis,u)):
+            probe.add(frame.row(name,None,direction),"worm tilt")
+        spins.append(frame.row(name,None,axis))
+    if probe.rank!=system.rank:
+        return False
+    for spin in spins:
+        probe.add(spin,"worm spin")
+    return probe.rank==system.rank+2
+
+
 def _cam_support_issue(system, step, frame):
     """Probe the unmeshed support space without building a global nullspace."""
     a,b = (step[k]["instance"] for k in ("a","b"))
@@ -194,7 +226,9 @@ def _cam_support_issue(system, step, frame):
                 return "unsupported_cam_motion"
 
     spin = frame.row(a,None,n)
-    stroke = frame.row(b,None,normal,q)
+    radial = step["a"]["surface"]=="cam_path"
+    outward = _unit(_cross(n,_cross(_delta(q,p),n))) if radial else normal
+    stroke = frame.row(b,None,outward,q)
     # Prescribing cam spin must determine its center velocity uniquely. Its
     # speed per radian is the eccentricity of the fixed parallel bearing.
     rotor = system.copy()
@@ -204,9 +238,14 @@ def _cam_support_issue(system, step, frame):
         if rotor.add(frame.row(a,None,e,p),"cam center")[0]:
             return "cam_axis_not_fixed"
     va,_ = frame.read(rotor.solve(drive=0),a,p)
-    if hypot(*va)<=LENGTH:
+    if radial:
+        # Lift comes from the profile. The spindle center remains fixed.
+        # An interval of zero slope is a valid dwell.
+        if hypot(*va)>LENGTH:
+            return "radial_cam_off_axis"
+    elif hypot(*va)<=LENGTH:
         return "cam_zero_eccentricity"
-    if abs(_dot(normal,va))<=LENGTH:
+    elif abs(_dot(normal,va))<=LENGTH:
         return "cam_dead_center"
 
     # A single scalar projection must determine the complete follower center
@@ -218,8 +257,11 @@ def _cam_support_issue(system, step, frame):
         if slide.add(frame.row(b,None,e,q),"follower center")[0]:
             return "cam_follower_not_guided"
     vb,_ = frame.read(slide.solve(drive=0),b,q)
-    if abs(_dot(normal,vb))<=DIRECTION*hypot(*vb):
+    if abs(_dot(outward,vb))<=DIRECTION*hypot(*vb):
         return "cam_missing_normal_travel"
+    if radial:
+        if hypot(*_cross(vb,outward))>DIRECTION*hypot(*vb):
+            return "radial_cam_offset_guide"
     if not rotor.add(stroke,"independent follower")[0]:
         return "cam_coupled_support"
     return None
@@ -228,7 +270,7 @@ def _cam_support_issue(system, step, frame):
 def _transmission_check(spec, instances):
     """Check complete jobs only. Draft composition may add the supports later."""
     steps = spec["mates"]
-    if not any(s["kind"] in ("concentric_locked","rack_pinion","cam_follower") for s in steps):
+    if not any(s["kind"] in ("concentric_locked","rack_pinion","cam_follower","worm_gear") for s in steps):
         return [], None
     frame = _Frame(instances,spec)
     system = _System(6*len(frame.cols))
@@ -255,6 +297,8 @@ def _transmission_check(spec, instances):
         elif limit is None and old==system.rank:
             issues.append(("redundant_or_singular",step))
     for step in drives:
+        if step["kind"]=="worm_gear" and not _supported_worm(system,step,instances,frame):
+            issues.append(("unsupported_worm_motion",step))
         if step["kind"]=="rack_pinion" and not _supported_rack(system,step,instances,frame):
             issues.append(("unsupported_rack_motion",step))
         if step["kind"]=="cam_follower":
@@ -420,7 +464,7 @@ def mate_diagnose(spec, intent):
         issue("disconnected",[name])
     problems,_ = _transmission_check(spec,instances)
     for code,step in problems:
-        if step["kind"]=="cam_follower" or code in ("unsupported_rack_motion","redundant_rotation_lock",
+        if step["kind"] in ("cam_follower","worm_gear") or code in ("unsupported_rack_motion","redundant_rotation_lock",
                                                      "redundant_transmission","redundant_concentric"):
             hint = {"remedy":"Choose a different initial cam phase."} if code=="cam_dead_center" else {}
             issue(code,[step[k]["instance"] for k in ("a","b")],mates=[step["id"]],**hint)

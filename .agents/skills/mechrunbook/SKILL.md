@@ -36,6 +36,7 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 - 需要实际装配时，先把每件的文件、实例、初始坐标系和两侧局部几何写清。按[原生宿主要求](../../../native/mates/README.md)处理 discover 与 assemble。可从双层摇臂学习如何用同心、端面和相位基准限定刚接组。转轴留转动，滑台导向防转，按实际行程加限位。试配有歧义必须停下查面，禁止退化成锁定。只按设计指定 --expect-dof，不能为通过检查把多出的自由度当成设计值。
 - [按装配坐标组装](../../../examples/sw/mates/transmission/README.md)时，用 sw mate-catalog 查看板件几何，导入件使用匹配的 discover 回执。用 sw mate-compose 和独立 --intent 选取实例、筛查自由度与比例。只有轴毂确须同转时才锁转。先建立导轨和轴承，再添加齿轮齿条配合。未核实实际方向前只报告名义值。
+- [交错轴与径向凸轮](../../../examples/sw/mates/radial_train/README.md)按各自的正轴约定设置 worm_gear。核对支承、径向导向、滚子半径和 cam_path 所属实例。用 mate-train-cycle 查看单输入下各轴和滑块的同步位移，另查停歇、反向和限距。实际动力学、干涉及手拖仍需另验。
 - [偏心盘与多级传动](../../../examples/sw/mates/cam_train/README.md)先建立支承和导向，再添加齿轮和 cam_follower。确认初姿独立运动要求后，用 sw mate-cam-cycle 查看单个接触副的理想位移和压力角。明确滚子自转是否锁住。样条轮廓、整机干涉、真实接触与手拖需另验。
 - 需要改配合时，用 `sw mate-patch` 生成新设计，再用 `sw mate-diagnose` 检查独立运动意图。核对实际 Name2、原配合和初始位姿后，用 `sw mate-edit` 准备受管装配副本。`PREPARED` 只说明文件已暂存。详见[指南](../../../GUIDE.md)。
 - `sw mate-pick` 可检查正投影遮挡。每段按实测姿态重新选点，并在客户端确认命中目标实例。不要从投影推断已选中。历史四杆试验发生退出异常，普通手拖与全行程干涉尚未验收。保留初始故障和关闭故障，未经明确恢复授权不得重试。

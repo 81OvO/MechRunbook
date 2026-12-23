@@ -17,7 +17,7 @@ namespace MechRunbook.Native {
         readonly Action guard;
         readonly string template;
         readonly bool includeLines;
-        readonly Dictionary<string,Job> camDisks;
+        readonly Dictionary<string,Job> profiles;
         readonly Dictionary<string,Slot> slots=new Dictionary<string,Slot>();
         readonly Dictionary<int,Slot> numbers=new Dictionary<int,Slot>();
         readonly Dictionary<string,IModelDoc2> loaded=new Dictionary<string,IModelDoc2>(StringComparer.OrdinalIgnoreCase);
@@ -29,7 +29,8 @@ namespace MechRunbook.Native {
 
         internal SwAssembly(ISldWorks app,Action guard,string assemblyTemplate,Recipe recipe){
             includeLines=recipe.NeedsLines;
-            camDisks=recipe.CamDisks;
+            profiles=recipe.Parts.Where(i=>recipe.Plates.ContainsKey(i.File)).
+                ToDictionary(i=>i.Id,i=>recipe.Plates[i.File]);
             this.app=app;
             this.guard=guard;
             template=assemblyTemplate;

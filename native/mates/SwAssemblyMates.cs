@@ -122,29 +122,54 @@ namespace MechRunbook.Native {
             bool firstScan=!anchors.ContainsKey(s.File);
             if(firstScan)anchors.Add(s.File,new Dictionary<string,byte[]>());
             var results=new List<Face>();
-            foreach(IFace2 face in ArrayOf((object)((IBody2)solids[0]).GetFaces())){
+            Job stock;
+            profiles.TryGetValue(instance,out stock);
+            bool radial=stock!=null && stock.Cam!=null;
+            var faces=ArrayOf((object)((IBody2)solids[0]).GetFaces());
+            if(radial)Job.Need(faces.Length==stock.Holes.Count+3,"unexpected cam topology: "+instance);
+            foreach(IFace2 face in faces){
                 var surf=face.GetSurface() as ISurface;
                 Job.Need(surf!=null,"missing face surface: "+instance);
                 bool plane=surf.IsPlane();
-                if(!plane && !surf.IsCylinder())continue;
+                if(!plane && !surf.IsCylinder()){
+                    if(radial){
+                        SwWorker.CheckCamWall(stock,face,surf);
+                        string anchor=Key(s,face,firstScan);
+                        object wall=s.Component.GetCorrespondingEntity(face);
+                        Job.Need(EntityKey(s,wall)==anchor,"cam path mapping lost local identity: "+instance);
+                        double c=stock.Cam.Center;
+                        results.Add(new Face{Instance=instance,File=s.File,Entity=wall,Key=anchor,ExteriorRim=true,
+                            // This catalog measurement is the nominal chord model, not spline area.
+                            Surface="cam_path",Direction=new double[]{0,0,1},Point=new[]{c,c,0},Area=stock.Cam.Length*stock.Depth});
+                    }
+                    continue;
+                }
                 var a=(plane?surf.PlaneParams:surf.CylinderParams) as double[];
                 Job.Need(a!=null && a.Length==(plane?6:7) && a.All(Job.Finite),"invalid surface parameters");
                 // IFace2.Normal follows the face, unlike the untrimmed plane's
                 // parameterization. Cylinder axis sign is irrelevant to lookup.
                 double[] normal=plane?(face.Normal as double[]):a.Skip(3).Take(3).ToArray();
                 Job.Need(normal!=null && normal.Length==3 && normal.All(Job.Finite),"missing or invalid face direction");
+                double area=face.GetArea()*1e6;
+                if(radial && plane){
+                    Job.Need(Math.Abs(Math.Abs(normal[2])-1)<=1e-8 &&
+                        Math.Abs(a[5]*1000-(normal[2]>0?stock.Depth:0))<=1e-5 &&
+                        Math.Abs(area-stock.Area)<=stock.Cam.Area*.005,"radial cam cap mismatch: "+instance);
+                    area=stock.Area; // nominal chord-model measurement, as for the sidewall
+                }
                 string key=Key(s,face,firstScan);
                 object mapped=s.Component.GetCorrespondingEntity(face);
                 Job.Need(EntityKey(s,mapped)==key,"face mapping lost local identity: "+instance);
-                Job disk;
                 results.Add(new Face{
                     Instance=instance,File=s.File,Entity=mapped,Key=key,
-                    ExteriorRim=!plane && camDisks.TryGetValue(instance,out disk) && ExteriorRim(face,surf,a,disk),
+                    ExteriorRim=!plane && stock!=null && stock.Disk && ExteriorRim(face,surf,a,stock),
                     Surface=plane?"plane":"cylinder",Direction=normal,
                     Point=a.Skip(plane?3:0).Take(3).Select(x=>1000*x).ToArray(),
-                    Radius=plane?0:a[6]*1000,Area=face.GetArea()*1e6});
+                    Radius=plane?0:a[6]*1000,Area=area});
             }
-            if(includeLines)results.AddRange(Lines(s,(IBody2)solids[0],firstScan));
+            if(radial)Job.Need(results.Count(f=>f.Surface=="cam_path")==1 &&
+                results.Count(f=>f.Surface=="plane")==2,"missing or split cam profile: "+instance);
+            if(includeLines && !radial)results.AddRange(Lines(s,(IBody2)solids[0],firstScan));
             Job.Need(results.Count==anchors[s.File].Count,"part topology changed: "+instance);
             return results.ToArray();
         }
@@ -167,6 +192,69 @@ namespace MechRunbook.Native {
             Job.Need(selected is IFace2 && EntityKey(slots[f.Instance],selected)==f.Key,
                 "wrong selected cam occurrence or face: "+f.Instance);
             return selected;
+        }
+        static double[] WorldPoint(State state,double[] v,bool point){
+            return Enumerable.Range(0,3).Select(i=>(point?state.Origin[i]:0)+
+                v[0]*state.Rotation[i]+v[1]*state.Rotation[i+3]+v[2]*state.Rotation[i+6]).ToArray();
+        }
+        static double Dot3(double[] a,double[] b){
+            return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+        }
+        IFace2 LocalFace(string id,object entity){
+            var ext=(IModelDocExtension)loaded[slots[id].File].Extension;
+            var local=ext.GetCorrespondingEntity2(entity) as IFace2;
+            Job.Need(local!=null,"missing part-local face: "+id);
+            return local;
+        }
+        void CheckProfileContact(string cam,string roller,object pathFace){
+            // Verify the *actual* closest face at the common axial midplane.
+            // Use the solved instance transforms, including an inverted roller.
+            var a=ReadState(slots[cam].Component);var b=ReadState(slots[roller].Component);
+            var stock=profiles[cam];var wheel=profiles[roller];
+            Job.Need(stock.Cam!=null && wheel.Disk,"radial cam and roller roles required");
+            double r=wheel.Width/2,c=stock.Width/2;
+            var axis=a.Rotation.Skip(6).ToArray();var spin=b.Rotation.Skip(6).ToArray();
+            var q=WorldPoint(b,new[]{r,r,0},true).Zip(a.Origin,(p,t)=>p-t).ToArray();
+            double x0=Dot3(q,a.Rotation),y0=Dot3(q,a.Rotation.Skip(3).ToArray());
+            double z0=Dot3(q,axis),cosine=Dot3(axis,spin),z1=z0+wheel.Depth*cosine;
+            double low=Math.Max(0,Math.Min(z0,z1)),high=Math.Min(stock.Depth,Math.Max(z0,z1));
+            Job.Need(high-low>1e-5 && Math.Abs(Math.Abs(cosine)-1)<1e-8,"invalid cam overlap: "+cam);
+            double z=(low+high)/2;
+            var offset=spin.Select(t=>t*(z-z0)/cosine).ToArray();
+            double x=x0+Dot3(offset,a.Rotation),y=y0+Dot3(offset,a.Rotation.Skip(3).ToArray());
+            var point=stock.Cam.Contact(x-c,y-c);
+            var nearest=SwWorker.NearestCamPoint(LocalFace(cam,pathFace),x,y,z);
+            double dx=x-nearest[0],dy=y-nearest[1];
+            Job.Need(Math.Abs(nearest[2]-z)<=1e-5 && Math.Abs(Math.Sqrt(dx*dx+dy*dy)-r)<=1e-5 &&
+                Math.Abs(dx/r-point.NormalX)<=.005 && Math.Abs(dy/r-point.NormalY)<=.005,
+                "actual spline gap or contact normal mismatch: "+cam);
+        }
+        string GearKind(Observed mate,object entities){
+            // SW represents both forms with the same native gear-mate type.
+            // Reconstruct the axis relation from the two returned cylinders.
+            var pair=entities as Array;
+            Job.Need(pair!=null && pair.Rank==1 && pair.Length==2,"missing gear references: "+mate.Id);
+            var axes=new double[2][];var points=new double[2][];
+            for(int i=0;i<2;i++){
+                var id=i==0?mate.First:mate.Second;
+                var entity=pair.GetValue(i+pair.GetLowerBound(0));
+                Job.Need(entity is IFace2 && DefinitionKey(entity,id,false)==(i==0?mate.KeyA:mate.KeyB),
+                    "gear definition order or entity mismatch: "+mate.Id);
+                var surf=LocalFace(id,entity).GetSurface() as ISurface;
+                Job.Need(surf!=null && surf.IsCylinder(),"cylindrical gear reference required: "+id);
+                var cylinder=surf.CylinderParams as double[];
+                Job.Need(cylinder!=null && cylinder.Length==7 && cylinder.All(Job.Finite),"bad gear reference: "+id);
+                var state=ReadState(slots[id].Component);
+                axes[i]=WorldPoint(state,cylinder.Skip(3).Take(3).ToArray(),false);
+                points[i]=WorldPoint(state,cylinder.Take(3).Select(t=>1000*t).ToArray(),true);
+                Geometry.Unit(axes[i]);
+            }
+            var u=axes[0];var v=axes[1];
+            var normal=new[]{u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]};
+            if(Dot3(normal,normal)<=1e-12)return "gear";
+            double separation=Math.Abs(Dot3(normal,points[0].Zip(points[1],(x,y)=>x-y).ToArray()));
+            Job.Need(Math.Abs(Dot3(u,v))<=1e-6 && separation>1e-5,"unexpected gear axes: "+mate.Id);
+            return "worm_gear";
         }
         public void Mate(Step step,Face a,Face b){
             Active(true);
@@ -202,6 +290,7 @@ namespace MechRunbook.Native {
                     }
                     definition=d;break;}
                 case "cam_follower":{
+                    if(a.Surface=="cam_path")CheckProfileContact(a.Instance,b.Instance,a.Entity);
                     var selection=(ISelectionMgr)doc.SelectionManager;
                     object pathFace=CamSelection(selection,a,1,false);
                     object followerFace=CamSelection(selection,b,8,true);
@@ -224,8 +313,9 @@ namespace MechRunbook.Native {
                     Job.Need(d.DiameterType==PitchDiameterMode && d.Reverse==step.Reverse &&
                         Math.Abs(d.DiameterVal*1000-step.PitchDiameter)<=1e-5,"invalid rack definition: "+step.Id);
                     definition=d;break;}
-                case "gear":{
+                case "gear":case "worm_gear":{
                     var d=assembly.CreateMateData(Gear) as IGearMateFeatureData;
+                    Job.Need(d!=null,"gear definition unavailable: "+step.Id);
                     d.EntitiesToMate=pair;d.GearRatioNumerator=step.Numerator;
                     d.GearRatioDenominator=step.Denominator;d.Reverse=step.Reverse;
                     definition=d;break;}
@@ -284,6 +374,8 @@ namespace MechRunbook.Native {
                         DefinitionKey((object)d.EntitiesToMate[CamPath],o.First,false)==o.KeyA &&
                         DefinitionKey((object)d.EntitiesToMate[Follower],o.Second,false)==o.KeyB,
                         "cam definition, order or alignment mismatch: "+o.Id);
+                    if(profiles[o.First].Cam!=null)
+                        CheckProfileContact(o.First,o.Second,(object)((IMateEntity2)mate.MateEntity(0)).Reference);
                     o.Kind="cam_follower";break;}
                 case RackPinion:{
                     var d=f.GetDefinition() as IRackPinionMateFeatureData;
@@ -296,7 +388,8 @@ namespace MechRunbook.Native {
                     break;}
                 case Gear:{
                     var d=f.GetDefinition() as IGearMateFeatureData;
-                    o.Kind="gear";o.Numerator=d.GearRatioNumerator;
+                    Job.Need(d!=null,"missing gear definition: "+o.Id);
+                    o.Kind=GearKind(o,(object)d.EntitiesToMate);o.Numerator=d.GearRatioNumerator;
                     o.Denominator=d.GearRatioDenominator;o.Reverse=d.Reverse;
                     break;}
                 default:throw new InvalidDataException("unexpected mate type: "+mate.Type);

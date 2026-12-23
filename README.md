@@ -4,7 +4,7 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.10.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**0.11.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
 
 ## 第一次运行
 
@@ -48,6 +48,7 @@ python -B -m mechrunbook sw linkage-pose examples/sw/linkage/slider.json --phase
 | 复用已有解，试验新限值 | `check` | [原限值](examples/limits.json) · [收窄限值](examples/narrow.json) |
 | 将已有判定导出为 HTML 和 CSV | `report` | [报告和文件约定](GUIDE.md) |
 | 绘制可交互的机构简图 | `sw linkage-view` | [平面连杆](examples/sw/linkage/README.md) |
+| 组合交错轴与径向凸轮 | `sw mate-compose`、`sw mate-train-cycle` | [双工位直动机构](examples/sw/mates/radial_train/README.md) |
 | 求偏心盘凸轮的行程与压力角 | `sw mate-compose`、`sw mate-cam-cycle` | [两级齿轮与凸轮](examples/sw/mates/cam_train/README.md) |
 | 按轴线、端面和直边组合配合 | `sw mate-catalog`、`sw mate-compose` | [双齿条传动](examples/sw/mates/transmission/README.md) |
 | 编辑装配副本、检查选点和传动关系 | `sw mate-patch`、`sw mate-edit`、`sw mate-pick`、`sw mate-diagnose` | [使用指南](GUIDE.md) · [错误传动示例](examples/sw/mates/diagnostics/README.md) |
@@ -69,6 +70,7 @@ python -B -m mechrunbook run examples/batch.json --out work/demo
 | Python 核心 | Python 3.12 离线单元测试通过 | `PASS` 仅覆盖输入中指定的判据 |
 | Adams 2024.1.1 | 两种平面机构共 722 个采样点完成实算与交叉复核 | 实际调用求解器需要本地安装和授权 |
 | SOLIDWORKS 版本 | 推荐 2023 SP5 和 2024 SP4，可指定其他正式版本。先用 `sw probe` 检查安装，再做[离线构建](native/README.md) | 本版使用 2023 SP5 接口库编译。2024 SP4 未在目标安装编译或实测 |
+| 交错轴与双工位 | 14 个实例、30 项配合，1∶30 传动。两路错相 90°，各约 6 mm 行程 | 仅离线核对，含停歇、反向和同步位移。未生成真实齿形，客户机实测待验 |
 | 两级减速与凸轮 | 减速比 6，偏心盘名义行程 8.107 mm。另有 143 实例的齿轮列通过离线检查 | 仅适用生成圆盘的外圆接触。客户端创建、拖动和重开待验证 |
 | 双齿条传动 | 六个实例、十二项配合。输入 1 mm 时，名义输出 2.5 mm。选边、锁转和方向反例已离线核对 | 原生宿主已编译，实际选边、方向和重开待验证 |
 | 四杆机构 | 基于 0.7.0 的独立验收构建在 2023 SP5 上测得正反转各超过一圈，另存后重开可继续拖动 | **现场 ERROR/2**。应用关闭时出现堆损坏。普通用户手拖、全程干涉及其他三种机构的实机结果待验证 |

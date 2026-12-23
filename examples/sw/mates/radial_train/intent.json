@@ -1,0 +1,229 @@
+{
+  "schema": 1,
+  "base": "Bed",
+  "inputs": [
+    {
+      "instance": "Input",
+      "kind": "rotation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "point_mm": [
+        0,
+        35,
+        26
+      ]
+    }
+  ],
+  "followers": [
+    {
+      "instance": "Wall",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "gains": [
+        0
+      ]
+    },
+    {
+      "instance": "Output",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        72,
+        75,
+        0
+      ],
+      "gains": [
+        -0.03333333333333333
+      ]
+    },
+    {
+      "instance": "Worm",
+      "kind": "rotation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "point_mm": [
+        0,
+        35,
+        26
+      ],
+      "gains": [
+        1
+      ]
+    },
+    {
+      "instance": "Wheel",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        72,
+        75,
+        0
+      ],
+      "gains": [
+        -0.03333333333333333
+      ]
+    },
+    {
+      "instance": "Cam1",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        72,
+        75,
+        0
+      ],
+      "gains": [
+        -0.03333333333333333
+      ]
+    },
+    {
+      "instance": "Slide1",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "gains": [
+        -0.23871276676913514
+      ]
+    },
+    {
+      "instance": "Pin1",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "gains": [
+        -0.23871276676913514
+      ]
+    },
+    {
+      "instance": "Roller1",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "gains": [
+        -0.23871276676913514
+      ]
+    },
+    {
+      "instance": "Cam2",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        72,
+        75,
+        0
+      ],
+      "gains": [
+        -0.03333333333333333
+      ]
+    },
+    {
+      "instance": "Slide2",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "gains": [
+        -0.0
+      ]
+    },
+    {
+      "instance": "Pin2",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "gains": [
+        -0.0
+      ]
+    },
+    {
+      "instance": "Roller2",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "gains": [
+        -0.0
+      ]
+    }
+  ],
+  "rigid_pairs": [
+    [
+      "Bed",
+      "Wall"
+    ],
+    [
+      "Input",
+      "Worm"
+    ],
+    [
+      "Output",
+      "Wheel"
+    ],
+    [
+      "Output",
+      "Cam1"
+    ],
+    [
+      "Slide1",
+      "Pin1"
+    ],
+    [
+      "Pin1",
+      "Roller1"
+    ],
+    [
+      "Output",
+      "Cam2"
+    ],
+    [
+      "Slide2",
+      "Pin2"
+    ],
+    [
+      "Pin2",
+      "Roller2"
+    ]
+  ]
+}

@@ -72,7 +72,48 @@ if($cam.status -ne 'VALIDATED' -or $cam.mates -ne 25 -or $cam.instances -ne 12 -
    $cam.offline_checks -notcontains 'cam_order' -or $cam.offline_checks -notcontains 'cam_alignment'){
     throw 'Incomplete offline cam checks'
 }
+# Exercise independent shaft projections and both contact phases. All
+# processes in this check are the Python CLI and the offline validator.
+$example=Join-Path $root 'examples\sw\mates\radial_train'
+$radialRaw=& $cli sw mate-compose "$example\discover.json" --plan "$example\plan.json" --intent "$example\intent.json" --out "$dir\radial-design"
+if($LASTEXITCODE -ne 0){throw "Radial composition failed. $radialRaw"}
+$radialDesign=$radialRaw|ConvertFrom-Json
+if($radialDesign.status -ne 'COMPOSED' -or $radialDesign.diagnosis.instantaneous_dof -ne 1){
+    throw 'Unexpected crossed-axis assembly mobility'
+}
+$preparedRadial=& $cli sw mate-prepare "$dir\radial-design\request.json" --out "$dir\radial"
+if($LASTEXITCODE -ne 0){throw "Radial staging failed. $preparedRadial"}
+$checkedRadial=& "$dir\mates\MateCheck.exe" --simulate "$dir\radial\job.json" --expect-dof 1
+if($LASTEXITCODE -ne 0){throw "Radial simulation failed. $checkedRadial"}
+$radial=$checkedRadial|ConvertFrom-Json
+if($radial.status -ne 'VALIDATED' -or $radial.mates -ne 30 -or $radial.instances -ne 14 -or
+   $radial.job_sha256 -ne ($preparedRadial|ConvertFrom-Json).job_sha256 -or $radial.cad_started -ne $false -or
+   $radial.offline_checks -notcontains 'cam_path_split' -or $radial.offline_checks -notcontains 'cam_path_missing' -or
+   $radial.offline_checks -notcontains 'worm_reverse' -or $radial.offline_checks -notcontains 'worm_ratio' -or
+   $radial.offline_checks -notcontains 'worm_order'){
+    throw 'Incomplete radial or crossed-axis checks'
+}
+$slopes=foreach($id in 'Follower1','Follower2'){
+    $run=& $cli sw mate-cam-cycle "$dir\radial-design\request.json" --intent "$example\intent.json" --mate $id --samples 72
+    if($LASTEXITCODE -ne 0){throw "Radial cycle failed. $run"}
+    $profile=$run|ConvertFrom-Json
+    if($profile.curve.Count -ne 73 -or [Math]::Abs($profile.stroke_mm-6) -gt 0.00001 -or
+        $profile.cad_started -ne $false){throw 'Unexpected cam stroke'}
+    $profile.curve[0].slope_mm_per_rad
+}
+if($slopes[0] -le 0 -or [Math]::Abs($slopes[1]) -gt 1e-6){throw 'Expected rise and dwell'}
+$train=& $cli sw mate-train-cycle "$dir\radial-design\request.json" --intent "$example\intent.json" --mate Follower1 --samples 72 --reverse
+if($LASTEXITCODE -ne 0){throw "Train check failed. $train"}
+$motion=$train|ConvertFrom-Json
+if($motion.curve.Count -ne 73 -or [Math]::Abs($motion.input_turns+30) -gt 1e-8 -or
+   [Math]::Abs($motion.curve[18].Roller1_mm-3) -gt 1e-6 -or
+   [Math]::Abs($motion.curve[-1].Output_deg-360) -gt 1e-6 -or $motion.cad_started -ne $false){
+    throw 'Unexpected synchronized shaft and roller response'
+}
 $report=[ordered]@{
+    train_reverse_input_turns=$motion.input_turns
+    radial_train=$radial
+    radial_slopes_mm_per_rad=$slopes
     cam=$cam
     cam_stroke_mm=$cycle.stroke_mm
     transmission=$rack

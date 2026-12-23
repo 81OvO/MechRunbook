@@ -26,9 +26,14 @@ namespace MechRunbook.Native {
         static string Plate(ISldWorks app,Process owner,Action guard,string blank,string folder,Job plate){
             string def=Job.Json(new{schema=1,operation="part",part=new{name=plate.Name,width_mm=plate.Width,height_mm=plate.Height,
                 thickness_mm=plate.Depth,holes=plate.Holes.Select(h=>new{x_mm=h[0],y_mm=h[1],diameter_mm=h[2]*2}).ToArray()}});
-            if(plate.Disk){
+            if(plate.Disk || plate.Cam!=null){
                 var data=(Dictionary<string,object>)StrictJson.Parse(def);
-                ((Dictionary<string,object>)data["part"]).Add("profile","disk");
+                var profile=(Dictionary<string,object>)data["part"];
+                profile.Add("profile",plate.Disk?"disk":"radial_cam");
+                if(plate.Cam!=null){
+                    profile.Add("pitch_mm",plate.Cam.Pitch);
+                    profile.Add("roller_radius_mm",plate.Cam.Roller);
+                }
                 def=Job.Json(data);
             }
             string input=Path.Combine(folder,"spec-"+plate.Name),output=Path.Combine(folder,"part-"+plate.Name);

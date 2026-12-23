@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.11.0 · 径向凸轮与交错轴 / Radial cams and crossed axes
+
+- 新增基于滚子节曲线的径向凸轮、样条外侧壁选择及交错轴传动。双工位样例演示同文件的不同实例、停歇和独立滚子自转。mate-train-cycle 输出各轴和滑块的同步位移。原生代码仅编译，尚未实机验证。
+- Added radial roller cam stock, spline flank references and crossed-axis gear mates. The dual station example exercises repeated occurrences, dwell and optional roller spin. The new mate-train-cycle command exports synchronized ideal motion. Native code has been compiled. Client verification is pending.
+
 ## v0.10.0 · 偏心盘凸轮与多级传动 / Circular cams and multi-stage trains
 
 - 新增 cam_follower 配合创建与回读、外圆和支承检查，以及 mate-cam-cycle 整圈位移、压力角和 CSV 输出。示例含两级齿轮和偏心盘。单作业支持 192 个实例、512 项配合。仅完成离线验收与 2023 SP5 接口编译。真实客户端拖动与重开仍待核实。

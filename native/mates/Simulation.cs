@@ -51,8 +51,9 @@ namespace MechRunbook.Native {
                         edge.Point=edge.Point.Zip(edge.Direction,(x,n)=>x+.001*n).ToArray();break;
                 }
             }
-            if(fault=="ambiguous"){
-                var other=faces.Select(f=>new Face{Instance=id,File=file,Key="second"+f.Key,Surface=f.Surface,Point=f.Point,
+            if(phase==4 && fault=="cam_path_missing")faces.RemoveAll(f=>f.Surface=="cam_path");
+            if(fault=="ambiguous" || (phase==4 && fault=="cam_path_split" && faces.Any(f=>f.Surface=="cam_path"))){
+                var other=faces.Where(f=>fault=="ambiguous" || f.Surface=="cam_path").Select(f=>new Face{Instance=id,File=file,Key="second"+f.Key,Surface=f.Surface,Point=f.Point,
                     Direction=f.Direction,Radius=f.Radius,Area=f.Area,Length=f.Length,ExteriorRim=f.ExteriorRim}).ToArray();
                 faces.AddRange(other);
             }
@@ -97,8 +98,10 @@ namespace MechRunbook.Native {
                 case "rack_pitch":mates.OfType<RackObserved>().First().PitchDiameter+=.01;break;
                 case "rack_reverse":mates.OfType<RackObserved>().First().Reverse^=true;break;
                 case "cam_alignment":mates.First(x=>x.Kind=="cam_follower").Alignment=0;break;
-                case "cam_order":case "rack_order":{
-                    var o=mates.First(x=>x.Kind==(fault=="cam_order"?"cam_follower":"rack_pinion"));
+                case "worm_reverse":mates.First(x=>x.Kind=="worm_gear").Reverse^=true;break;
+                case "worm_ratio":mates.First(x=>x.Kind=="worm_gear").Denominator+=1;break;
+                case "cam_order":case "rack_order":case "worm_order":{
+                    var o=mates.First(x=>x.Kind==(fault=="cam_order"?"cam_follower":fault=="worm_order"?"worm_gear":"rack_pinion"));
                     string id=o.First,key=o.KeyA;
                     o.First=o.Second;o.Second=id;o.KeyA=o.KeyB;o.KeyB=key;break;}
                 case "gear":mates.First(x=>x.Kind=="gear").Reverse^=true;break;
@@ -117,6 +120,8 @@ namespace MechRunbook.Native {
                     "edge_length","edge_endpoint","rack_pitch","rack_reverse","rack_order"});
                 if(plan.Steps.Any(s=>s.Kind=="cam_follower"))faults.AddRange(new[]{"cam_order","cam_alignment"});
                 if(plan.Steps.Any(s=>s.Kind=="gear"))faults.Add("gear");
+                if(plan.Steps.Any(s=>s.Kind=="worm_gear"))faults.AddRange(new[]{"worm_reverse","worm_ratio","worm_order"});
+                if(plan.Steps.Any(s=>s.A.Surface=="cam_path"))faults.AddRange(new[]{"cam_path_missing","cam_path_split"});
                 if(plan.Steps.Any(s=>s.Kind=="limit_distance"))faults.Add("limits");
             }
             if(plan.Editing){

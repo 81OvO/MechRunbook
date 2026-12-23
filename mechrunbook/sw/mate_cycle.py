@@ -1,16 +1,17 @@
-"""Ideal cycle of an eccentric circular cam against a straight translating follower."""
+"""Ideal cycles of eccentric circular and radial cams with translating followers."""
 
 import csv
 from hashlib import sha256
-from math import asin, cos, degrees, hypot, isclose, pi, sin, sqrt
+from math import asin, atan2, cos, degrees, hypot, isclose, pi, sin, sqrt
 
+from . import radial_cam
 from .mate_diagnose import mate_diagnose
 from .mates import (DIRECTION, LENGTH, _cross, _delta, _dot, _encode, _read_local,
                     _result, _source, _validate, _world)
 from .validation import identifier, local, new_output, require
 
 COMMANDS = {
-    "mate-cam-cycle": "sw mate-cam-cycle REQUEST --mate ID --intent FILE [--samples N] [--out NEW_DIR] : ideal circular cam travel by cam angle"
+    "mate-cam-cycle": "sw mate-cam-cycle REQUEST --mate ID --intent FILE [--samples N] [--out NEW_DIR] : ideal circular or radial cam travel by cam angle"
 }
 
 
@@ -45,6 +46,33 @@ def _orbit(u, v, a, b, radius, count):
                 transverse_margin_mm=margin, curve=rows)
 
 
+def _radial_orbit(shape, body, delta, guide, sign, count):
+    """The initial radial contact chooses the guide branch and pitch phase."""
+    x,y = body["rotation"][:3],body["rotation"][3:6]
+    u,v = _dot(delta,x),_dot(delta,y)
+    phase = atan2(u,v)
+    outward = _unit([u*i+v*j for i,j in zip(x,y)])
+    require(hypot(*_cross(outward,guide))<=DIRECTION, "expected a centered radial guide")
+    side = 1 if _dot(guide,outward)>0 else -1
+    pitch = shape["pitch_mm"]
+    start = radial_cam.pitch_at(pitch,phase)[0]
+    require(abs(start-hypot(u,v))<=LENGTH, "declared roller center differs from the pitch radius")
+    low,high,pressure = radial_cam.extrema(pitch)
+    ends = sorted((side*(low-start),side*(high-start)))
+    rows = []
+    for i in range(count+1):
+        angle = phase+sign*2*pi*(i % count)/count
+        radius,slope = radial_cam.pitch_at(pitch,angle)
+        rows.append(dict(cam_deg=360*i/count,travel_mm=side*(radius-start),
+                         slope_mm_per_rad=side*sign*slope,
+                         pressure_deg=degrees(atan2(abs(slope),radius)),pitch_radius_mm=radius))
+    return dict(scope="one ideal radial contact pair, periodic Catmull-Rom pitch, positive cam angle from assembly pose",
+                branch=side,initial_phase_deg=degrees(phase)%360,phase_direction=sign,
+                roller_radius_mm=shape["roller_radius_mm"],pitch_samples=len(pitch),
+                min_travel_mm=ends[0],max_travel_mm=ends[1],stroke_mm=high-low,
+                max_pressure_deg=pressure,curve=rows,actual_profile_verified=False)
+
+
 def mate_cam_cycle(request, intent, mate, *, samples=360):
     """Evaluate a single pair against its guide, independent of CAD and other travel limits."""
     require(type(samples) is int and 12 <= samples <= 4096, "expected 12..4096 intervals")
@@ -72,8 +100,25 @@ def mate_cam_cycle(request, intent, mate, *, samples=360):
         offset = _delta(point,drive["point_mm"])
         return _dot(offset,guide), _dot(offset,normal)
 
-    radius = step["a"]["radius_mm"]+step["b"]["radius_mm"]
-    orbit = _orbit(*components(c),*components(q),radius,samples)
+    if step["a"]["surface"]=="cam_path":
+        # The cylinder selector may use any point on its axis. Use actual
+        # stock origins to avoid magnifying orientation tolerances.
+        shapes = {part["file"]:part.get("plate") for part in request["parts"]}
+        shape = shapes[bodies[cam]["file"]]
+        centers = []
+        for name in (cam,roller):
+            half = shapes[bodies[name]["file"]]["width_mm"]/2
+            center,_ = _world(dict(point_mm=[half,half,0], direction=[0,0,1]),bodies[name])
+            centers.append(center)
+        require(hypot(*_cross(_delta(centers[0],drive["point_mm"]),axis))<=LENGTH,
+                "expected a centered cam spindle")
+        orbit = _radial_orbit(shape,bodies[cam],_delta(centers[1],centers[0]),
+                              guide,1 if _dot(axis,n)>0 else -1,samples)
+    else:
+        radius = step["a"]["radius_mm"]+step["b"]["radius_mm"]
+        orbit = _orbit(*components(c),*components(q),radius,samples)
+        orbit.update(radius_sum_mm=radius,
+                     scope="one ideal circular contact pair, positive cam angle from assembly pose")
     first = orbit["curve"][0]
     require(abs(first["travel_mm"]) <= LENGTH, "nominal contact differs from the starting pose")
     spin, travel = rates[cam]["gains"], rates[roller]["gains"]
@@ -81,12 +126,11 @@ def mate_cam_cycle(request, intent, mate, *, samples=360):
     require(all(isclose(w*first["slope_mm_per_rad"],s,rel_tol=1e-6,abs_tol=1e-7)
                 for w,s in zip(spin,travel)), "cycle slope and instantaneous response disagree")
     return _result("mate-cam-cycle","OK", mate=mate, cam=cam, follower=roller,
-                   scope="one ideal circular contact pair, positive cam angle from assembly pose",
                    request_sha256=sha256(_encode(request)).hexdigest(),
                    intent_sha256=sha256(_encode(intent)).hexdigest(),
                    intervals=samples, inputs=report["inputs"], initial_cam_gains=spin,
                    initial_follower_gains=travel, guide_direction=guide, cam_axis=axis,
-                   radius_sum_mm=radius, full_assembly_travel_verified=False,
+                   full_assembly_travel_verified=False,
                    interference_verified=False, cad_started=False, **orbit)
 
 

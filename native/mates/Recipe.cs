@@ -73,7 +73,7 @@ namespace MechRunbook.Native {
             var fields=new List<string>{"instance","surface","point_mm","direction"};
             if(shape=="cylinder")fields.Add("radius_mm");
             if(shape=="line")fields.Add("length_mm");
-            else if(d.ContainsKey("area_mm2"))fields.Add("area_mm2");
+            else if(shape!="cam_path" && d.ContainsKey("area_mm2"))fields.Add("area_mm2");
             Job.Obj(d,fields.ToArray());
             var r=new SurfaceRef{Instance=Job.Id(d["instance"]),Surface=shape,
                 Point=Vector(d["point_mm"],3,1e5),Direction=Vector(d["direction"],3,2)};
@@ -90,7 +90,7 @@ namespace MechRunbook.Native {
             var fields=new List<string>{"id","kind","a","b"};
             string shape="plane";
             switch(s.Kind){
-                case "gear":
+                case "gear":case "worm_gear":
                     fields.AddRange(new[]{"numerator","denominator","reverse"});
                     shape="cylinder";break;
                 case "rack_pinion":
@@ -104,24 +104,29 @@ namespace MechRunbook.Native {
                     break;
                 default:throw new InvalidDataException("unsupported mate kind");
             }
-            if(s.Kind!="gear" && s.Kind!="rack_pinion" && s.Kind!="cam_follower")fields.Add("alignment");
+            if(s.Kind!="gear" && s.Kind!="worm_gear" && s.Kind!="rack_pinion" && s.Kind!="cam_follower")fields.Add("alignment");
             Job.Obj(d,fields.ToArray());
-            s.A=ReadRef(d["a"],shape);s.B=ReadRef(d["b"],s.Kind=="rack_pinion"?"cylinder":shape);
+            bool path=s.Kind=="cam_follower" && Equals(ObjectValue(d["a"])["surface"],"cam_path");
+            s.A=ReadRef(d["a"],path?"cam_path":shape);
+            s.B=ReadRef(d["b"],s.Kind=="rack_pinion"?"cylinder":shape);
             Job.Need(s.A.Instance!=s.B.Instance,"self mate");
             if(s.Kind=="cam_follower"){
                 s.Alignment=2;
                 foreach(var side in new[]{s.A,s.B}){
                     var body=Parts.Single(i=>i.Id==side.Instance);
                     Job plate;
-                    Job.Need(body.Id!=Base && Plates.TryGetValue(body.File,out plate) && plate.Disk,
-                        "cam follower requires two movable generated disks: "+s.Id);
+                    Job.Need(body.Id!=Base && Plates.TryGetValue(body.File,out plate) &&
+                        (side.Surface=="cam_path"?plate.Cam!=null:plate.Disk),
+                        "expected a movable cam with a matching rim and a generated disk roller: "+s.Id);
                     CamDisks[body.Id]=Plates[body.File];
                 }
             }else if(s.Kind=="rack_pinion"){
                 s.PitchDiameter=Positive(d["pitch_diameter_mm"],1e4);
                 Job.Need(s.PitchDiameter*.001>0,"pitch diameter underflows native length units");
                 s.Reverse=Flag(d["reverse"]);
-            }else if(s.Kind=="gear"){
+            }else if(s.Kind=="gear" || s.Kind=="worm_gear"){
+                if(s.Kind=="worm_gear")Job.Need(d["numerator"] is int && d["denominator"] is int,
+                    "integer worm starts and wheel teeth required: "+s.Id);
                 s.Numerator=Positive(d["numerator"],1e6);s.Denominator=Positive(d["denominator"],1e6);
                 s.Reverse=Flag(d["reverse"]);
                 Job.Need(Job.Finite(s.Numerator/s.Denominator) && s.Numerator/s.Denominator>0,"invalid gear ratio");
@@ -196,10 +201,10 @@ namespace MechRunbook.Native {
                     var side=step.A.Instance==p.Id?step.A:step.B.Instance==p.Id?step.B:null;
                     if(side==null)continue;
                     var face=Geometry.Resolve(side,p.File,faces);
-                    Job.Need(step.Kind!="cam_follower" || face.ExteriorRim,"cam requires exterior disk rims: "+step.Id);
+                    Job.Need(step.Kind!="cam_follower" || face.ExteriorRim,"cam requires exterior rims: "+step.Id);
                 }
             }
-            if(r.Before.Any(s=>s.Kind=="cam_follower"))Geometry.CheckDesign(r,r.Before);
+            if(r.Before.Any(s=>s.Kind=="cam_follower" || s.Kind=="worm_gear"))Geometry.CheckDesign(r,r.Before);
             if(!discovery)r.Mobility=Geometry.CheckDesign(r,r.Steps);
             if(r.Imports.Count>0 || r.Editing){
                 var check=new Job{Operation="assemble"};

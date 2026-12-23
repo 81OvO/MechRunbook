@@ -32,7 +32,12 @@ namespace MechRunbook.Native {
                 faces.Add(new Face{Instance=id,File=file,Key="outer",ExteriorRim=true,Surface="cylinder",Point=new[]{r,r,0},
                     Direction=new double[]{0,0,1},Radius=r,Area=2*Math.PI*r*part.Depth});
             }
-            for(int j=part.Disk?2:0;j<3;j++)foreach(int sign in new[]{-1,1}){
+            if(part.Cam!=null){
+                double r=part.Cam.Center;
+                faces.Add(new Face{Instance=id,File=file,Key="cam_path",ExteriorRim=true,Surface="cam_path",
+                    Point=new[]{r,r,0},Direction=new double[]{0,0,1},Area=part.Cam.Length*part.Depth});
+            }
+            for(int j=part.Disk || part.Cam!=null?2:0;j<3;j++)foreach(int sign in new[]{-1,1}){
                 double[] n=new double[3],point=new double[3];n[j]=sign;
                 if(sign>0)point[j]=dims[j];
                 faces.Add(new Face{Instance=id,File=file,Key="plane"+j+"_"+sign,Surface="plane",Direction=n,Point=point,
@@ -45,7 +50,7 @@ namespace MechRunbook.Native {
             }
             // Four finite straight edges per axis. Through holes and disks have no
             // additional straight edge (a cylinder seam is not a rack reference).
-            if(includeLines && !part.Disk)for(int j=0;j<3;j++)for(int side=0;side<4;side++){
+            if(includeLines && !part.Disk && part.Cam==null)for(int j=0;j<3;j++)for(int side=0;side<4;side++){
                 int k=(j+1)%3,l=(j+2)%3;
                 var point=new double[3];var n=new double[3];n[j]=1;
                 if((side&1)!=0)point[k]=dims[k];
@@ -72,6 +77,8 @@ namespace MechRunbook.Native {
                 !(f.Area.Value>0) || !Job.Finite(f.Area.Value))return false;
             if(s.Area.HasValue && Math.Abs(s.Area.Value-f.Area.Value)>Math.Max(Linear,Math.Max(s.Area.Value,f.Area.Value)*1e-7))return false;
             double[] d=Delta(s.Point,f.Point);
+            if(s.Surface=="cam_path")return f.ExteriorRim && Norm(Delta(s.Direction,f.Direction))<=Angular &&
+                Norm(d)<=Linear;
             if(s.Surface=="plane")return Norm(Delta(s.Direction,f.Direction))<=Angular && Math.Abs(Dot(s.Direction,d))<=Linear;
             return f.Radius>0 && Math.Abs(s.Radius-f.Radius)<=Linear && Norm(Cross(d,s.Direction))<=Linear;
         }
@@ -177,6 +184,50 @@ namespace MechRunbook.Native {
                 Job.Need(row.All(Job.Finite),"nonfinite free velocity: "+id);
                 return row;
             }
+            public void WormSupports(Step s,double[] n,double[] p,double[] m,double[] q){
+                var a=s.A.Instance;var b=s.B.Instance;
+                var probe=new Rank(this);
+                probe.Transverse(a,n);probe.Transverse(b,m);
+                for(int j=0;j<3;j++){
+                    var e=new double[3];e[j]=1;
+                    probe.Probe(a,e,p);probe.Probe(b,e,q);
+                }
+                Job.Need(probe.Count==Count,"worm and wheel need stationary axes: "+s.Id);
+                probe.Probe(a,n);probe.Probe(b,m);
+                Job.Need(probe.Count==Count+2,"worm and wheel need independent spins: "+s.Id);
+            }
+            public void Worm(Step s,double[] n,double[] m){
+                var row=new double[6*moving.Count];
+                Side(row,s.A.Instance,n,null,s.Numerator);
+                Side(row,s.B.Instance,m,null,(s.Reverse?-1:1)*s.Denominator);
+                Job.Need(Add(row),"redundant or singular worm transmission: "+s.Id);
+            }
+            public void RadialSupports(Step s,double[] n,double[] p,double[] m,double[] q){
+                string a=s.A.Instance,b=s.B.Instance;
+                var ray=Radial(n,p,q);var side=UnitVector(Cross(n,ray));
+                var probe=new Rank(this);
+                probe.Transverse(a,n);probe.Transverse(b,m);
+                probe.Probe(a,n,p);probe.Probe(b,m,q);
+                Job.Need(probe.Count==Count,"radial cam pair must not tilt or move axially: "+s.Id);
+                probe.Probe(a,n);probe.Transverse(a,n,p);
+                var spin=Speed(a,n);
+                int j=Largest(spin);
+                Job.Need(probe.Count==Count+1 && Math.Abs(spin[j])>1e-9,"expected a fixed cam pivot: "+s.Id);
+                double x=Speed(a,ray,p)[j]/spin[j],y=Speed(a,side,p)[j]/spin[j];
+                Job.Need(Math.Sqrt(x*x+y*y)<=Linear,"cam must turn about its profile centre: "+s.Id);
+                probe=new Rank(this);
+                probe.Probe(b,ray,q);
+                Job.Need(probe.Count==Count+1,"roller needs radial travel: "+s.Id);
+                probe.Probe(b,side,q);
+                Job.Need(probe.Count==Count+1,"roller needs one linear guide: "+s.Id);
+                var stroke=Speed(b,ray,q);
+                int k=Largest(stroke);
+                double lateral=Speed(b,side,q)[k];
+                Job.Need(Math.Abs(lateral)<=Angular*Math.Sqrt(stroke[k]*stroke[k]+lateral*lateral),
+                    "roller guide must be radial: "+s.Id);
+                probe.Probe(a,n);
+                Job.Need(probe.Count==Count+2,"cam and roller already coupled: "+s.Id);
+            }
             public void CamSupports(Step s,double[] n,double[] p,double[] m,double[] q){
                 string a=s.A.Instance,b=s.B.Instance;
                 var normal=Radial(n,p,q);
@@ -215,10 +266,9 @@ namespace MechRunbook.Native {
                 Job.Need(Math.Abs(component)>Angular*Math.Sqrt(component*component+lateral*lateral),
                     "roller guide perpendicular to contact normal: "+s.Id);
             }
-            public void Cam(Step s,double[] n,double[] p,double[] q){
+            public void Cam(Step s,double[] normal,double[] p,double[] q){
                 // The two contact velocities have equal normal projection.
                 // Spin of the roller contributes only to tangential slip.
-                var normal=Radial(n,p,q);
                 var row=new double[6*moving.Count];
                 Side(row,s.A.Instance,normal,p,1);Side(row,s.B.Instance,normal,q,-1);
                 Job.Need(Add(row),"redundant or singular cam: "+s.Id);
@@ -243,12 +293,20 @@ namespace MechRunbook.Native {
             var p=World(a,new[]{ra,ra,0},true);var q=World(b,new[]{rb,rb,0},true);
             var n=UnitVector(a.Rotation.Skip(6).ToArray());var m=UnitVector(b.Rotation.Skip(6).ToArray());
             var d=Delta(q,p);
-            Job.Need(Norm(Cross(n,m))<=Angular && Math.Abs(Norm(Cross(n,d))-ra-rb)<=Linear,
-                "cam requires parallel externally tangent cylinders: "+s.Id);
+            Job.Need(Norm(Cross(n,m))<=Angular,"cam and roller axes must be parallel: "+s.Id);
+            if(pa.Cam==null)Job.Need(Math.Abs(Norm(Cross(n,d))-ra-rb)<=Linear,
+                "cam requires externally tangent cylinders: "+s.Id);
+            else Job.Need(Math.Abs(pa.Cam.Roller-rb)<=Linear && Math.Abs(s.B.Radius-pa.Cam.Roller)<=Linear,
+                "roller radius differs from design: "+s.Id);
             double start=Dot(d,n),end=start+pb.Depth*Dot(n,m);
             double overlap=Math.Min(pa.Depth,Math.Max(start,end))-Math.Max(0,Math.Min(start,end));
             Job.Need(overlap>Linear,"cam rims do not overlap axially: "+s.Id);
             return Tuple.Create(s,n,p,m,q);
+        }
+        static bool Directed(double[] v){
+            int key=0;
+            for(int i=1;i<3;i++)if(Math.Abs(v[i])>Math.Abs(v[key]))key=i;
+            return v[key]>0;
         }
         internal static int CheckDesign(Recipe r,List<Step> steps){
             var bodies=r.Parts.ToDictionary(p=>p.Id);
@@ -261,6 +319,13 @@ namespace MechRunbook.Native {
                 var p=World(a,s.A.Point,true);var q=World(b,s.B.Point,true);
                 var n=UnitVector(World(a,s.A.Direction,false));var m=UnitVector(World(b,s.B.Direction,false));
                 var d=Delta(p,q);
+                if(s.Kind=="worm_gear"){
+                    Job.Need(a.Id!=r.Base && b.Id!=r.Base && Directed(s.A.Direction) && Directed(s.B.Direction),
+                        "worm requires two moving parts and canonical local axes: "+s.Id);
+                    Job.Need(Math.Abs(Dot(n,m))<=Angular && Math.Abs(Dot(d,UnitVector(Cross(n,m))))>Linear,
+                        "worm axes must be perpendicular with nonzero separation: "+s.Id);
+                    drives.Add(Tuple.Create(s,n,p,m,q));continue;
+                }
                 if(s.Kind=="rack_pinion"){
                     Job.Need(a.Id!=r.Base && b.Id!=r.Base && Math.Abs(Dot(n,m))<=Angular,
                         "rack and pinion require two movable parts and perpendicular directions: "+s.Id);
@@ -268,7 +333,7 @@ namespace MechRunbook.Native {
                 }
                 Job.Need(Norm(Cross(n,m))<=Angular,"axes or normals disagree at "+s.Id);
                 if(s.Kind=="cam_follower"){
-                    Job.Need(Math.Abs(Norm(Cross(n,d))-s.A.Radius-s.B.Radius)<=Linear,
+                    if(s.A.Surface!="cam_path")Job.Need(Math.Abs(Norm(Cross(n,d))-s.A.Radius-s.B.Radius)<=Linear,
                         "selected cam cylinders do not touch externally: "+s.Id);
                     drives.Add(CamPose(r,s,a,b));continue;
                 }
@@ -302,7 +367,9 @@ namespace MechRunbook.Native {
             }
             foreach(var d in drives){
                 if(d.Item1.Kind=="rack_pinion")rank.Supports(d.Item1,d.Item2,d.Item3,d.Item4,d.Item5);
-                if(d.Item1.Kind=="cam_follower")rank.CamSupports(d.Item1,d.Item2,d.Item3,d.Item4,d.Item5);
+                if(d.Item1.Kind=="worm_gear")rank.WormSupports(d.Item1,d.Item2,d.Item3,d.Item4,d.Item5);
+                if(d.Item1.A.Surface=="cam_path")rank.RadialSupports(d.Item1,d.Item2,d.Item3,d.Item4,d.Item5);
+                else if(d.Item1.Kind=="cam_follower")rank.CamSupports(d.Item1,d.Item2,d.Item3,d.Item4,d.Item5);
             }
             foreach(var d in drives){
                 var s=d.Item1;
@@ -311,7 +378,19 @@ namespace MechRunbook.Native {
                     int old=rank.Count;
                     rank.Row(s,d.Item2,null,(s.Reverse?-1:1)*s.Denominator/s.Numerator);
                     Job.Need(rank.Count>old,"redundant or singular mate: "+s.Id);
-                }else if(s.Kind=="cam_follower")rank.Cam(s,d.Item2,d.Item3,d.Item5);
+                }else if(s.Kind=="worm_gear")rank.Worm(s,d.Item2,d.Item4);
+                else if(s.A.Surface=="cam_path"){
+                    var a=bodies[s.A.Instance];var profile=r.CamDisks[a.Id].Cam;
+                    var relative=Delta(d.Item5,d.Item3);
+                    var point=profile.Contact(Dot(relative,a.Rotation.Take(3).ToArray()),
+                        Dot(relative,a.Rotation.Skip(3).Take(3).ToArray()));
+                    Job.Need(Math.Abs(Norm(Cross(d.Item2,relative))-point.Radius)<=Linear,
+                        "roller is not on the cam pitch curve: "+s.Id);
+                    var normal=UnitVector(World(a,new[]{point.NormalX,point.NormalY,0},false));
+                    // At a dwell the input is free but the slide speed is zero.
+                    var contact=d.Item5.Zip(normal,(x,y)=>x-profile.Roller*y).ToArray();
+                    rank.Cam(s,normal,contact,d.Item5);
+                }else if(s.Kind=="cam_follower")rank.Cam(s,Radial(d.Item2,d.Item3,d.Item5),d.Item3,d.Item5);
                 else rank.Rack(s,d.Item2,d.Item3,d.Item4);
             }
             foreach(var limit in travel){
@@ -319,7 +398,7 @@ namespace MechRunbook.Native {
                 Job.Need(rank.Count>old,"travel is locked or already limited: "+limit.Item1.Id);
             }
             for(int j=0;j<bodies.Count && reached.Count<bodies.Count;j++)foreach(var s in steps){
-                if(s.Kind=="gear" || s.Kind=="rack_pinion" || s.Kind=="cam_follower")continue;
+                if(s.Kind=="gear" || s.Kind=="worm_gear" || s.Kind=="rack_pinion" || s.Kind=="cam_follower")continue;
                 if(reached.Contains(s.A.Instance))reached.Add(s.B.Instance);
                 if(reached.Contains(s.B.Instance))reached.Add(s.A.Instance);
             }

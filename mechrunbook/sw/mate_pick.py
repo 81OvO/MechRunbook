@@ -31,6 +31,8 @@ def mate_pick(spec, instance, *, states=None, xy=None, margin=0.25):
     require(type(instance) is str and instance in bodies and instance!=spec["base"],"choose a moving instance")
     require(all("plate" in part for part in spec["parts"]),"visibility requires known stock profiles")
     stock={part["file"]:part["plate"] for part in spec["parts"]}
+    require(all(part.get("profile")!="radial_cam" for part in stock.values()),
+            "projected picking does not model radial spline profiles")
     margin=number(margin,"margin",1e-5,1e4)
     if states is not None:
         require(type(states) is list and len(states)==len(bodies),"complete state list required")

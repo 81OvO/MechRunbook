@@ -9,6 +9,9 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
+| 给定初始位姿和运动要求，缺少关节表 | 读[自动规划说明](../../../examples/sw/mates/planner/README.md)。用 `sw mate-plan`，先检查几何和各输入的独立响应，含应静止的通道。有歧义时按设计给出显式规则 |
+| 草稿中有未知配合故障 | 用 `sw mate-autofix` 比对故障、补丁和目标响应。按[双输入示例](../../../examples/sw/mates/independent_axes/README.md)复验。报告搜索边界，保留旧模型 |
+| 回读比例、方向、实体或约束与设计不一致 | 读[回读说明](../../../examples/sw/mates/readback/README.md)。用 `sw mate-readback` 对照原始记录。严格审计、退出、位姿和方向证据分别报告，不能从设计增益推断实测成功 |
 | 按实例和几何搜索关节，按目标运动准备配合 | 读[关节示例](../../../examples/sw/mates/joints/README.md)，用 `sw mate-scan` 查候选，以 `sw mate-build` 结合规则与独立运动目标。歧义时补充几何条件 |
 | 局部修复配合或复用可信回执 | `sw mate-repair` 生成修订作业或准备受管副本，`sw mate-from-receipt` 绑定已有零件和目录。核对输入摘要、保留项及改动项，区分离线准备和实际修改 |
 | 组装零件、查找几何面或添加原生 Mate | 先读[零件实例与配合](../../../examples/sw/mates/README.md)。用 sw mate-add 逐件、逐项建立请求，sw mate-resolve 检查候选面，sw mate-prepare 准备受控零件集，sw mate-validate 核对设计自由度 |

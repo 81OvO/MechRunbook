@@ -4,7 +4,7 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.12.0 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**0.13.0 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
 
 ## 第一次运行
 
@@ -26,6 +26,22 @@ python -B -m mechrunbook compare examples/compare-pass.json
 | [compare.json](examples/compare.json) | 1 | 0.020 mm | 0.005 mm | FAIL | 1 |
 
 把命令末尾的文件名换成 `compare.json` 即可复现越界。比较前请确认两列的物理量、基准、采样时刻和顺序一致。
+
+## 从运动目标推断配合
+
+装配里有两个独立输入。转动输入臂时，指针应反向转动 1.5 倍。推滑台时，指针应保持静止。提供几何、初始位姿和运动目标即可离线规划，无需预写关节表。
+
+~~~sh
+python -B -m mechrunbook sw mate-plan examples/sw/mates/independent_axes/discover.json --intent examples/sw/mates/independent_axes/intent.json --out work/two-inputs
+python -B -m mechrunbook sw mate-autofix examples/sw/mates/independent_axes/damaged.json --intent examples/sw/mates/independent_axes/intent.json --out work/two-fixed
+python -B -m mechrunbook sw mate-diagnose work/two-fixed/request.json --intent examples/sw/mates/independent_axes/intent.json
+~~~
+
+第一条命令为 4 个实例规划 8 项配合。第二条从另一份损坏的装配请求出发，补齐一项导向约束并修正一项齿轮配合。第三条应返回 `OK`。检查 `responses` 中指针的增益 `[-1.5, 0]`，复核两个输入是否互相独立。
+
+[双输入示例](examples/sw/mates/independent_axes/README.md) · [自动规划和修复的适用范围](examples/sw/mates/planner/README.md) · [原生配合回读复核](examples/sw/mates/readback/README.md)
+
+规划器只检查给定姿态下的瞬时运动。凸轮、蜗杆及齿条传动仍需用 `sw mate-compose` 等工具明确指定连接关系。几何有歧义或预期运动超出搜索范围时，请核实候选实体，再使用下方显式规则。
 
 ## 根据几何和运动目标准备配合
 
@@ -59,6 +75,8 @@ python -B -m mechrunbook sw linkage-pose examples/sw/linkage/slider.json --phase
 | 复用已有解，试验新限值 | `check` | [原限值](examples/limits.json) · [收窄限值](examples/narrow.json) |
 | 将已有判定导出为 HTML 和 CSV | `report` | [报告和文件约定](GUIDE.md) |
 | 绘制可交互的机构简图 | `sw linkage-view` | [平面连杆](examples/sw/linkage/README.md) |
+| 推断配合、诊断并修复装配请求 | `sw mate-plan`、`sw mate-autofix` | [双输入与局部修复](examples/sw/mates/independent_axes/README.md) |
+| 对照原生回读与带符号运动 | `sw mate-readback` | [回读规则与证据要求](examples/sw/mates/readback/README.md) |
 | 匹配实例、几何和关节 | `sw mate-scan`、`sw mate-build` | [四杆与导轨](examples/sw/mates/joints/README.md) |
 | 修复配合请求、复用已有几何目录 | `sw mate-repair`、`sw mate-from-receipt` | [传动修复与目录绑定](examples/sw/mates/joints/README.md) |
 | 组合交错轴与径向凸轮 | `sw mate-compose`、`sw mate-train-cycle` | [双工位直动机构](examples/sw/mates/radial_train/README.md) |
@@ -86,7 +104,7 @@ python -B -m mechrunbook run examples/batch.json --out work/demo
 | 交错轴与双工位 | 14 个实例、30 项配合，1∶30 传动。两路错相 90°，各约 6 mm 行程 | 采用光滑包络与配合关系。未验证齿面受力、自锁和效率 |
 | 两级减速与凸轮 | 减速比 6，偏心盘名义行程 8.107 mm。另有 143 实例的齿轮列通过离线检查 | 仅适用生成圆盘的外圆接触。客户端创建、拖动和重开待验证 |
 | 双齿条传动 | 六个实例、十二项配合。同向增益 2.5，另有选边、锁转和方向的离线反例 | 单独核实有符号行程和齿轮转角，不能只看反向标志 |
-| 四杆机构 | 可按几何生成闭链配合，或在受管副本上准备局部修改 | 关节候选必须唯一。给定初始位姿和连接关系后才能规划 |
+| 四杆机构 | 可按几何生成闭链配合，或在受管副本上准备局部修改 | 自动规划需要初始位姿和运动目标。存在歧义时需指定连接关系 |
 
 **实机观察与限制。** 独立试验构建在 2023 SP5 保存并另址重开后，用自动视口操作观察到两路凸轮驱动滑台、双齿条同向变速和四杆双向整周运动。受管四杆副本替换一处定位后保留其余配合。试验构建有专用读回逻辑。齿轮比、方向标志和凸轮对齐的原始读数可能与写入值不同。公开版沿用严格检查，可能拒绝这些情况和扩展回执。两次四杆试验在关闭阶段返回 ERROR/2。普通客户端人工拖动、连续全程干涉及安全退出仍未验证。
 

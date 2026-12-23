@@ -2,6 +2,14 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.13.0 · 自动装配规划、修复与回读 / Mate inference, repair and readback
+
+- 新增 `sw mate-plan` 和 `sw mate-autofix`。基于实例几何、初始位姿与独立运动目标推断支承、导向、闭链和传动关系，或在有限候选中查找局部修复。附双输入装配和损坏草稿。
+- 新增 `sw mate-readback`，对照作业与各阶段回执，分别报告实体绑定、比例、方向标志、凸轮对齐、约束状态和可选实测位姿。保留既有审计及退出结论。
+- Added `sw mate-plan` and `sw mate-autofix` for geometry-based joint inference and bounded repair. The example combines two independent inputs and a damaged draft.
+- Added `sw mate-readback` to compare staged jobs, archived mate records and optional measured poses. Strict audit and process outcomes remain separate.
+- 本版只做离线验证，公开原生宿主未改。客户端手拖、全程干涉、安全退出和 2024 SP4 仍需实测。Offline verification only. The native host is unchanged. Manual dragging, continuous clearance, safe shutdown and 2024 SP4 remain unverified.
+
 ## v0.12.0 · 实例选面和配合修复 / Occurrence selection and mate repair
 
 - 新增 `sw mate-scan`、`sw mate-build`、`sw mate-repair` 和 `sw mate-from-receipt`。可按装配坐标搜索、按关节和独立运动要求生成作业、修复请求并从可信回执复用已有目录。示例覆盖共用零件的四杆、导轨、齿轮和双凸轮。

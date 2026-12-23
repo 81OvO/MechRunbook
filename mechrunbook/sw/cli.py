@@ -6,6 +6,7 @@ from ..artifacts import _read, decode
 from . import motion_plan, motion_pair, drag_check, JOBS, manifest, prepare, probe, screen, tools
 from .validation import local, require
 from .environment import APP_HELP
+from . import planner_tools, readback_tools
 from . import joint_tools, train_tools, cycle_tools, compose_tools, pick_tools, diagnose_tools, edit_tools, mates, mate_host, native, linkage_plan, linkage_pose, linkage_view, linkage_check
 
 
@@ -22,6 +23,8 @@ def register(commands):
     pick_tools.register(sub)
     compose_tools.register(sub)
     joint_tools.register(sub)
+    planner_tools.register(sub)
+    readback_tools.register(sub)
     train_tools.register(sub)
     cycle_tools.register(sub)
     for key,help_text in (
@@ -74,6 +77,10 @@ def register(commands):
 
 def dispatch(args):
     op = args.operation
+    if op in planner_tools.COMMANDS:
+        return planner_tools.dispatch(args)
+    if op in readback_tools.COMMANDS:
+        return readback_tools.dispatch(args)
     if op in joint_tools.COMMANDS:
         return joint_tools.dispatch(args)
     if op in train_tools.COMMANDS:

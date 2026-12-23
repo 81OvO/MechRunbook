@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "base": "Base",
+  "inputs": [
+    {
+      "instance": "Input",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        5,
+        5,
+        5
+      ]
+    }
+  ],
+  "followers": [
+    {
+      "instance": "Output",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        85,
+        5,
+        5
+      ],
+      "gains": [
+        -2
+      ]
+    },
+    {
+      "instance": "Middle",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        45,
+        5,
+        5
+      ],
+      "gains": [
+        -1
+      ]
+    }
+  ],
+  "rigid_pairs": []
+}

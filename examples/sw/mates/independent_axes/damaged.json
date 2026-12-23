@@ -1,0 +1,393 @@
+{
+  "base": "Frame",
+  "instances": [
+    {
+      "file": "Table.SLDPRT",
+      "id": "Frame",
+      "origin_mm": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "file": "Slide.SLDPRT",
+      "id": "Slide",
+      "origin_mm": [
+        35,
+        0,
+        10
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "file": "Arm.SLDPRT",
+      "id": "Motor",
+      "origin_mm": [
+        32,
+        62,
+        10
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "file": "Arm.SLDPRT",
+      "id": "Dial",
+      "origin_mm": [
+        159,
+        78,
+        10
+      ],
+      "rotation": [
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "mates": [
+    {
+      "a": {
+        "area_mm2": 1900,
+        "direction": [
+          0,
+          -1,
+          0
+        ],
+        "instance": "Frame",
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "surface": "plane"
+      },
+      "alignment": "aligned",
+      "b": {
+        "area_mm2": 196,
+        "direction": [
+          0,
+          -1,
+          0
+        ],
+        "instance": "Slide",
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "surface": "plane"
+      },
+      "id": "Joint002_guide",
+      "kind": "coincident"
+    },
+    {
+      "a": {
+        "area_mm2": 188.49555921538757,
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "instance": "Frame",
+        "point_mm": [
+          40,
+          70,
+          0
+        ],
+        "radius_mm": 3.0,
+        "surface": "cylinder"
+      },
+      "alignment": "aligned",
+      "b": {
+        "area_mm2": 94.24777960769379,
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "instance": "Motor",
+        "point_mm": [
+          8,
+          8,
+          0
+        ],
+        "radius_mm": 3.0,
+        "surface": "cylinder"
+      },
+      "id": "Joint003_axis",
+      "kind": "concentric"
+    },
+    {
+      "a": {
+        "area_mm2": 17423.45133223538,
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "instance": "Frame",
+        "point_mm": [
+          0,
+          0,
+          10
+        ],
+        "surface": "plane"
+      },
+      "alignment": "opposed",
+      "b": {
+        "area_mm2": 451.72566611769184,
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "instance": "Motor",
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "surface": "plane"
+      },
+      "id": "Joint004_seat",
+      "kind": "coincident"
+    },
+    {
+      "a": {
+        "area_mm2": 188.49555921538757,
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "instance": "Frame",
+        "point_mm": [
+          151,
+          70,
+          0
+        ],
+        "radius_mm": 3.0,
+        "surface": "cylinder"
+      },
+      "alignment": "aligned",
+      "b": {
+        "area_mm2": 94.24777960769379,
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "instance": "Dial",
+        "point_mm": [
+          8,
+          8,
+          0
+        ],
+        "radius_mm": 3.0,
+        "surface": "cylinder"
+      },
+      "id": "Joint005_axis",
+      "kind": "concentric"
+    },
+    {
+      "a": {
+        "area_mm2": 17423.45133223538,
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "instance": "Frame",
+        "point_mm": [
+          0,
+          0,
+          10
+        ],
+        "surface": "plane"
+      },
+      "alignment": "opposed",
+      "b": {
+        "area_mm2": 451.72566611769184,
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "instance": "Dial",
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "surface": "plane"
+      },
+      "id": "Joint006_seat",
+      "kind": "coincident"
+    },
+    {
+      "a": {
+        "area_mm2": 920,
+        "direction": [
+          -1,
+          0,
+          0
+        ],
+        "instance": "Frame",
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "surface": "plane"
+      },
+      "alignment": "aligned",
+      "b": {
+        "area_mm2": 154,
+        "direction": [
+          -1,
+          0,
+          0
+        ],
+        "instance": "Slide",
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "surface": "plane"
+      },
+      "distance_mm": 35.0,
+      "flip": 1,
+      "id": "Range",
+      "kind": "limit_distance",
+      "max_mm": 152,
+      "min_mm": 6
+    },
+    {
+      "a": {
+        "area_mm2": 94.24777960769379,
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "instance": "Motor",
+        "point_mm": [
+          8,
+          8,
+          0
+        ],
+        "radius_mm": 3.0,
+        "surface": "cylinder"
+      },
+      "b": {
+        "area_mm2": 94.24777960769379,
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "instance": "Dial",
+        "point_mm": [
+          8,
+          8,
+          0
+        ],
+        "radius_mm": 3.0,
+        "surface": "cylinder"
+      },
+      "denominator": 2,
+      "id": "Joint007_gear",
+      "kind": "gear",
+      "numerator": 6,
+      "reverse": 1
+    }
+  ],
+  "name": "IndexingTable",
+  "operation": "assemble",
+  "parts": [
+    {
+      "file": "Table.SLDPRT",
+      "plate": {
+        "height_mm": 92,
+        "holes": [
+          {
+            "diameter_mm": 6,
+            "x_mm": 40,
+            "y_mm": 70
+          },
+          {
+            "diameter_mm": 6,
+            "x_mm": 151,
+            "y_mm": 70
+          }
+        ],
+        "thickness_mm": 10,
+        "width_mm": 190
+      }
+    },
+    {
+      "file": "Arm.SLDPRT",
+      "plate": {
+        "height_mm": 16,
+        "holes": [
+          {
+            "diameter_mm": 6,
+            "x_mm": 8,
+            "y_mm": 8
+          }
+        ],
+        "thickness_mm": 5,
+        "width_mm": 30
+      }
+    },
+    {
+      "file": "Slide.SLDPRT",
+      "plate": {
+        "height_mm": 22,
+        "holes": [],
+        "thickness_mm": 7,
+        "width_mm": 28
+      }
+    }
+  ],
+  "schema": 1
+}

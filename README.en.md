@@ -4,7 +4,7 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.12.0 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**0.13.0 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
 
 ## Try it offline
 
@@ -19,6 +19,22 @@ python -B -m mechrunbook compare examples/compare-pass.json
 ~~~
 
 The [sample](examples/compare-pass.json) compares measurements in mm against references in cm. The largest difference occurs at index 1 and equals the 5 µm limit. Expect `PASS` and exit code 0. Substitute [compare.json](examples/compare.json) to get a 0.020 mm difference, `FAIL` and exit code 1. Inputs must share a physical quantity, datum and sample order.
+
+## Infer mates from motion targets
+
+The arm drives a dial in the opposite direction at 1.5 times its speed. Moving the slide must leave the dial stationary. Start with geometry, initial poses and independent motion targets. No joint list is needed for this example.
+
+~~~sh
+python -B -m mechrunbook sw mate-plan examples/sw/mates/independent_axes/discover.json --intent examples/sw/mates/independent_axes/intent.json --out work/two-inputs
+python -B -m mechrunbook sw mate-autofix examples/sw/mates/independent_axes/damaged.json --intent examples/sw/mates/independent_axes/intent.json --out work/two-fixed
+python -B -m mechrunbook sw mate-diagnose work/two-fixed/request.json --intent examples/sw/mates/independent_axes/intent.json
+~~~
+
+The first command plans eight mates across four occurrences. The second starts from a separate damaged draft, adds a slide guide plane and corrects the gear mate. Expect `OK` on the final check and dial gains of `[-1.5, 0]` under `responses`.
+
+[Two independent inputs](examples/sw/mates/independent_axes/README.md) · [Planning and repair](examples/sw/mates/planner/README.md) · [Native readback review](examples/sw/mates/readback/README.md)
+
+The planner checks instantaneous motion at one pose. Specify cam, worm and rack connections explicitly with `sw mate-compose`. Review ambiguous geometry or unsupported connections using explicit rules. Use `sw mate-readback` to compare archived native records and optional measured poses. The original audit and any shutdown error stay visible.
 
 ## Prepare a four-bar assembly offline
 

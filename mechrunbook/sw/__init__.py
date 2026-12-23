@@ -20,6 +20,10 @@ from .mate_compose import mate_catalog, mate_compose
 from .mates import mate_add, mate_list, mate_prepare, mate_resolve, mate_insert
 from . import mate_joints as joint_tools
 from .mate_joints import mate_scan, mate_build, mate_repair, mate_from_receipt
+from . import mate_planner as planner_tools
+from .mate_planner import mate_plan, mate_autofix
+from . import mate_readback as readback_tools
+from .mate_readback import mate_readback
 from .mate_host import mate_validate, mate_execute, mate_audit
 from .motion import motion_plan, motion_pair, drag_check
 from .linkage_tools import linkage_plan, linkage_pose, linkage_view, linkage_check
@@ -46,6 +50,7 @@ def tools():
     """Return the command catalog without touching any installation."""
     return _result("tools", tools={
         **mates.COMMANDS, **mate_host.COMMANDS, **edit_tools.COMMANDS, **diagnose_tools.COMMANDS, **pick_tools.COMMANDS,
+        **planner_tools.COMMANDS, **readback_tools.COMMANDS,
         **compose_tools.COMMANDS, **joint_tools.COMMANDS, **cycle_tools.COMMANDS, **train_tools.COMMANDS,
         "linkage-plan": "sw linkage-plan REQUEST [--out NEW_DIR] : full-turn slider crank or upper four-bar",
         "linkage-pose": "sw linkage-pose REQUEST --phase DEG : solve one planar pose",
@@ -92,6 +97,8 @@ def tools():
                  "guide":"examples/sw/linkage/README.md","native_verified":False,
                  "axis":"Z","phase":"unwrapped degrees","mode":"movable"},
         mates={"kinds":list(mates.KINDS), "templates":["examples/sw/mates/rocker.json","examples/sw/mates/discover.json","examples/sw/mates/gear.json","examples/sw/mates/guide.json","examples/sw/mates/laminated.json","examples/sw/mates/extra/hub.json","examples/sw/mates/extra/gear_pair.json"],
+               "planning":"examples/sw/mates/planner/README.md",
+               "readback":"examples/sw/mates/readback/README.md",
                "joint_search":"examples/sw/mates/joints/README.md",
                "joint_kinds":["revolute","shaft_hub","prismatic",*mates.KINDS],
                "composition":"examples/sw/mates/transmission/README.md",

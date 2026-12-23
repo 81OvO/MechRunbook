@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "base": "Frame",
+  "inputs": [
+    {
+      "instance": "Motor",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        40,
+        70,
+        10
+      ]
+    },
+    {
+      "instance": "Slide",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "followers": [
+    {
+      "instance": "Dial",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        151,
+        70,
+        10
+      ],
+      "gains": [
+        -1.5,
+        0
+      ]
+    }
+  ],
+  "rigid_pairs": [],
+  "limits": [
+    {
+      "mate": "Range",
+      "min_mm": 6,
+      "max_mm": 152
+    }
+  ]
+}

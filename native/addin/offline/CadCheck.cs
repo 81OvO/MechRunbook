@@ -61,6 +61,49 @@ namespace MechRunbook.Live {
             request["faces"]=new[]{Side("a"),Side("a")};
             Reject("duplicate selection",()=>CadInput.Faces(request));
         }
+        static void CopyFaceKeys() {
+            string other=new string('d',64);
+            var row=new D{{"surface","plane"},{"direction",new double[]{0,0,-1}},
+                {"point_mm",new double[]{2,3,4}},{"area_mm2",31.5}};
+            Func<string> key=()=>CadFaceKey.Copy("Part","Default","Top",testKey,other,row,4,1);
+            string plane=key();
+            row["point_mm"]=new double[]{5,6,4};
+            Test("same oriented support plane",key()==plane);
+            row["direction"]=new double[]{0,0,1};
+            Test("plane orientation",key()!=plane);
+            row["direction"]=new double[]{0,0,-1};
+            row["point_mm"]=new double[]{5,6,4.01};
+            Test("plane location",key()!=plane);
+            row["surface"]="cylinder";row["radius_mm"]=3.5;
+            row["direction"]=new double[]{0.6,0,0.8};
+            row["point_mm"]=new double[]{1,2,3};
+            string bore=key();
+            row["direction"]=new double[]{-0.6,0,-0.8};
+            row["point_mm"]=new double[]{4,2,7};
+            Test("reversed displaced axis",key()==bore);
+            row["point_mm"]=new double[]{4,2.01,7};
+            Test("parallel offset axis",key()!=bore);
+            row["point_mm"]=new double[]{4,2,7};
+            row["radius_mm"]=3.6;
+            Test("cylinder radius",key()!=bore);
+            row["radius_mm"]=3.5;
+            Test("assembly hash binding",bore!=CadFaceKey.Copy("Part","Default","Top",other,other,row,4,1));
+            Test("part hash binding",bore!=CadFaceKey.Copy("Part","Default","Top",testKey,testKey,row,4,1));
+            Test("topology binding",bore!=CadFaceKey.Copy("Part","Default","Top",testKey,other,row,4,2));
+            Test("copy configuration",bore!=CadFaceKey.Copy("Part","Alt","Top",testKey,other,row,4,1));
+            Test("copy occurrence",CadInput.Qualified("Part-1",bore)!=CadInput.Qualified("Part-2",bore));
+            var first=new Dictionary<string,byte[]>();var next=new Dictionary<string,byte[]>();
+            CadFaceKey.Insert(first,bore,new byte[]{1});
+            CadFaceKey.Insert(next,key(),new byte[]{2});
+            Test("per-open native references",next[bore][0]==2 && first[bore][0]==1);
+            Reject("ambiguous face",()=>CadFaceKey.Insert(next,bore,new byte[]{3}));
+            Reject("missing native ID",()=>CadFaceKey.Insert(first,plane,null));
+            row["direction"]=new double[]{0,0,0};
+            Reject("degenerate axis",()=>key());
+            row["direction"]=new double[]{1,0,0};
+            row["area_mm2"]=Double.NaN;
+            Reject("nonfinite face area",()=>key());
+        }
         static void Actions() {
             var b=Copy(body);
             var delete=new D{{"op","delete"},{"name","Old"}};
@@ -163,6 +206,7 @@ namespace MechRunbook.Live {
             }
             body=new D{{"source",Path.Combine(folder,"Machine.SLDASM")},{"out",Path.Combine(root,"output")},{"files",files}};
             Binding();
+            CopyFaceKeys();
             Actions();
             Transactions(root);
             Console.WriteLine(formatter.Serialize(new D{{"status","OK"},{"cad_started",false},

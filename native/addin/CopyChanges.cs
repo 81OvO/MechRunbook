@@ -12,13 +12,17 @@ namespace MechRunbook.Live {
     internal sealed class CopyChanges {
         readonly CadRun run;
         readonly Func<CadModel> graph;
-        readonly Action rebind;
+        readonly Action<CadModel> beforeReplace;
+        readonly Action<bool> rebind;
+        readonly Dictionary<string,string> geometry;
         readonly Dictionary<string,D> instances;
         readonly Dictionary<string,D> mates;
         readonly Dictionary<string,string> aliases;
         readonly string configuration;
         readonly HashSet<string> replaced=new HashSet<string>();
-        internal CopyChanges(CadRun run,Func<CadModel> graph,Action rebind,D before) {
+        internal CopyChanges(CadRun run,Func<CadModel> graph,Action<CadModel> prepare,Action<bool> rebind,D before) {
+            beforeReplace=prepare;
+            if(prepare!=null)geometry=((D[])before["parts"]).ToDictionary(p=>(string)p["file"],RebindPolicy.Geometry);
             this.run=run; this.graph=graph; this.rebind=rebind;
             configuration=(string)before["configuration"];
             instances=((D[])before["instances"]).ToDictionary(i=>(string)i["instance"]);
@@ -29,6 +33,12 @@ namespace MechRunbook.Live {
         internal void Audit(D model,bool reopen) {
             CadInput.Check((string)model["configuration"]==configuration && (int)model["needs_rebuild"]==0,
                 "Configuration changed or pending rebuild");
+            if(geometry!=null) {
+                var parts=(D[])model["parts"];
+                CadInput.Check(parts.Length==geometry.Count &&
+                    parts.All(p=>geometry[(string)p["file"]]==RebindPolicy.Geometry(p)),
+                    "Replacement part geometry changed on rebuild, save or reopen");
+            }
             var rows=(D[])model["instances"];
             CadInput.Check(rows.Length==instances.Count,"Unexpected component count");
             foreach(var actual in rows) {
@@ -84,10 +94,15 @@ namespace MechRunbook.Live {
             var part=model.Parts[item.File];
             string path=part.GetPathName(), configuration=CadModel.Config(part);
             WriteGuard(model);
+            beforeReplace(model);
+            WriteGuard(model);
+            model.Own(item.Name,sm.GetSelectedObject6(1,-1) as IComponent2);
+            CadInput.Check(sm.GetSelectedObjectCount2(-1)==1,"Replacement selection drift");
             run.Call("ReplaceComponents2");
             // Select just this top-level occurrence. No automatic mate repair.
-            bool changed=model.Assembly.ReplaceComponents2(path,configuration,false,1,false);
-            rebind();
+            bool changed=false;
+            try { changed=model.Assembly.ReplaceComponents2(path,configuration,false,1,false); }
+            finally { rebind(changed); }
             CadInput.Check(changed,"Replacement failed");
             var after=graph();
             var others=instances.Keys.Where(k=>k!=item.Name).ToArray();

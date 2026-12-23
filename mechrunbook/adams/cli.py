@@ -1,7 +1,7 @@
 """Command registration for standalone Adams tools."""
 from ..artifacts import read_request
 from ..sw.validation import local
-from . import build, check, probe, read, run, tools
+from . import build, check, controls_check, probe, read, run, tools
 
 
 def register(commands):
@@ -21,10 +21,16 @@ def register(commands):
     compare.add_argument("folder", metavar="RUN_DIR")
     compare.add_argument("--tolerance", nargs=2, required=True, metavar=("VALUE","UNIT"))
     compare.add_argument("--out", help="optional new directory for pointwise differences")
+    ports = sub.add_parser("controls-check", allow_abbrev=False, help="check AEI port mapping and optional MSG offline")
+    ports.add_argument("model")
+    ports.add_argument("config")
+    ports.add_argument("--msg")
     return sub
 
 
 def dispatch(args):
+    if args.operation == "controls-check":
+        return controls_check(args.model, args.config, msg=args.msg)
     if args.operation == "tools":
         return tools()
     if args.operation == "probe":

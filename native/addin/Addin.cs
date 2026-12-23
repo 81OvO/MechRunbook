@@ -10,35 +10,68 @@ using D = System.Collections.Generic.Dictionary<string,object>;
 [assembly:ComVisible(false)]
 
 namespace MechRunbook.Live {
+    // SetAddinCallbackInfo2 marshals its callback object as IDispatch.
+    // ISwAddin itself is IUnknown-based. Expose no automation commands.
+    [ComVisible(true), Guid("5F27B05B-CC76-47E2-BD14-80F209419965")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
+    public interface ILiveCallbacks {}
+
+    [ComDefaultInterface(typeof(ILiveCallbacks))]
     [ComVisible(true), Guid("0C9E68E3-D45F-43F3-881E-17B2273D87B7")]
     [ProgId("MechRunbook.Live"),ClassInterface(ClassInterfaceType.None)]
-    public sealed class Addin : ISwAddin {
+    public sealed class Addin : ISwAddin, ILiveCallbacks {
+        readonly BootLog log=new BootLog();
+        int idleSeen,idleFault;
+        bool disconnecting;
+        DrainProbe drain;
         SldWorks app;
         LiveServer server;
         CadSession session;
         CopyEngine copy;
         int owner,pid;
-        bool subscribed;
 
         public bool ConnectToSW(object ThisSW,int cookie) {
-            string root=Environment.GetEnvironmentVariable("MECHRUNBOOK_LIVE_ROOT");
-            if(app!=null || Environment.GetEnvironmentVariable("MECHRUNBOOK_LIVE_MODE")!="controlled-local" ||
-               String.IsNullOrWhiteSpace(root) || !Path.IsPathRooted(root) ||
-               Thread.CurrentThread.GetApartmentState()!=ApartmentState.STA) return false;
+            BootStage stage=BootStage.Connect;
+            log.Begin(stage);
+            string root;
             try {
+                root=Environment.GetEnvironmentVariable("MECHRUNBOOK_LIVE_ROOT");
+                if(app!=null) return log.Refuse(BootStage.Existing);
+                stage=BootStage.Mode;
+                if(Environment.GetEnvironmentVariable("MECHRUNBOOK_LIVE_MODE")!="controlled-local")
+                    return log.Refuse(stage);
+                stage=BootStage.Root;
+                if(String.IsNullOrWhiteSpace(root) || !Path.IsPathRooted(root)) return log.Refuse(stage);
+                stage=BootStage.Apartment;
+                if(Thread.CurrentThread.GetApartmentState()!=ApartmentState.STA) return log.Refuse(stage);
+            } catch(Exception ex) { log.Failed(stage,ex);throw; }
+            try {
+                log.Begin(stage=BootStage.Identity);
                 owner=Thread.CurrentThread.ManagedThreadId;
                 using(var process=Process.GetCurrentProcess()) pid=process.Id;
+                log.Begin(stage=BootStage.Cast);
                 app=(SldWorks)ThisSW;
+                log.Begin(stage=BootStage.Exclusive);
                 LiveWire.Exclusive(pid);
-                LiveWire.Check(Path.GetFullPath(root)==root && app.GetProcessID()==pid && app.GetDocumentCount()==0);
+                log.Begin(stage=BootStage.Canonical);
+                LiveWire.Check(Path.GetFullPath(root)==root);
+                log.Begin(stage=BootStage.ProcessId);
+                LiveWire.Check(app.GetProcessID()==pid);
+                log.Begin(stage=BootStage.Documents);
+                LiveWire.Check(app.GetDocumentCount()==0);
+                log.Begin(stage=BootStage.Callback);
                 LiveWire.Check(app.SetAddinCallbackInfo2(0,this,cookie));
-                session=new CadSession(app);
+                log.Begin(stage=BootStage.DocumentEvent);
+                session=new CadSession(app,log,OnIdle);
+                log.Begin(stage=BootStage.Copy);
                 copy=new CopyEngine(app,session);
-                app.OnIdleNotify+=OnIdle;
-                subscribed=true;
-                server=new LiveServer(root,false,Dispatch);
+                log.Begin(stage=BootStage.Server);
+                server=new LiveServer(root,false,Dispatch,log);
+                log.End(BootStage.Connected,true);
+                drain=DrainProbe.Capture(root,log);
                 return true;
             } catch(Exception ex) {
+                log.Failed(stage,ex);
                 Trace.TraceError("MechRunbook connection refused: {0}",ex.GetType().Name);
                 DisconnectFromSW();
                 return false;
@@ -55,22 +88,40 @@ namespace MechRunbook.Live {
         }
 
         int OnIdle() {
+            if(disconnecting)return 0;
+            if(Interlocked.Exchange(ref idleSeen,1)==0) log.Begin(BootStage.FirstIdle);
             try { if(server!=null) server.Pump(); }
-            catch(Exception ex) { Trace.TraceError("MechRunbook dispatch error: {0}",ex.GetType().Name); }
+            catch(Exception ex) {
+                if(Interlocked.Exchange(ref idleFault,1)==0) log.Failed(BootStage.IdleFault,ex);
+                Trace.TraceError("MechRunbook dispatch error: {0}",ex.GetType().Name);
+            }
             return 0;
         }
 
         public bool DisconnectFromSW() {
-            if(app==null) return true;
-            if(Thread.CurrentThread.ManagedThreadId!=owner || (server!=null && server.InUse)) return false;
+            log.Begin(BootStage.Disconnect);
+            if(app==null) {log.End(BootStage.Absent,true);return true;}
+            if(Thread.CurrentThread.ManagedThreadId!=owner) return log.Refuse(BootStage.WrongThread);
+            if(disconnecting || (server!=null && server.InUse))return log.Refuse(BootStage.InUse);
+            disconnecting=true;
+            var pending=server!=null && session!=null ? drain : null;
+            drain=null;
             bool ok=true;
-            if(server!=null) {server.Dispose(); server=null;}
-            try { if(subscribed) app.OnIdleNotify-=OnIdle; } catch {ok=false;}
-            subscribed=false;
-            try { if(session!=null) session.Dispose(); } catch {ok=false;}
+            if(server!=null) {
+                log.Begin(BootStage.ServerDispose);
+                try {server.Dispose();}
+                catch(Exception ex) { log.Failed(BootStage.ServerDispose,ex);ok=false; }
+                finally {server=null;}
+            }
+            try { if(session!=null) session.Dispose(); }
+            catch(Exception ex) {log.Failed(BootStage.SessionDispose,ex);ok=false;}
+            log.Summary();
             copy=null;
             session=null;
             app=null;
+            disconnecting=false;
+            log.End(BootStage.Disconnected,ok);
+            if(ok && pending!=null)pending.Schedule();
             return ok;
         }
     }

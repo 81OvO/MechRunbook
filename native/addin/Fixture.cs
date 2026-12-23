@@ -36,10 +36,14 @@ namespace MechRunbook.Live {
         [STAThread] static int Main(string[] args) {
             if(args.Length!=1) return 2;
             try {
-                using(server=new LiveServer(args[0],true,Dispatch)) {
+                using(server=new LiveServer(args[0],true,Dispatch,new BootLog())) {
                     Console.WriteLine("ready");
                     new Thread(()=>{Console.ReadLine(); done=true;}){IsBackground=true}.Start();
-                    while(!done) {server.Pump(); Thread.Sleep(2);}
+                    while(!done) {
+                        System.Windows.Forms.Application.DoEvents();
+                        server.Pump();
+                        Thread.Sleep(2);
+                    }
                 }
                 return 0;
             } catch(Exception ex) {Console.Error.WriteLine(ex.Message);return 2;}

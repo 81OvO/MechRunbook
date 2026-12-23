@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.15.0 · 联仿端口与装配编辑修复 / Co-simulation ports and assembly fixes
+
+- 新增可配置的 [Adams Controls 与 Simulink 接口](examples/adams/controls/README.md)和 `adams controls-check`。显式选择输入列表，核对变量名及顺序，离线检查 MSG 中的 PINPUT/0 和求解器错误。通用适配器仅完成离线测试。
+- 修复 SW 插件主线程唤醒、事件解绑、重开后实例选面、换件前文档核验与可选诊断的日志读取。更新后重新获取面键。实测中仍观察到间歇性退出异常。保留外部隔离与严格审计。
+- Added a configurable Adams Controls AEI adapter, Simulink S-Function and offline checks for port order, names, list IDs and solver errors. The generic adapter has only been tested offline.
+- Fixed main-thread dispatch, callback cleanup, face matching across document opens, replacement guards and a diagnostic log race. Refresh face keys after upgrading. Intermittent shutdown failures remain under investigation. External isolation and strict audits remain in force.
+
 ## v0.14.0 · 进程内执行和副本编辑 / In-process execution and copy editing
 
 - `sw live` 通过本地管道将请求排到 SOLIDWORKS 主线程。新增文档事件与缓存失效、按实例选面、分组重建、普通平级装配副本的换件与删建原生配合。保留原有独立宿主和审计入口。

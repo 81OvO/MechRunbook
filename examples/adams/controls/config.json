@@ -1,0 +1,9 @@
+{
+  "model": "cart_axis",
+  "pin": 17,
+  "pout": 0,
+  "step_s": 0.002,
+  "steps": 50,
+  "inputs": [{"id": 31, "name": "Drive"}],
+  "outputs": [{"id": 42, "name": "AxisTravel"}, {"id": 43, "name": "DriveEcho"}]
+}

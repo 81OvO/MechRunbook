@@ -24,7 +24,7 @@ namespace MechRunbook.Live {
         readonly List<D> mates = new List<D>();
         readonly string config;
         readonly D digests;
-        internal string LiveSalt;
+        internal string LiveSalt {get;set;}
         int faceCount;
         internal static object[] Items(object data) {
             return data == null ? new object[0] : (object[])data;
@@ -120,14 +120,26 @@ namespace MechRunbook.Live {
             }
             return d;
         }
-        string Local(string file,string configuration,byte[] bytes) {
+        string Local(string file,string configuration,byte[] bytes,IFace2 face,D row) {
             // Bind copy references to the reviewed input assembly as well as
             // the part. A new output requires a fresh inspection before reuse.
-            string scope=digests==null ? LiveSalt :
-                FileOf(Doc)+"\n"+digests[FileOf(Doc)]+"\n"+digests[file];
-            return CadInput.Local(file,configuration,scope,bytes);
+            if(digests==null)return CadInput.Local(file,configuration,LiveSalt,bytes);
+            string entry=FileOf(Doc);
+            CadInput.Check(bytes!=null && bytes.Length!=0,"Missing native face reference");
+            if((string)row["surface"]=="other") {
+                // Not selectable for a new native mate. Preserve strict opaque
+                // identity for inspection and fail closed on any audit drift.
+                return CadInput.Local(file,configuration,"opaque-v1\n"+entry+"\n"+digests[entry]+"\n"+digests[file],bytes);
+            }
+            Run.Call("GetEdgeCount"); int edges=face.GetEdgeCount();
+            Run.Call("GetLoopCount"); int loops=face.GetLoopCount();
+            return CadFaceKey.Copy(file,configuration,entry,digests[entry],digests[file],row,edges,loops);
         }
         static string Qualified(string instance,string key) { return CadInput.Qualified(instance,key); }
+        internal D RebindCatalog(string file) {
+            Catalog(file);
+            return partData[file];
+        }
         internal void Catalog(string file) {
             if (anchors.ContainsKey(file)) return;
             var doc=Parts[file];
@@ -145,9 +157,9 @@ namespace MechRunbook.Live {
                     CadInput.Check(++faceCount<=40000,"Document face limit exceeded");
                     Run.Call("GetPersistReference3");
                     var bytes=ext.GetPersistReference3(face) as byte[];
-                    string key=Local(file,configuration,bytes);
-                    table.Add(key,bytes);
                     var row=Geometry(face);
+                    string key=Local(file,configuration,bytes,face,row);
+                    CadFaceKey.Insert(table,key,bytes);
                     row["local"]=key;
                     rows.Add(row);
                     CadInput.Check(rows.Count<=20000,"Part face limit exceeded");
@@ -179,10 +191,13 @@ namespace MechRunbook.Live {
             }
             Run.Call("GetPersistReference3");
             var bytes=ext.GetPersistReference3(local) as byte[];
-            string key=Local(file,Config(part),bytes);
+            var localFace=(IFace2)local;
+            D geometry=digests==null?null:Geometry(localFace);
+            string key=Local(file,Config(part),bytes,localFace,geometry);
             Catalog(file);
             var table=anchors[file];
             if (!table.ContainsKey(key)) {
+                CadInput.Check(digests==null || (string)geometry["surface"]=="other","Mapped face geometry differs from the part catalog");
                 var matches=table.Where(pair=>ext.IsSamePersistentID(pair.Value,bytes)==1).Take(2).ToArray();
                 CadInput.Check(matches.Length==1,"Unresolved or ambiguous face");
                 key=matches[0].Key;
@@ -205,7 +220,11 @@ namespace MechRunbook.Live {
             string file=FileFor(instance);
             Catalog(file);
             var targets=anchors[file].Where(t=>Qualified(instance,t.Key)==key).Take(2).ToArray();
-            CadInput.Check(targets.Length==1,"Face missing or ambiguous on "+instance);
+            if(targets.Length!=1) {
+                Run.Result["face_mismatch"]=new D{{"catalog_faces",anchors[file].Count},{"matches",targets.Length},
+                    {"identity",digests==null?"live":"copy-face-v2"},{"requested_prefix",key.Substring(0,12)}};
+                throw new InvalidDataException("Face missing or ambiguous on "+instance);
+            }
             var ext=(IModelDocExtension)Parts[file].Extension;
             int status;
             Run.Call("GetObjectByPersistReference3");

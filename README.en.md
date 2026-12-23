@@ -4,7 +4,7 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.14.0 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**0.15.0 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
 
 ## Try it offline
 
@@ -24,7 +24,13 @@ The [sample](examples/compare-pass.json) compares measurements in mm against ref
 
 [`sw live`](examples/sw/live/README.md) connects to a dedicated C# add-in over a local named pipe. Query the active part or assembly, check face selections by occurrence, or inspect a flat assembly in an isolated copy. Edits can replace a part, remove mates and add native mates in order. The saved assembly uses native SOLIDWORKS features. The add-in is an authoring tool.
 
-Start with `python -B -m mechrunbook sw tools` and the [offline Windows build and IPC test](native/addin/IPC.md). Real use requires a separately authorized, exclusive session. Use `sw live-compare` to review matched add-in and external COM runs offline. This release has passed compilation and offline checks only. Runtime performance and manual dragging after reopening without the add-in remain unverified.
+Start with `python -B -m mechrunbook sw tools` and the [offline Windows build and IPC test](native/addin/IPC.md). Real use requires a separately authorized, exclusive session. Use `sw live-compare` to review matched add-in and external COM runs offline. Run `inspect` again to refresh face keys after upgrading. Test builds on 2023 SP5 exercised native mate edits, same-geometry replacement and paired timing. A separate session without the add-in used the native drag API to move a four-bar assembly, save it and reopen it. **SOLIDWORKS can still fail during shutdown.** Manual dragging, replacement with different geometry, general speedups and 2024 SP4 remain unverified.
+
+## Connect Adams Controls to Simulink
+
+The [AEI adapter and synthetic example](examples/adams/controls/README.md) use a Level-2 MATLAB S-Function. Run `adams controls-check MODEL.adm CONFIG.json` to check names, IDs and port order. Supply the PINPUT list ID declared by the model. Add `--msg RUN.msg` after a run to catch solver errors even if MATLAB exited successfully.
+
+Explicit selection of the correct input list cleared a PINPUT/0 error in a separate Adams 2020 and MATLAB R2024b case. The configurable adapter in this release has only been checked offline. Live use requires compatible, licensed software. Vendor components are excluded.
 
 ## Infer mates from motion targets
 

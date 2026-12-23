@@ -9,7 +9,7 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
-| 查询实际特征、按实例选面，或编辑已有普通装配的副本 | 先读[专属会话约定](../../../examples/sw/live/README.md)。获准后用 `sw live` 的 query 和 select 核对活动模型。空会话中用 inspect 识别副本，再用 batch 或 edit 删建原生配合或换件。原件只读。超时、退出或结果不明时停下并保留记录 |
+| 查询实际特征、按实例选面，或编辑已有普通装配的副本 | 先读[专属会话约定](../../../examples/sw/live/README.md)。获准后用 `sw live` 的 query 和 select 核对活动模型。空会话中升级后重新用 inspect 识别副本和面键，再用 batch 或 edit 删建原生配合或换件。原件只读。超时、退出或结果不明时停下并保留记录 |
 | 对比插件和外部 COM 耗时 | 用 `sw live-compare --pair` 离线核对同一会话的两份请求和对应回执。提交实机请求须另有授权。分别报告总耗时、操作耗时、重建和调用次数。不得根据模拟数据推断提速 |
 | 给定初始位姿和运动要求，缺少关节表 | 读[自动规划说明](../../../examples/sw/mates/planner/README.md)。用 `sw mate-plan`，先检查几何和各输入的独立响应，含应静止的通道。有歧义时按设计给出显式规则 |
 | 草稿中有未知配合故障 | 用 `sw mate-autofix` 比对故障、补丁和目标响应。按[双输入示例](../../../examples/sw/mates/independent_axes/README.md)复验。报告搜索边界，保留旧模型 |
@@ -28,6 +28,10 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 | 确实需要一次完成给定的多例验收 | `run examples/batch.json --out work/b1` |
 
 示例路径仅演示调用。实际调用采用当前任务的输入、单位、工况和约束。可用 `-` 从标准输入传入一个 JSON。复用文件时保留其相邻数据和相对路径。曲线留在文件中，优先从标准输出的结构化摘要读取结论和证据位置。
+
+## Adams Controls 与 Simulink
+
+先读[端口配置和接口约定](../../../examples/adams/controls/README.md)。`adams controls-check MODEL.adm CONFIG.json` 只核对声明。PINPUT 列表号和 VARIABLE 编号分别读取。另获授权的真实联仿完成后加 `--msg RUN.msg` 检查错误与结束标记。用同一作业的输入、回传力、REQ、时序和两端退出证据核验。仅有 OK、完成曲线或退出码 0 都不足以放行。禁止复用仍在执行的进程或自动重发结果未知的调用。
 
 ## Adams 与 Python
 

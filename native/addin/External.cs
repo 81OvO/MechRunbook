@@ -70,10 +70,8 @@ namespace MechRunbook.Live {
                 try {
                     LiveWire.Check(app.StartupProcessCompleted && app.GetDocumentCount()==0 && !app.CommandInProgress);
                     Func<bool> expired=()=>req.Expired() || proc.HasExited || !pipe.IsConnected;
-                    using(var cad=new CadSession(app,false)) {
-                        result=req.Op=="batch" ? cad.Execute(req.Op,req.Body,expired) :
-                            new CopyEngine(app,cad).Execute(req.Op,req.Body,expired);
-                    }
+                    using(var cad=new CadSession(app))
+                        result=cad.Execute(req.Op,req.Body,expired);
                     LiveWire.Exclusive(pid);
                     LiveWire.Check(!result.ContainsKey("cleanup_error") && app.GetDocumentCount()==0 && LiveWire.SameProcess(proc,session) && !expired());
                 } finally {Drop(app);}
@@ -86,8 +84,10 @@ namespace MechRunbook.Live {
                 return LiveWire.Encode(reply);
             }
         }
-        [STAThread] static int Main() {
+        [STAThread] static int Main(string[] args) {
             try {
+                // Never run a private-desktop invocation as an ordinary ROT request.
+                LiveWire.Check(args.Length==0 && Environment.GetEnvironmentVariable("MECHRUNBOOK_EXTERNAL_LAB")==null);
                 var input=Console.OpenStandardInput();
                 byte[] raw=new byte[LiveWire.MaxRequest+1];
                 int size=0,n;

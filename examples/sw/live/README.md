@@ -1,6 +1,8 @@
 # 从普通装配到隔离副本
 
-以下入口可以独立使用。插件负责制作，装配里采用 SOLIDWORKS 原生配合。当前验证覆盖接口编译、无 CAD 进程间通信、缓存与文件操作规则。尚未在 SOLIDWORKS 内加载本版本。
+插件在专用会话中制作副本，装配使用 SOLIDWORKS 原生配合。升级到 0.15.0 后，请先对实际输入重新执行 `inspect`，再按新面键生成并审核 `batch` 或 `edit` 请求。活动文档的临时选面使用本次 `query` 取得的令牌和面键。
+
+**现场证据有明确边界。** 早期受控试验曾完成查询、选面、配合变更和换件后的静态重开，也有未加载本插件的独立进程完成程序驱动的原生拖动、保存和重开。两类试验都出现过间歇性退出异常。历史观测不能证明人工鼠标操作或任意装配的联动。0.15.0 仅复核了离线构建、通信、缓存和副本规则，未进行本版 SOLIDWORKS 现场验收，未核实 2024 SP4。
 
 [编译、部署条件与通信](../../../native/addin/IPC.md) · [文档和选面](../../../native/addin/CAD.md) · [副本操作](../../../native/addin/COPY.md) · [配对请求生成器](pairs.py)
 
@@ -13,9 +15,11 @@ python -B -m mechrunbook sw tools
 python -B -m unittest discover -s tests -p test_live_ipc.py -v
 python -B -m unittest discover -s tests -p test_paired_review.py -v
 .\native\addin\CadCheck.ps1 -Out .\work\contract-check
+.\native\addin\offline\RebindTest.ps1 -Out .\work\rebind-check
+.\native\addin\offline\Offline.ps1 -Out .\work\drain-check
 ~~~
 
-第一组测试用独立进程收发真实命名管道消息。第二组只比较合成回执。最后一条用占位文件检查实例面键、重建调度和副本提交。编译正式插件时指定目标安装的接口库，按[编译说明](../../../native/addin/IPC.md)运行。上述测试不安装或注册插件。
+第一组测试用独立进程收发真实命名管道消息。第二组只比较合成回执。后三条依次检查实例面键、重建调度和副本提交，换件时的文档归属与只读判据，以及默认关闭的终结器诊断。诊断测试使用本地短路径，在新输出目录下给合成日志设置当前用户独占权限。编译正式插件时指定目标安装的接口库，按[编译说明](../../../native/addin/IPC.md)运行。上述测试不安装或注册插件。
 
 ## 选择正确的请求
 
@@ -33,7 +37,7 @@ python -B -m unittest discover -s tests -p test_paired_review.py -v
 
 ## 同负载计时对照
 
-比较目标是同一会话内的进程内执行与跨进程 COM 调用。两路使用相同的 C# 副本代码。对照程序需要该会话的独占使用权。旧外部宿主仍有单独的从启动到退出流程，以下数字不覆盖那段时间。
+比较目标是同一会话内的进程内执行与跨进程 COM 调用。两路使用相同的 C# 副本代码。对照程序需要该会话的独占使用权。普通对照程序与私有桌面专用程序需要[不同的部署条件](../../../native/addin/IPC.md)。旧外部宿主的启动和退出流程单独计时。
 
 **准备。** 从一份已核对的 `inspect`、`batch` 或 `edit` 请求出发。离线生成两对独立的请求，每个请求只改变 `body.out`。将 `$request` 设为请求路径。脚本不会连接会话，也不替你批准各份请求。
 

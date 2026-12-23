@@ -15,6 +15,10 @@
 
 可以把任意示例 JSON 交给 `build` 或 `run`，也可以用 `-` 从标准输入读取。每次写入均需新目录。`run` 只从参数重建，不能执行已有的 ADM、ACF 或任意脚本。`read` 和 `check` 只读取已保留的整套结果。示例公差用于复现采样对照，工程验收公差由使用者给出。
 
+## 联仿检查
+
+[Controls 和 Simulink 适配器](controls/README.md)使用独立的配置和本机授权软件。离线入口 `python -m mechrunbook adams controls-check MODEL.adm CONFIG.json [--msg RUN.msg]` 对应 Python 的 `adams.controls_check(model, config, msg=None)`。下文的独立求解安装范围仅适用于 `adams run`。
+
 ## 模型与输出
 
 - 一个案例输入 `id`、`mechanism`、`parameters`、`period_s` 和 `steps`。长度可用 um、mm、cm、m。周期取 0.001 到 86400 秒，步数为 4 到 36000 的整数。计算单圈，首尾均采样。每个参数为物理量，禁止额外偏置和判定阈值。

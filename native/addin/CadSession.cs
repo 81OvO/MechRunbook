@@ -9,22 +9,23 @@ namespace MechRunbook.Live {
     internal sealed class CadSession : IDisposable {
         readonly SldWorks app;
         readonly int thread;
-        readonly bool subscribe;
         readonly CadCache cache = new CadCache();
-        readonly List<Action> detach = new List<Action>();
+        readonly List<EventBinding> detach = new List<EventBinding>();
+        readonly BootLog log;
+        readonly EventBinding application;
+        bool eventError;
         D model;
         string salt;
         bool disposed;
 
-        internal CadSession(SldWorks app) : this(app,true) {}
-        internal CadSession(SldWorks app,bool subscribe) {
+        internal CadSession(SldWorks app,BootLog trace,Func<int> idle) {
             this.app=app;
-            this.subscribe=subscribe;
+            log=trace;
             thread=Thread.CurrentThread.ManagedThreadId;
-            if (subscribe) app.ActiveDocChangeNotify+=Invalidate;
+            application=new EventBinding(app,"app",log,Invalidate,idle,null);
         }
         internal void ThreadCheck() {
-            CadInput.Check(!disposed && Thread.CurrentThread.ManagedThreadId==thread,"Wrong CAD thread or disconnected session");
+            CadInput.Check(!disposed && !eventError && Thread.CurrentThread.ManagedThreadId==thread,"Wrong CAD thread or disconnected session");
         }
         internal int Invalidate() {
             cache.Drop();
@@ -32,50 +33,26 @@ namespace MechRunbook.Live {
             salt=null;
             return 0;
         }
+        void Destroyed(EventBinding binding) {
+            detach.Remove(binding);
+            try { binding.Dispose(); } catch { eventError=true; }
+        }
         void Unwatch() {
-            foreach (var remove in detach) {
-                // A destroyed COM source may already have dropped the connection.
-                try { remove(); }
-                catch (System.Runtime.InteropServices.COMException) {}
-                catch (System.Runtime.InteropServices.InvalidComObjectException) {}
-            }
-            detach.Clear();
+            foreach(var item in detach.ToArray()) Destroyed(item);
+            if(eventError)throw new InvalidOperationException("Document event disconnect failed");
         }
         void Watch(IModelDoc2 doc) {
-            if (!subscribe) return;
-            if (doc.GetType()==2) {
-                var events=(DAssemblyDocEvents_Event)doc;
-                events.RegenNotify+=Invalidate;
-                detach.Add(delegate { events.RegenNotify-=Invalidate; });
-                events.ModifyNotify+=Invalidate;
-                detach.Add(delegate { events.ModifyNotify-=Invalidate; });
-                events.ActiveConfigChangeNotify+=Invalidate;
-                detach.Add(delegate { events.ActiveConfigChangeNotify-=Invalidate; });
-                events.FileReloadNotify+=Invalidate;
-                detach.Add(delegate { events.FileReloadNotify-=Invalidate; });
-                events.DestroyNotify+=Invalidate;
-                detach.Add(delegate { events.DestroyNotify-=Invalidate; });
-            } else {
-                var events=(DPartDocEvents_Event)doc;
-                events.RegenNotify+=Invalidate;
-                detach.Add(delegate { events.RegenNotify-=Invalidate; });
-                events.ModifyNotify+=Invalidate;
-                detach.Add(delegate { events.ModifyNotify-=Invalidate; });
-                events.ActiveConfigChangeNotify+=Invalidate;
-                detach.Add(delegate { events.ActiveConfigChangeNotify-=Invalidate; });
-                events.FileReloadNotify+=Invalidate;
-                detach.Add(delegate { events.FileReloadNotify-=Invalidate; });
-                events.DestroyNotify+=Invalidate;
-                detach.Add(delegate { events.DestroyNotify-=Invalidate; });
-            }
+            int type=doc.GetType();
+            CadInput.Check(type==1 || type==2,"Unexpected document event source");
+            detach.Add(new EventBinding(doc,type==2?"assembly":"part",log,Invalidate,null,Destroyed));
         }
         public void Dispose() {
             if (disposed) return;
-            ThreadCheck();
+            CadInput.Check(Thread.CurrentThread.ManagedThreadId==thread,"Wrong disconnect thread");
             disposed=true;
             Invalidate();
-            Unwatch();
-            if (subscribe) app.ActiveDocChangeNotify-=Invalidate;
+            try { Unwatch(); }
+            finally { if(application!=null)application.Dispose(); }
         }
         CadModel Current(CadRun run) {
             ThreadCheck();
@@ -89,7 +66,7 @@ namespace MechRunbook.Live {
         void Query(D body,CadRun run) {
             CadInput.Fields(body,"");
             CadModel graph=Current(run);
-            bool hit=subscribe && Hit(graph);
+            bool hit=Hit(graph);
             if (!hit) {
                 Invalidate();
                 Unwatch();
@@ -111,7 +88,7 @@ namespace MechRunbook.Live {
         }
         void Select(D body,CadRun run) {
             var rows=CadInput.Faces(body);
-            CadInput.Check(subscribe,"Live selection requires document event tracking");
+            CadInput.Check(application!=null,"Live selection requires document event tracking");
             var graph=Current(run);
             string token=(string)body["token"];
             CadInput.Check(Hit(graph),"Stale model");
@@ -143,7 +120,7 @@ namespace MechRunbook.Live {
                     else if(op=="select") run.Phase("select",delegate { Select(body,run); });
                     else throw new ArgumentException("Unsupported CAD operation");
                     run.Guard();
-                } catch { Invalidate(); throw; }
+                } catch { Invalidate(); Unwatch(); throw; }
             });
         }
     }

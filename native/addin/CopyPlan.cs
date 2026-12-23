@@ -91,6 +91,12 @@ namespace MechRunbook.Live {
             }
             Verify(run,false);
         }
+        internal bool PartMatches(string name) {
+            CadInput.Check(Files.ContainsKey(name) && name!=Entry,"Expected a planned part");
+            string path=Local(Path.Combine(Folder,name),false);
+            using(var stream=File.OpenRead(path))
+                return stream.Length>0 && CadInput.Sha(stream)==(string)Files[name];
+        }
         internal D Verify(CadRun run,bool modified) {
             var result=new D();
             CadInput.Check(new HashSet<string>(Directory.GetFileSystemEntries(Folder).Select(Path.GetFileName),

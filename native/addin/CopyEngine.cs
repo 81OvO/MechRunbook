@@ -30,7 +30,9 @@ namespace MechRunbook.Live {
                         run.Phase("open",delegate { work.Open(!modify); });
                         run.Phase("inspect",delegate { result=work.Snapshot(modify); });
                         if (modify) {
-                            audit=new CopyChanges(run,work.Graph,work.Rebind,result);
+                            Action<CadModel> prepare=null;
+                            if(plan.Actions.Any(a=>a.Op=="replace"))prepare=work.BeforeReplace;
+                            audit=new CopyChanges(run,work.Graph,prepare,work.Rebind,result);
                             work.Apply(audit);
                             run.Phase("save",work.Save);
                             run.Phase("saved_readback",delegate { audit.Audit(work.Snapshot(true),true); });
@@ -66,8 +68,8 @@ namespace MechRunbook.Live {
             readonly SldWorks app;
             readonly CopyPlan plan;
             readonly CadRun run;
-            readonly Dictionary<string,IModelDoc2> parts = new Dictionary<string,IModelDoc2>();
-            readonly Dictionary<string,IModelDoc2> owned = new Dictionary<string,IModelDoc2>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string,IModelDoc2> parts = new Dictionary<string,IModelDoc2>();
+            Dictionary<string,IModelDoc2> owned = new Dictionary<string,IModelDoc2>(StringComparer.OrdinalIgnoreCase);
             readonly HashSet<string> references=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             IModelDoc2 doc;
             string previous;
@@ -129,27 +131,79 @@ namespace MechRunbook.Live {
                 CadInput.Check(references.SetEquals(graph.States.Values.Select(v=>(string)v["file"])),
                     "Assembly dependency set does not match the component tree");
             }
-            internal void Rebind() {
-                // ReplaceComponents2 can close component windows. Old RCWs must
-                // never be used to identify or select the replacement.
-                run.Guard();
+            D receipt;
+            Dictionary<string,D> baseline;
+            Dictionary<string,string> geometry;
+            int replacement;
+            Dictionary<string,D> Observe(string stage,Dictionary<string,IModelDoc2> prior) {
+                var rows=new List<D>();
+                var observed=new Dictionary<string,D>();
+                receipt[stage]=rows;
+                bool ok=true;
+                foreach(var name in plan.Parts) {
+                    run.Guard();
+                    IModelDoc2 part;
+                    bool present=parts.TryGetValue(name,out part);
+                    var row=new D{{"slot",rows.Count},{"present",present}};
+                    rows.Add(row);
+                    if(!present)continue;
+                    observed.Add(name,row);
+                    try {
+                        row["same_document"]=prior.ContainsKey(name) && ReferenceEquals(prior[name],part);
+                        row["type"]=part.GetType();
+                        row["save_flag"]=part.GetSaveFlag();
+                        row["read_only"]=part.IsOpenedReadOnly();
+                        row["view_only"]=part.IsOpenedViewOnly();
+                        row["configuration_count"]=part.GetConfigurationCount();
+                        row["configuration_sha256"]=CadInput.Sha(CadModel.Config(part));
+                        row["needs_rebuild"]=((IModelDocExtension)part.Extension).NeedsRebuild2;
+                        row["update_stamp"]=part.GetUpdateStamp();
+                    } catch(Exception ex) {row["hresult"]=ex.HResult;ok=false;}
+                }
+                CadInput.Check(ok,"Replacement part observation incomplete");
+                return observed;
+            }
+            internal void BeforeReplace(CadModel model) {
+                // Keep only the most recent bounded diagnostic. Slots are in
+                // ordinal plan.Parts order. No paths, names or configurations.
+                receipt=new D{{"index",replacement++}};
+                run.Result["replacement_audit"]=receipt;
+                baseline=Observe("before",parts);
+                geometry=new Dictionary<string,string>();
+                foreach(var name in plan.Parts) {
+                    run.Guard();
+                    var part=model.RebindCatalog(name);
+                    geometry.Add(name,RebindPolicy.Geometry(part));
+                    RebindPolicy.Verify(baseline[name],baseline[name],part,geometry[name],plan.PartMatches(name));
+                }
+            }
+            internal void Rebind(bool changed) {
+                // Even on a failed native call, first identify every open item
+                // for exact cleanup. No mutation or reopen on failure/expiry.
+                receipt["native_changed"]=changed;
                 run.Call("GetDocuments");
                 var open=CadModel.Items((object)app.GetDocuments()).Cast<IModelDoc2>().ToArray();
-                CadInput.Check(open.Length==app.GetDocumentCount() && open.Contains(doc) &&
-                    open.All(d=>owned.ContainsKey(d.GetPathName())), "Unexpected replacement document");
                 var names=plan.Parts.ToDictionary(k=>Path.Combine(plan.Folder,k),k=>k,StringComparer.OrdinalIgnoreCase);
-                parts.Clear();
-                owned.Clear();
-                owned.Add(plan.AssemblyPath,doc);
-                foreach(var part in open.Where(p=>!ReferenceEquals(p,doc))) {
-                    string path=part.GetPathName(),name=names[path];
-                    owned.Add(path,part);
-                    CadInput.Check(part.GetType()==1 && !part.IsOpenedViewOnly() &&
-                        part.GetConfigurationCount()==1 && !part.GetSaveFlag(), "Replacement part is dirty or invalid");
+                var candidate=RebindPolicy.Claim(open,app.GetDocumentCount(),doc,plan.AssemblyPath,
+                    names.Keys,p=>p.GetPathName(),p=>p.GetType());
+                var current=candidate.Where(p=>!ReferenceEquals(p.Value,doc)).ToDictionary(p=>names[p.Key],p=>p.Value);
+                var prior=parts;
+                owned=candidate;
+                parts=current;
+                receipt["owned_count"]=owned.Count;
+                run.Guard();
+                var post=Observe("after",prior);
+                if(!changed)return;
+                foreach(var pair in post) {
                     run.Guard();
-                    CadInput.Check(part.IsOpenedReadOnly() || (part.SetReadOnlyState(true) && part.IsOpenedReadOnly()),
-                                   "Expected a read-only staged part");
-                    parts.Add(name,part);
+                    var row=pair.Value;
+                    var part=parts[pair.Key];
+                    if(!(bool)row["read_only"]) {
+                        CadInput.Check(!(bool)row["save_flag"] && !(bool)row["view_only"] &&
+                            (int)row["configuration_count"]==1 && part.SetReadOnlyState(true) &&
+                            part.IsOpenedReadOnly(),"Cannot restore read-only replacement part");
+                        row["read_only_restored"]=true;
+                    } else RebindPolicy.Access(baseline[pair.Key],row);
                 }
                 foreach(var pair in names.Where(p=>!parts.ContainsKey(p.Value)))
                     parts.Add(pair.Value,Load(pair.Key,1,true));
@@ -160,6 +214,14 @@ namespace MechRunbook.Live {
                     object active=app.ActivateDoc3(doc.GetTitle(),false,1,ref error);
                     CadInput.Check((error==0 || error==2) && ReferenceEquals(active,doc),"Could not reactivate assembly");
                 }
+                var final=Observe("bound",prior);
+                var model=Graph();
+                foreach(var name in plan.Parts) {
+                    run.Guard();
+                    RebindPolicy.Verify(baseline[name],final[name],model.RebindCatalog(name),
+                        geometry[name],plan.PartMatches(name));
+                }
+                receipt["verified"]=true;
             }
             internal CadModel Graph() {
                 run.Guard();

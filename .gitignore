@@ -17,6 +17,10 @@
 *.msg
 *.res
 *.mat
+*.slx
+*.slxc
+*.mexw64
+slprj/
 *.csv
 *.png
 *.bmp

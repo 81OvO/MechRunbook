@@ -28,7 +28,7 @@ def tools(*, registry=None):
         "tools": {
             "tools": "tools",
             "sw": "sw tools -> instance and geometry search, automatic joint planning and repair, native mate readback, native face mates, planar linkage poses and previews, movable assembly planning, hand-drag checks, preparation, controlled execution and audit",
-            "adams": "adams tools -> planar mechanism models, Adams Solver runs and measured traces",
+            "adams": "adams tools -> planar mechanism models, Adams Solver runs, measured traces and Controls port checks",
             "compare": "compare SERIES -> stdout only, no solver or files required",
             "solve": "solve INPUT --out NEW_DIR -> solved.json",
             "check": "check SOLVED --limits LIMITS --out NEW_DIR -> checked.json",

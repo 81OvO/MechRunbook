@@ -5,6 +5,7 @@ from hashlib import sha256
 from .. import __version__, api, artifacts
 from ..sw.validation import local, new_output, require
 from . import solver
+from .controls import controls_check
 from .evidence import diagnostics, observe
 from .model import ROCKER, SLIDER, decks
 
@@ -16,6 +17,7 @@ def _result(op, status, **kwargs):
 
 def tools():
     return _result("tools", "OK", tools={
+        "controls-check": "adams controls-check MODEL.adm CONFIG.json [--msg RUN.msg] (offline port and MSG inspection)",
         "probe": "adams probe (local launcher metadata, no license checkout)",
         "build": "adams build CASE --out NEW_DIR (ADM and ACF only)",
         "run": "adams run CASE --out NEW_DIR (generate internally, invoke licensed Solver)",
@@ -26,11 +28,11 @@ def tools():
         "period_s": [0.001, 86400], "steps": [4, 36000], "length_units": ["um","mm","cm","m"],
         "run": "Windows, trusted fixed-disk Program Files/MSC.Software/Adams Modeler/2024_1_1, "
                "matching launcher, license, fresh local ASCII directory without spaces",
-        "scope": "planar kinematics only, pin-ended link modeled as constant distance",
+        "scope": "standalone run: planar kinematics only, pin-ended link modeled as constant distance",
         "output": "observations.csv, phase_deg and observed_mm (inward) or observed_deg (upper rocker)",
         "precision": "six significant decimal digits in Adams R3 request fields",
         "evidence": "local integrity checks, not authenticated provenance. Keep solver logs private.",
-    }, exit_codes={"0": "OK, PREPARED, SOLVED or PASS", "1": "FAIL", "2": "ERROR"})
+    }, exit_codes={"0": "OK, PREPARED, SOLVED or PASS", "1": "FAIL", "2": "ERROR", "3": "UNVERIFIED"})
 
 
 def check(folder, tolerance, *, out=None):

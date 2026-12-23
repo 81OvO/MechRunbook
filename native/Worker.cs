@@ -14,6 +14,8 @@ namespace MechRunbook.Native {
     public sealed class SwWorker {
         readonly ISldWorks app;
         readonly Process owner;
+        readonly SwRelease release;
+        readonly DateTime ownerStart;
         readonly Action guard;
         readonly Job job;
         readonly string folder;
@@ -22,6 +24,10 @@ namespace MechRunbook.Native {
 
         SwWorker(ISldWorks application,Process process,Action safety, Job request,string output){
             app=application;owner=process;guard=safety;job=request;folder=output;
+            guard();
+            Job.Need(!owner.HasExited && app.GetProcessID()==owner.Id,"worker owner mismatch");
+            ownerStart=owner.StartTime;
+            release=SwRelease.Read(owner.MainModule.FileName);
         }
         [DllImport("kernel32.dll",EntryPoint="CreateDirectoryW",CharSet=CharSet.Unicode,ExactSpelling=true,SetLastError=true)]
         static extern bool Mkdir(string dir,IntPtr unused);
@@ -84,8 +90,9 @@ namespace MechRunbook.Native {
         }
         void Own(){
             guard();
-            Job.Need(!owner.HasExited && app.GetProcessID()==owner.Id && app.StartupProcessCompleted &&
-                app.RevisionNumber()=="31.5.0","session identity, readiness or revision changed");
+            Job.Need(!owner.HasExited && owner.StartTime==ownerStart && app.GetProcessID()==owner.Id &&
+                app.StartupProcessCompleted,"session identity or readiness changed");
+            release.VerifyRevision(app.RevisionNumber());
         }
         void Empty(){
             Own();

@@ -15,6 +15,13 @@ import time
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+# Also support runpy callers whose working directory is outside this checkout.
+sys.path.insert(0, str(ROOT))
+try:
+    from mechrunbook.sw.environment import APP_HELP, application
+finally:
+    sys.path.pop(0)
+
 PREFS = {"Units Type","Angle Units","Interval for AutoSave","EnableBackups","Backup Copies",
          "Backup to original path","Backup directory","Open Documents On Startup","DoNotSaveReadOnlyDocs",
          "Active Color Scheme Name","Maximize Documents On Open","Color Theme ID","Time Units"}
@@ -29,12 +36,13 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def snapshot():
+def snapshot(year):
+    need(type(year) is int and 1000<=year<=9999, "missing settings year")
     import winreg
     result = {}
     for section in ("AddInsStartup","General","Colors","Feature Colors"):
         addins = section == "AddInsStartup"
-        base = "Software\\SolidWorks\\" + ("" if addins else "SOLIDWORKS 2023\\")
+        base = "Software\\SolidWorks\\" + ("" if addins else f"SOLIDWORKS {year}\\")
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER,base+section) as key:
             children, entries, _ = winreg.QueryInfoKey(key)
             values = {}
@@ -61,13 +69,16 @@ def now():
     return datetime.now(timezone.utc)
 
 
-def query(start,pid=0):
+def query(start,pid=0,*,year):
+    need(type(year) is int and 1000<=year<=9999, "missing observation year")
     ps = Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
     stamp = start.strftime("%Y-%m-%dT%H:%M:%S.%f")+"0+00:00"
     proc = subprocess.run([ps,"-NoProfile","-NonInteractive","-File",HERE/"Observe.ps1","-Since",stamp,
-                           "-OwnerPID",str(pid)], stdin=subprocess.DEVNULL,capture_output=True,timeout=40)
+                           "-OwnerPID",str(pid),"-ReleaseYear",str(year)], stdin=subprocess.DEVNULL,capture_output=True,timeout=40)
     need(proc.returncode==0 and not proc.stderr,"cannot verify event logs or process list")
-    return json.loads(proc.stdout)
+    observed = json.loads(proc.stdout)
+    need(type(observed.get("year")) is int and observed["year"]==year, "event monitor year mismatch")
+    return observed
 
 
 def save(path, value):
@@ -106,17 +117,19 @@ def controlled(a):
     job = a.job.absolute()
     validated, v = cli("validate",job,"--validator",a.validator.absolute())
     need(validated==0 and v["job_sha256"]==a.sha256 and v["status"]=="VALIDATED","job review required")
+    app_info = application(a.app)
+    year = app_info["year"]
     hashes = {}
     for name in ("app","lab","validator","template"):
         file = getattr(a,name)
         if file is not None:
             hashes[name] = digest(file.read_bytes())
-    baseline = snapshot()
+    baseline = snapshot(year)
     start = now()-timedelta(seconds=2)
-    first = query(start)
+    first = query(start,year=year)
     need(first["cad_pids"]==[] and first["hits"]==[], "existing SW session or recent fault")
     info = dict(schema=1,job_sha256=a.sha256,job_operation=v["job_operation"],hashes=hashes,
-                settings_before=baseline,preflight=first,engineering_release=False)
+                settings_before=baseline,preflight=first,application=app_info,engineering_release=False)
     if not a.approved_local:
         return 0,dict(info,status="PREFLIGHT_ONLY",cad_started=False)
     need(a.out is not None,"fresh session directory required")
@@ -147,15 +160,20 @@ def controlled(a):
             if type(data) is dict and type(data.get("sw_pid")) is int and data["sw_pid"]>0:
                 owner = data["sw_pid"]
                 break
-        observed = query(start,owner)
-        after = snapshot()
+        observed = query(start,owner,year=year)
+        after = snapshot(year)
+        try:
+            observed_app = application(a.app)
+        except (OSError, ValueError):
+            observed_app = None  # Keep the observation, never certify an unidentified executable.
         watching = (datetime.fromisoformat(observed["through"])-finish).total_seconds()
         clean = not observed["hits"] and not observed["cad_pids"] and watching>=16
         event = dict(schema=1,host_exit=code,host_returned=finish.isoformat(),extra_seconds=watching,
-                     sw_pid=owner,logs=observed,settings_after=after,selected_unchanged=baseline==after,
-                     events_clean=clean,engineering_release=False)
+                     sw_pid=owner,logs=observed,application=observed_app,settings_after=after,
+                     selected_unchanged=baseline==after if app_info==observed_app else None,
+                     events_clean=clean if app_info==observed_app else None,engineering_release=False)
         save(dest/"after.json",event)
-    if not clean or baseline!=after or code not in (1,3) or owner<=0:
+    if app_info!=observed_app or not clean or baseline!=after or code not in (1,3) or owner<=0:
         if results.is_dir():
             _,report = cli("audit",job,"--results",results)
             save(dest/"audit.json",report)
@@ -178,7 +196,7 @@ def controlled(a):
 if __name__=="__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("job","validator","lab","app","template","out"):
-        p.add_argument("--"+name,type=Path,required=name not in ("template","out"))
+        p.add_argument("--"+name,type=Path,required=name not in ("template","out"),help=APP_HELP if name=="app" else None)
     p.add_argument("--sha256",required=True)
     p.add_argument("--approved-local",action="store_true",help="authorized single local CAD operation")
     try:

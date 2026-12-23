@@ -2,6 +2,23 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.8.0 · 选择 SOLIDWORKS 安装
+
+推荐 SOLIDWORKS 2023 SP5 和 2024 SP4。使用其他正式版本时，构建程序会尝试编译实际所需的接口，并保留会话身份、独占和文件检查。可以先运行以下只读命令。第二条只在已设置目标程序路径时使用。
+
+~~~powershell
+python -B -m mechrunbook sw probe
+python -B -m mechrunbook sw probe --app "$env:SW_EXE"
+~~~
+
+多版本并存时，先确认 `app`、`file_version` 和 `interop_version`。优先选同一安装下的程序、接口库和模板，按[原生构建说明](native/README.md)重新编译。安装探测不启动客户端，`recommended` 表示推荐版本，`metadata_match` 仅比较程序和接口库的年版、服务包。可查看 `exact_version_match` 判断完整版本号是否一致。缺少版本信息时，检查文件属性和注册信息。
+
+可用 [Test-SwBuild.ps1](native/Test-SwBuild.ps1) 对指定安装做五项构建和四杆离线校验。脚本只读本地安装，不启动 CAD。
+
+本版通过 2023 SP5 接口库构建。2024 SP4 已核对部分接口文档和模拟版本元数据，仍需目标安装编译及实测。若原生接口缺失、运行时身份改变或无法读取目标安装的设置，保留错误，停止本次操作。
+
+基于 0.7.0 的后续四杆试验在 2023 SP5 专属视口中实测正转 369.14°、反转 369.08°。在 147.58° 另存，重开后可继续拖到 92.35°。关闭时出现 0xC0000374，整体验收为 ERROR/2。历史记录的 0xC0000005 属于其他试验。普通用户手拖、连续全程干涉和其他机构的实机结果待验证。以下各版本段落记录当时结果。
+
 ## 0.7.0 · 用原生配合建立和修改机构
 
 从[单项配合与四个装配示例](examples/sw/mates/README.md)开始。Agent 可给同一份 SLDPRT 分配多个实例，按局部孔轴线和有向平面为每一对实例指定 Mate。可逐项组合、检查可选面和初始自由度。独占[原生宿主](native/mates/README.md)负责实际插入零件、创建配合、重建、保存 SLDASM 和异地重开。初始定位只在插入阶段设置，保存后应由客户端配合求解器维持机构运动。
@@ -64,7 +81,7 @@ $ex = '.\examples\sw\mates'
 .\MechRunbook.ps1 sw motion-plan .\examples\sw\motion\rack.json
 ~~~
 
-**0.3.0 增加 [Adams 求解与 Python 交叉校核](examples/adams/README.md)，接通 [SolidWorks 命令组](examples/sw/README.md)与[原生组件](native/README.md)。** 核心使用 Python 3.12 标准库。只要机构运动和解析校核时可以直接用 Python。需要外部求解时可选 Adams Modeler 2024.1.1。原生建模与装配操作面向 SolidWorks 2023 SP5，需本地授权安装。MATLAB 不是运行依赖。
+**0.3.0 增加 [Adams 求解与 Python 交叉校核](examples/adams/README.md)，接通 [SolidWorks 命令组](examples/sw/README.md)与[原生组件](native/README.md)。** 核心使用 Python 3.12 标准库。只要机构运动和解析校核时可以直接用 Python。需要外部求解时可选 Adams Modeler 2024.1.1。原生建模与装配操作需本地授权安装。MATLAB 不是运行依赖。
 
 **实测边界**　两种机构的 Adams 平面运动学已在本地实算。保留早期单件退出异常和首次装配制件失败的记录。0.6.0 四杆复测时软件正常退出。0.7.0 副本试验发生新的退出异常。其他配合类型、导入件、手拖和全行程干涉仍需实测。不得自动重试、接管用户会话，或把保存成功当作整次执行成功。
 

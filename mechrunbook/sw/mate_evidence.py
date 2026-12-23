@@ -4,6 +4,7 @@ from datetime import datetime
 from math import isclose
 
 from ..units import finite
+from .environment import describe_version
 from .files import _stream
 from .mate_host import _read_doc
 from .mates import _digest, _result, mate_resolve
@@ -18,12 +19,30 @@ def _stamp(value):
     return t
 
 
+def _edition(before, after):
+    start, end = before.get("preflight",{}), after.get("logs",{})
+    require(type(start) is dict and type(end) is dict, "invalid event monitor receipts")
+    if "application" not in before and "application" not in after and "year" not in start and "year" not in end:
+        return  # Legacy reports did not identify the monitored edition.
+    app = before.get("application")
+    require(type(app) is dict and type(after.get("application")) is dict, "missing application version")
+    info = describe_version(app.get("file_version"))
+    require(info["year"] is not None, "unknown settings year")
+    # Recommendations can change between review and capture.
+    for key in ("file_version", "year", "service_pack"):
+        for record in (app, after["application"]):
+            _expect(record, **{key:info[key]})
+    _expect(start, year=info["year"])
+    _expect(end, year=info["year"])
+
+
 def _monitor(root, digest, worker, code, environment, dof):
     before = _read_doc(root/"before.json")
     after = _read_doc(root/"after.json")
     _expect(before, job_sha256=digest, environment=environment, expect_dof=dof)
     _expect(after, host_exit=code, sw_pid=worker["sw_pid"])
     require(type(worker["sw_pid"]) is int and worker["sw_pid"]>0, "missing process identity")
+    _edition(before,after)
     b, a = before["preflight"], after["logs"]
     for entry in (b,a):
         _expect(entry, hits=[], cad_pids=[])
@@ -123,11 +142,15 @@ def review(path, spec, digest, root):
             if (b0.get("job_sha256")==digest and type(failure.get("sw_pid")) is int and failure["sw_pid"]>0
                     and b1.get("sw_pid")==failure["sw_pid"]
                     and type(logs) is dict):
+                try:
+                    _edition(b0,b1)
+                except ValueError:
+                    logs = {}
                 if type(logs.get("hits")) is list:
                     failure["event_hits"]=len(logs["hits"])
                 if type(logs.get("cad_pids")) is list:
                     failure["post_session_pids"]=logs["cad_pids"]
-                if (type(b0.get("settings_before")) is dict and type(b1.get("settings_after")) is dict
+                if (logs and type(b0.get("settings_before")) is dict and type(b1.get("settings_after")) is dict
                         and set(b0["settings_before"])=={"AddInsStartup","General","Colors","Feature Colors"}):
                     try:
                         for data in (b0["settings_before"],b1["settings_after"]):

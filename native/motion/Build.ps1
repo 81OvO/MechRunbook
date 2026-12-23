@@ -8,12 +8,8 @@ $ErrorActionPreference = 'Stop'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not $SimulatorOnly) {
     if (-not $Interop) {throw 'Specify -Interop or -SimulatorOnly'}
-    $sdk = Get-Item -LiteralPath $Interop
-    $v = $sdk.VersionInfo
-    if ($sdk.Name -ne 'SolidWorks.Interop.sldworks.dll' -or $v.FileMajorPart -ne 31 -or
-        $v.FileMinorPart -ne 5 -or $v.FileBuildPart -ne 0 -or $v.IsPreRelease) {
-        throw 'Requires SOLIDWORKS 2023 SP5 interop'
-    }
+    . (Join-Path $PSScriptRoot '..\SwCompatibility.ps1')
+    $sdk=Get-SwReleaseInterop -Path $Interop
 }
 if (Test-Path -LiteralPath $Out) {throw 'Choose a fresh build directory'}
 $target = (New-Item -ItemType Directory -Path $Out).FullName

@@ -10,6 +10,7 @@ from .. import __version__
 from ..artifacts import _read, decode
 from ..units import finite
 from .files import _stream, validate_assembly, MAX_BYTES
+from .environment import APP_HELP
 from .geometry import plate
 from .validation import fields, local, new_output, require
 
@@ -34,7 +35,7 @@ def register(sub):
     mode.add_argument("--controlled-local", action="store_true",
                       help="requires explicit local risk approval, exclusive use and independent monitoring")
     execute.add_argument("--sha256", required=True, help="previously reviewed lowercase job SHA-256")
-    execute.add_argument("--app", required=True, help="approved local SLDWORKS.exe, 2023 SP5")
+    execute.add_argument("--app", required=True, help=APP_HELP)
     execute.add_argument("--template", help="trusted blank .prtdot for part only")
     audit_cmd = command("audit", "Recheck one native evidence bundle offline. Never releases engineering")
     audit_cmd.add_argument("--results", required=True, help="lab directory with success or failure receipts")

@@ -4,7 +4,7 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.7.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**0.8.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
 
 ## 第一次运行
 
@@ -64,9 +64,10 @@ python -B -m mechrunbook run examples/batch.json --out work/demo
 
 | 能力 | 已验证 | 仍需注意 |
 | --- | --- | --- |
-| Python 核心 | Python 3.12 下 176 项单元测试通过 | `PASS` 仅覆盖输入中指定的判据 |
+| Python 核心 | Python 3.12 离线单元测试通过 | `PASS` 仅覆盖输入中指定的判据 |
 | Adams 2024.1.1 | 两种平面机构共 722 个采样点完成实算与交叉复核 | 实际调用求解器需要本地安装和授权 |
-| SOLIDWORKS 2023 SP5 | 验收构建对四杆副本换了一处端面配合，保存并异地重开，四实例、七配合。专属视口观察到部分联动 | **现场 ERROR/2**。第三段偏差 55.26°，随后退出时发生访问冲突。已停测。普通客户端手拖和全行程待验，齿轮、滑台、轴轮仅做离线检查 |
+| SOLIDWORKS 版本 | 推荐 2023 SP5 和 2024 SP4，可指定其他正式版本。先用 `sw probe` 检查安装，再做[离线构建](native/README.md) | 本版使用 2023 SP5 接口库编译。2024 SP4 未在目标安装编译或实测 |
+| 四杆机构 | 基于 0.7.0 的独立验收构建在 2023 SP5 上测得正反转各超过一圈，另存后重开可继续拖动 | **现场 ERROR/2**。应用关闭时出现堆损坏。普通用户手拖、全程干涉及其他三种机构的实机结果待验证 |
 
 原生作业涉及本机工程软件。运行前阅读[原生组件说明](native/README.md)和[装配宿主说明](native/mates/README.md)。曾出现退出异常和清理超时，遇到异常请停止并保留记录，勿自动重试。仓库不附带商业软件、商业授权文件或私有模型。
 

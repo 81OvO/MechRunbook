@@ -8,6 +8,7 @@ import runpy
 import time
 
 from ..artifacts import _read, decode
+from .environment import APP_HELP
 from .files import _stream
 from .mates import mate_list, _result
 from .native import _expect, _file, _invoke, _inventory, _schema
@@ -37,7 +38,7 @@ def register(sub):
         mode.add_argument("--approved-local", action="store_true", help="explicitly authorized one-time local run")
         mode.add_argument("--isolated-vm", action="store_true", help="explicitly authorized disposable VM")
         for item in ("app", "lab", "assembly-template", "part-template", "sha256", "out"):
-            p.add_argument("--"+item, required=item != "part-template")
+            p.add_argument("--"+item, required=item != "part-template", help=APP_HELP if item=="app" else None)
 
 
 def _job(job):
@@ -137,13 +138,15 @@ def mate_execute(job, validator, *, lab, app, assembly_template, sha256, out, ex
         opts += ["--part-template",files["part_template"]]
     hashes = {name:_stream(file,1<<32)[0] for name,file in files.items()}
     monitor = runpy.run_path(str(Path(__file__).resolve().parents[2]/"examples/sw/controlled.py"))
-    baseline = monitor["snapshot"]()
+    app_info = monitor["application"](files["app"])
+    year = app_info["year"]
+    baseline = monitor["snapshot"](year)
     start = monitor["now"]()-timedelta(seconds=2)
-    first = monitor["query"](start)
+    first = monitor["query"](start, year=year)
     require(not first["hits"] and not first["cad_pids"], "existing session or recent incident")
     dest.mkdir()
     _store(dest/"before.json", dict(schema=1, job_sha256=digest, preflight=first, settings_before=baseline,
-                                   hashes=hashes, environment=environment, expect_dof=expect_dof))
+                                   hashes=hashes, application=app_info, environment=environment, expect_dof=expect_dof))
     code, pid = 2, 0
     try:
         code, receipt = _invoke(files["lab"], "MateLab.exe", *opts, timeout=360)
@@ -158,10 +161,15 @@ def mate_execute(job, validator, *, lab, app, assembly_template, sha256, out, ex
             if (dest/"lab"/name).is_file():
                 pid = _read_doc(dest/"lab"/name).get("sw_pid") or 0
                 break
-        logs = monitor["query"](start, pid)
-        after = monitor["snapshot"]()
+        logs = monitor["query"](start, pid, year=year)
+        after = monitor["snapshot"](year)
+        try:
+            observed_app = monitor["application"](files["app"])
+        except (OSError, ValueError):
+            observed_app = None  # Preserve logs, then reject the incomplete version check.
         _store(dest/"after.json", dict(schema=1, host_exit=code, sw_pid=pid, logs=logs,
-                                       host_returned=finish.isoformat(), settings_after=after))
+                                       host_returned=finish.isoformat(), settings_after=after, application=observed_app))
+        require(app_info==observed_app, "selected SLDWORKS.exe version changed during monitoring")
     result = mate_audit(path, dest)
     require(result["job_sha256"]==digest and (code,result["status"]) in
             ((1,"INTERFERENCE"),(3,"UNVERIFIED"),(2,"ERROR")), "job or session result changed")

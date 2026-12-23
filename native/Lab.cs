@@ -71,6 +71,7 @@ namespace MechRunbook.Native {
             }
         }
         readonly string jobPath,exe,destination,approved,template,environment;
+        readonly SwRelease release;
 #if MATES
         readonly Recipe input;
         readonly string partTemplate;
@@ -118,11 +119,7 @@ namespace MechRunbook.Native {
                 foreach(string file in input.Files.Keys)CheckNativeFile(Path.Combine(input.Source,"model",file));
             }
 #endif
-            Job.Regular(exe,false);
-            var v=FileVersionInfo.GetVersionInfo(exe);
-            Job.Need(Path.GetFileName(exe).ToLowerInvariant()=="sldworks.exe" && v.FileMajorPart==31 &&
-                v.FileMinorPart==5 && v.FileBuildPart==0 && !v.IsPreRelease && v.CompanyName!=null &&
-                v.CompanyName.EndsWith("SolidWorks Corporation",StringComparison.OrdinalIgnoreCase),"SW 2023 SP5 executable required");
+            release=SwRelease.Read(exe);
             if(worker)Job.Regular(destination,true);
             else SwWorker.Destination(destination,input.Source);
         }
@@ -226,10 +223,12 @@ namespace MechRunbook.Native {
                     stage="identity";
                     Job.Need(sw.StartupProcessCompleted && sw.GetProcessID()==child.Id &&
                         sw.GetDocumentCount()==0 && !sw.CommandInProgress,"unexpected startup session");
+                    release.VerifyImage(SwRelease.Read(child.MainModule.FileName));
                     var window=Frame(sw);
                     Action guard=delegate {
                         Only(child.Id);isolation.VerifyWindow(child,window);
-                        Job.Need(sw.GetProcessID()==child.Id && Frame(sw)==window && sw.RevisionNumber()=="31.5.0","session identity changed");
+                        Job.Need(sw.GetProcessID()==child.Id && child.StartTime==start && Frame(sw)==window,"session identity changed");
+                        release.VerifyRevision(sw.RevisionNumber());
                     };
                     guard();
                     stage="component";
@@ -330,7 +329,7 @@ namespace MechRunbook.Native {
                 if(args.Length>0 && args[0]=="--isolation-test")return IsolationTest.Run(args);
                 if(args.Length==1 && args[0]=="--help"){
                     Console.WriteLine(Job.Json(new {schema=1,status="OK",tool="sw.lab",cad_started=false,
-                        offline="--isolation-test --out NEW_DIRECTORY",
+                        offline="--isolation-test --out NEW_DIRECTORY",versions=SwRelease.Recommendations,
 #if MATES
                         usage="Use sw mate-execute with a separately reviewed job, templates, DOF and exclusive monitored authorization.",
 #else

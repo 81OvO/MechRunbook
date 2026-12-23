@@ -4,7 +4,7 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**0.7.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**0.8.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
 
 ## Try it offline
 
@@ -50,7 +50,11 @@ Open `work/demo/report.html`. Two of the four synthetic cases intentionally exce
 
 ## Validation scope
 
-The offline suite passed 176 tests on Python 3.12. Two Adams 2024.1.1 runs were cross-checked at 722 sample points in total. A SOLIDWORKS 2023 SP5 acceptance build changed a face mate on a four-bar copy. Four instances and seven mates survived a save, relocation and rebuild. The followers moved in a private viewport. **The run ended in ERROR/2.** The third drag missed its target by 55.26°. The application then exited with an access violation. Testing stopped. Normal client hand dragging and full-cycle clearance remain unverified. The gear, slide and hub examples have only offline results.
+The offline suite passed on Python 3.12. Two Adams 2024.1.1 runs were cross-checked at 722 sample points in total.
+
+We recommend SOLIDWORKS 2023 SP5 and 2024 SP4. You can try other releases. Run `python -B -m mechrunbook sw probe` to inspect installed versions. Use [Test-SwBuild.ps1](native/Test-SwBuild.ps1) with -App and a fresh -Out directory to compile all five targets and run offline checks without starting CAD. This build was compiled against the 2023 SP5 interop library. Compilation and operation on a 2024 SP4 installation remain unverified.
+
+A separate 0.7.0-based test build moved the four-bar mechanism through a full turn in each direction on 2023 SP5. It saved a new pose, reopened the copy and moved it again. **The session ended in ERROR/2** with heap corruption at shutdown. Manual dragging, clearance throughout the path and the other three mechanisms still need live verification.
 
 Native execution requires separately licensed software. Read the [native component guide](native/README.md) first. Earlier runs encountered shutdown and cleanup failures. Stop on abnormal exit and preserve the evidence. Never retry automatically.
 

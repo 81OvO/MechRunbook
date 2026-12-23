@@ -1,6 +1,6 @@
 # 供 Agent 独立调用的配合预检与宿主库
 
-`MatePreview.exe` 只读 Python 生成的配合计划并返回一份 JSON。它仅引用 .NET Framework，未引用或动态加载 CAD 接口库。`MotionMates.dll` 是可选的宿主库，包含实际的 SolidWorks 2023 SP5 配合 API 调用。两个目标共享计划校验和配合指令生成代码。常规 CLI 不会加载此 DLL。
+`MatePreview.exe` 只读 Python 生成的配合计划并返回一份 JSON。它仅引用 .NET Framework，未引用或动态加载 CAD 接口库。`MotionMates.dll` 是可选的宿主库，包含实际的 SolidWorks 原生配合 API 调用。两个目标共享计划校验和配合指令生成代码。常规 CLI 不会加载此 DLL。
 
 ## 离线检查
 
@@ -30,7 +30,7 @@ python -B native/motion/verify.py "$work\MatePreview.exe"
 
 签名为 `MechRunbook.Motion.MotionMates.Apply(IModelDoc2 fresh, string json, string approvedPlanSha256, Action assertExclusiveNewAssembly, Func<string,IComponent2> resolveComponent, Func<MateCall,MateGeometry> bindReviewedEntities)`。不提供启动、发现、接管、保存、关闭或自动执行入口。真正执行须另行授权，当前只验证了离线编译及模拟。
 
-宿主须在自有 x64 STA 线程中保持对象存活，提供本次新建、可写、活动、未保存且未加配合的单层装配。宿主负责传入独立审核的摘要。每次调用 `assertExclusiveNewAssembly` 都必须核实自建会话、进程和窗口身份、桌面和 Job、版本 31.5.0、活动装配身份和独占性。失败直接抛出，禁止切换其他会话。宿主负责自有对象生命周期、异常收尾和独立退出审计。组件可能已经写入部分配合，失败后不得继续使用或保存该装配。
+宿主须在自有 x64 STA 线程中保持对象存活，提供本次新建、可写、活动、未保存且未加配合的单层装配。宿主负责传入独立审核的摘要。每次调用 `assertExclusiveNewAssembly` 都必须核实自建会话、进程和窗口身份、桌面和 Job、所选应用的运行版本、活动装配身份和独占性。失败直接抛出，禁止切换其他会话。宿主负责自有对象生命周期、异常收尾和独立退出审计。组件可能已经写入部分配合，失败后不得继续使用或保存该装配。
 
 `resolveComponent` 依逻辑标识返回唯一的顶层、完整解析的零件实例。只固定机座，其余实例全部浮动。机座刚接附属件通过父级锁定取得约束。运动件刚接附属件保留与父级相同的运动。模板不创建驱动相位等式、绝对姿态锁定或额外的地面配合。
 

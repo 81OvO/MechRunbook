@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.8.0 · 多版本检测与构建 / SOLIDWORKS version detection and builds
+
+- `sw probe` 枚举已登记的安装，也可用 `--app` 或 `--home` 单独检查。2023 SP5 与 2024 SP4 为推荐版本。原生构建读取所选接口库，受控运行按目标进程核实身份和版本，设置监测跟随所选年版。
+- Inspect registered installations or select one executable or directory. The native builds accept compatible release libraries beyond the recommended versions. Session checks use the selected executable and the settings monitor follows its release year.
+- 本版用 2023 SP5 接口库编译。2024 SP4 仅完成接口资料和模拟版本检查。前版四杆试验在退出时出现堆损坏，未获工程放行。
+- Built with 2023 SP5 interop. Checks for 2024 SP4 cover documentation and simulated version metadata. The previous four-bar trial encountered heap corruption during shutdown. Engineering release remains unverified.
+
 ## v0.7.0 · 装配副本与运动诊断 / Assembly editing and motion diagnostics
 
 **实机失败 ERROR/2 · Native run failed.** SOLIDWORKS 2023 SP5 四杆副本更换止推后，保存、迁移重开与重建完成。仅观察到部分联动，第三段偏差 55.26°，退出时访问冲突 0xC0000005。已停测。普通客户端手拖与全行程未验证。齿轮、滑台和轴轮仅离线验证。

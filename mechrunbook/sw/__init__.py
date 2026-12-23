@@ -45,7 +45,7 @@ def tools():
         "motion-plan": "sw motion-plan REQUEST [--out NEW_DIR] : movable by default, no CAD",
         "motion-pair": "sw motion-pair REQUEST --frames PAIR : diagnose two transform sets only",
         "drag-check": "sw drag-check REQUEST --trace TRACE : bidirectional hand-drag evidence and relocation",
-        "probe": "sw probe [--home DIR] : inspect file versions, no CAD access",
+        "probe": "sw probe [--home DIR | --app SLDWORKS.exe] : inspect file versions, no CAD access",
         "manifest": "sw manifest DIR --entry NAME.SLDASM --part NAME.SLDPRT [--part ...]",
         "screen": "sw screen REQUEST : discrete AABB overlap only, no native check",
         "validate": "sw validate JOB --validator SwJob.exe : offline compiled validator",

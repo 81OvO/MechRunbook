@@ -1,12 +1,15 @@
 # Read-only inspection of SolidWorks processes and Windows event channels.
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Since, [int]$OwnerPID=0)
+param([Parameter(Mandatory)][string]$Since,
+      [Parameter(Mandatory)][ValidateRange(1000,9999)][int]$ReleaseYear,
+      [int]$OwnerPID=0)
 $ErrorActionPreference='Stop'
 $begin=[DateTimeOffset]::ParseExact($Since,'o',[Globalization.CultureInfo]::InvariantCulture)
 $end=[DateTimeOffset]::Now
 if ($end -le $begin -or ($end-$begin).TotalHours -gt 2) { throw 'Invalid observation interval' }
 $rows=[ordered]@{}
 $hits=@()
+$pattern='(SLDWORKS|SwLab|MateLab|swvbaserver|SwCefSubProc)\.exe|SOLIDWORKS\s+' + $ReleaseYear + '(?![0-9])'
 foreach($name in 'Application','System') {
     if(-not (Get-WinEvent -ListLog $name).IsEnabled) { throw "Disabled log $name" }
     $oldest=(Get-WinEvent -LogName $name -Oldest -MaxEvents 1).TimeCreated
@@ -17,12 +20,12 @@ foreach($name in 'Application','System') {
     catch {if($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*'){throw};$events=@()}
     foreach($e in $events){
         if (($OwnerPID -gt 0 -and $e.ProcessId -eq $OwnerPID) -or
-            $e.ToXml() -match '(SLDWORKS|SwLab|MateLab|swvbaserver|SwCefSubProc)\.exe|SOLIDWORKS 2023') {
+            $e.ToXml() -match $pattern) {
             $hits+=[ordered]@{channel=$name;id=$e.Id;record=$e.RecordId;when=$e.TimeCreated.ToString('o');provider=$e.ProviderName}
         }
     }
     $rows[$name]=[ordered]@{ids=@($ids);examined=$events.Count;oldest=$oldest.ToString('o')}
 }
 $processes=@(Get-Process -Name SLDWORKS -ErrorAction SilentlyContinue | ForEach-Object {$_.Id})
-[ordered]@{from=$begin.ToString('o');through=$end.ToString('o');channels=$rows;hits=$hits;cad_pids=$processes} |
+[ordered]@{year=$ReleaseYear;from=$begin.ToString('o');through=$end.ToString('o');channels=$rows;hits=$hits;cad_pids=$processes} |
     ConvertTo-Json -Depth 8 -Compress

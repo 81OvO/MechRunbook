@@ -1,9 +1,10 @@
 """Read file metadata only. Paths are never passed to a shell or COM."""
 
 import os
+import re
 from pathlib import Path
 
-from .validation import local
+from .validation import local, require
 
 
 def _version(path):
@@ -35,50 +36,107 @@ def _version(path):
     return ".".join(map(str, [fixed[2] >> 16, fixed[2] & 65535, fixed[3] >> 16, fixed[3] & 65535]))
 
 
+RECOMMENDED = ((2023, 5), (2024, 4))
+APP_HELP = ("explicit local SLDWORKS.exe. Recommended releases include "
+            + " and ".join(f"{year} SP{sp}" for year, sp in RECOMMENDED)
+            + ". Other releases can be tried.")
+
+
+def describe_version(version):
+    """Translate a PE file revision to the annual SOLIDWORKS registry key."""
+    year = sp = recommended = None
+    if isinstance(version, str) and re.fullmatch(r"[0-9]{1,5}(?:\.[0-9]{1,5}){3}", version):
+        major, minor, build, patch = map(int, version.split("."))
+        # Revision 10 was 2001Plus. Never guess an annual settings key for
+        # unknown metadata or fall back to a different installed release.
+        if 3 <= major <= 9999-1992 and major != 10 and max(minor, build, patch) <= 65535:
+            year, sp = major+1992, minor
+            recommended = (year, sp) in RECOMMENDED
+    return dict(file_version=version, year=year, service_pack=sp, recommended=recommended)
+
+
+def application(app):
+    """Read the selected executable independently of discovery order or defaults."""
+    exe = local(app)
+    require(exe.name.casefold()=="sldworks.exe" and exe.is_file(), "expected a local SLDWORKS.exe")
+    info = describe_version(_version(exe))
+    require(info["year"] is not None, "cannot identify the settings year from the selected SLDWORKS.exe")
+    return info
+
+
+def _registered(reg, view):
+    access = reg.KEY_READ | view
+
+    def read(key, value):
+        with reg.OpenKey(reg.HKEY_LOCAL_MACHINE, key, 0, access) as handle:
+            text, kind = reg.QueryValueEx(handle, value)
+        if not isinstance(text, str):
+            return None
+        if kind == reg.REG_EXPAND_SZ:
+            text = reg.ExpandEnvironmentStrings(text)
+        path = Path(text.strip().strip('"'))
+        return path if path.is_absolute() else None
+
+    try:
+        exe = read(r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\SLDWORKS.exe", "")
+        if exe and exe.name.casefold()=="sldworks.exe":
+            yield exe.parent
+    except (OSError, ValueError):
+        pass
+    base = r"SOFTWARE\SolidWorks"
+    try:
+        with reg.OpenKey(reg.HKEY_LOCAL_MACHINE, base, 0, access) as root:
+            for i in range(reg.QueryInfoKey(root)[0]):
+                try:
+                    name = reg.EnumKey(root, i)
+                    if re.fullmatch(r"SOLIDWORKS [0-9]{4}", name, re.IGNORECASE):
+                        folder = read(base+"\\"+name+r"\Setup", "SolidWorks Folder")
+                        if folder:
+                            yield folder
+                except (OSError, ValueError):
+                    continue
+    except OSError:
+        pass
+
+
 def _candidates():
     if os.name != "nt":
         return
     import winreg
-    key = r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\SLDWORKS.exe"
-    try:
-        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key, 0,
-                            winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as handle:
-            path = winreg.QueryValueEx(handle, "")[0]
-            exe = Path(path.strip('"'))
-            if exe.is_absolute() and exe.name.casefold()=="sldworks.exe":
-                yield exe.parent
-    except (OSError, AttributeError):
-        pass
-    key = r"SOFTWARE\SolidWorks\SOLIDWORKS 2023\Setup"
-    try:
-        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key, 0,
-                            winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as handle:
-            folder = Path(winreg.QueryValueEx(handle, "SolidWorks Folder")[0])
-            if folder.is_absolute():
-                yield folder
-    except (OSError, TypeError):
-        pass
-    if default := os.environ.get("ProgramW6432", os.environ.get("ProgramFiles")):
+    for view in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):
+        yield from _registered(winreg, view)
+    default = os.environ.get("ProgramW6432") or os.environ.get("ProgramFiles")
+    if default and Path(default).is_absolute():
         yield Path(default)/"SOLIDWORKS Corp"/"SOLIDWORKS"
 
 
 def inspect_install(home):
-    candidates = [local(home)] if home is not None else list(_candidates())
+    """Inspect all registered installations or just one explicit directory/EXE."""
+    if home is not None:
+        path = local(home)
+        candidates = [path if path.name.casefold()=="sldworks.exe" else path/"SLDWORKS.exe"]
+    else:
+        candidates = [folder/"SLDWORKS.exe" for folder in _candidates()]
     records = []
-    for folder in dict.fromkeys(candidates):
+    for app in dict.fromkeys(candidates):
+        row = dict(home=str(app.parent), app=str(app), metadata_match=None, exact_version_match=None)
+        records.append(row)
         try:
-            folder = local(folder)
-            exe = local(folder/"SLDWORKS.exe")
-            dll = local(folder/"api"/"redist"/"SolidWorks.Interop.sldworks.dll")
-            binary = exe.is_file()
-            interop = dll.is_file()
-            version = _version(exe) if binary else None
-            iv = _version(dll) if interop else None
-            matched = bool(version and iv and version.startswith("31.5.0.") and iv.startswith("31.5.0."))
-            records.append(dict(home=str(folder), executable_found=binary, interop_found=interop,
-                                file_version=version, interop_version=iv, metadata_match=matched))
+            exe = local(app)
+            row["executable_found"] = exe.is_file()
+            app_info = describe_version(_version(exe) if row["executable_found"] else None)
+            row.update(app_info)
+            dll = local(exe.parent/"api"/"redist"/"SolidWorks.Interop.sldworks.dll")
+            row.update(interop=str(dll), interop_found=dll.is_file())
+            lib = describe_version(_version(dll) if row["interop_found"] else None)
+            row.update(interop_version=lib["file_version"], interop_year=lib["year"],
+                       interop_service_pack=lib["service_pack"])
+            if None not in (app_info["year"], lib["year"]):
+                row["metadata_match"] = all(app_info[key]==lib[key] for key in ("year", "service_pack"))
+                row["exact_version_match"] = app_info["file_version"]==lib["file_version"]
         except (OSError, ValueError) as error:
-            records.append(dict(home=str(folder), metadata_match=False, error=str(error)))
-    return dict(available=any(x["metadata_match"] for x in records), candidates=records,
-                target_file_version="31.5.0.x", windows=os.name=="nt", live_ready=False,
-                scope="installation metadata only, no license, process or CAD checks")
+            row["error"] = str(error)
+    return dict(available=any(row["metadata_match"] is True for row in records), candidates=records,
+                recommended_versions=[f"{year} SP{sp}" for year, sp in RECOMMENDED],
+                windows=os.name=="nt", live_ready=False,
+                scope="metadata only. Matching year and service pack do not verify API compatibility, licensing or runtime.")

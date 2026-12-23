@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "limits": {
+    "rocker": {"min_angle": [107, "deg"], "max_angle": [139, "deg"]}
+  }
+}

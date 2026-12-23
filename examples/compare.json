@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "observed": {"values": [0, 10.02, 20], "unit": "mm"},
+  "reference": {"values": [0, 1, 2], "unit": "cm"},
+  "tolerance": [5, "um"]
+}

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "part": {
+    "name": "GuidePlate",
+    "width_mm": 80,
+    "height_mm": 50,
+    "thickness_mm": 6,
+    "holes": [
+      {"x_mm": 10, "y_mm": 10, "diameter_mm": 6},
+      {"x_mm": 70, "y_mm": 10, "diameter_mm": 6},
+      {"x_mm": 10, "y_mm": 40, "diameter_mm": 6},
+      {"x_mm": 70, "y_mm": 40, "diameter_mm": 6},
+      {"x_mm": 26, "y_mm": 25, "diameter_mm": 14}
+    ]
+  }
+}

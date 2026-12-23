@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "operation": "assemble",
+  "name": "SlideTable",
+  "base": "Bed",
+  "parts": [
+    {
+      "file": "Bed.SLDPRT",
+      "plate": {
+        "width_mm": 120,
+        "height_mm": 40,
+        "thickness_mm": 5,
+        "holes": []
+      }
+    },
+    {
+      "file": "Shoe.SLDPRT",
+      "plate": {
+        "width_mm": 24,
+        "height_mm": 20,
+        "thickness_mm": 8,
+        "holes": []
+      }
+    }
+  ],
+  "instances": [
+    {
+      "id": "Bed",
+      "file": "Bed.SLDPRT",
+      "origin_mm": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Shoe",
+      "file": "Shoe.SLDPRT",
+      "origin_mm": [
+        20,
+        0,
+        5
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "mates": [
+    {
+      "id": "Seat",
+      "kind": "coincident",
+      "alignment": "opposed",
+      "a": {
+        "instance": "Bed",
+        "surface": "plane",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "point_mm": [
+          0,
+          0,
+          5
+        ]
+      },
+      "b": {
+        "instance": "Shoe",
+        "surface": "plane",
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "point_mm": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "Side",
+      "kind": "coincident",
+      "alignment": "aligned",
+      "a": {
+        "instance": "Bed",
+        "surface": "plane",
+        "direction": [
+          0,
+          -1,
+          0
+        ],
+        "point_mm": [
+          0,
+          0,
+          0
+        ]
+      },
+      "b": {
+        "instance": "Shoe",
+        "surface": "plane",
+        "direction": [
+          0,
+          -1,
+          0
+        ],
+        "point_mm": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "Travel",
+      "kind": "limit_distance",
+      "alignment": "aligned",
+      "a": {
+        "instance": "Bed",
+        "surface": "plane",
+        "direction": [
+          -1,
+          0,
+          0
+        ],
+        "point_mm": [
+          0,
+          0,
+          0
+        ]
+      },
+      "b": {
+        "instance": "Shoe",
+        "surface": "plane",
+        "direction": [
+          -1,
+          0,
+          0
+        ],
+        "point_mm": [
+          0,
+          0,
+          0
+        ]
+      },
+      "distance_mm": 20,
+      "flip": 0,
+      "min_mm": 5,
+      "max_mm": 90
+    }
+  ]
+}

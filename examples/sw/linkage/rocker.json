@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "name": "FourBar",
+  "mechanism": "four_bar",
+  "parameters": {
+    "ground": [100, "mm"], "crank": [20, "mm"],
+    "coupler": [85, "mm"], "rocker": [70, "mm"]
+  },
+  "angle_tol_deg": 0.05,
+  "length_tol_mm": 0.01
+}

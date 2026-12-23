@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "slider", "mechanism": "slider_crank", "steps": 360,
+      "parameters": {"crank": [25, "mm"], "rod": [100, "mm"]}
+    },
+    {
+      "id": "rocker", "mechanism": "four_bar", "steps": 360,
+      "parameters": {
+        "ground": [100, "mm"], "crank": [20, "mm"],
+        "coupler": [85, "mm"], "rocker": [70, "mm"]
+      }
+    }
+  ]
+}

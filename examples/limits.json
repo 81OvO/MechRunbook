@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "limits": {
+    "slider": {"tolerance": [0.001, "mm"]},
+    "rocker": {"min_angle": [105, "deg"], "max_angle": [141, "deg"]}
+  }
+}

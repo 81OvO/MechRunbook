@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "name": "Gearbox_snapshot",
+  "mode": "snapshot",
+  "base": "Base",
+  "input": "Shaft",
+  "travel_deg": [-40, 40],
+  "angle_tol_deg": 0.05,
+  "length_tol_mm": 0.01,
+  "parts": [
+    {"id": "Shaft", "kind": "revolute", "axis": [0, 0, 1]},
+    {"id": "Cam", "kind": "rigid", "parent": "Shaft"},
+    {"id": "Wheel", "kind": "revolute", "axis": [0, 0, 1], "parent": "Shaft", "ratio": -2}
+  ]
+}

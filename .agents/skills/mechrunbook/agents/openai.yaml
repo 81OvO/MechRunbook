@@ -1,0 +1,4 @@
+interface:
+  display_name: "MechRunbook"
+  short_description: "组合零件实例与原生配合，按需使用 Python、Adams 和 SolidWorks 核验机构"
+  default_prompt: "使用 $mechrunbook 复核指定工况，说明判据、实际值和证据来源。"

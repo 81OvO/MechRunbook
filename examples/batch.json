@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "slider-ok", "mechanism": "slider_crank", "steps": 360,
+      "parameters": {
+        "crank": [25,"mm"],
+        "rod": [0.1,"m"],
+        "tolerance": [1,"um"],
+        "bias": [0,"mm"]
+      }
+    },
+    {
+      "id": "slider-bias", "mechanism": "slider_crank", "steps": 360,
+      "parameters": {
+        "crank": [25,"mm"],
+        "rod": [0.1,"m"],
+        "tolerance": [1,"um"],
+        "bias": [0.05,"mm"]
+      }
+    },
+    {
+      "id": "rocker-ok", "mechanism": "four_bar", "steps": 360,
+      "parameters": {
+        "ground": [100,"mm"],
+        "crank": [2,"cm"],
+        "coupler": [85,"mm"],
+        "rocker": [70,"mm"],
+        "min_angle": [105,"deg"],
+        "max_angle": [141,"deg"]
+      }
+    },
+    {
+      "id": "rocker-narrow", "mechanism": "four_bar", "steps": 360,
+      "parameters": {
+        "ground": [100,"mm"],
+        "crank": [2,"cm"],
+        "coupler": [85,"mm"],
+        "rocker": [70,"mm"],
+        "min_angle": [107,"deg"],
+        "max_angle": [139,"deg"]
+      }
+    }
+  ]
+}

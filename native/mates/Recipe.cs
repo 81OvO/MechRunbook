@@ -1,0 +1,152 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Map=System.Collections.Generic.Dictionary<string,object>;
+
+namespace MechRunbook.Native {
+    // Same strict JSON decoder, naming rules, plate geometry and byte limits as SwJob.
+    internal sealed class Recipe {
+        public string Name,Base,Operation,Hash,Source;
+        public int Mobility;
+        public readonly List<Instance> Parts=new List<Instance>();
+        public readonly List<Step> Steps=new List<Step>();
+        public readonly Dictionary<string,string> Imports=new Dictionary<string,string>();
+        public readonly Dictionary<string,Job> Plates=new Dictionary<string,Job>();
+        public IEnumerable<string> Files {get{return Imports.Keys.Concat(Plates.Keys);}}
+        static string Part(object x){
+            string file=Job.Id(x,true);
+            Job.Need(file.EndsWith(".SLDPRT",StringComparison.Ordinal),"expected .SLDPRT");
+            Job.Id(Path.GetFileNameWithoutExtension(file));return file;
+        }
+        static double[] Vector(object value,int count,double bound){
+            return Job.ArrayOf(value,count,count).Select(x=>Job.Num(x,-bound,bound)).ToArray();
+        }
+        static bool Flag(object x){
+            Job.Need(Equals(x,0)||Equals(x,1),"expected flag 0 or 1");
+            return Equals(x,1);
+        }
+        static double Positive(object value,double upper){
+            double n=Job.Num(value,0,upper);
+            Job.Need(n>0,"positive value required");return n;
+        }
+        static Map ObjectValue(object value){
+            Job.Need(value is Map,"expected object");return (Map)value;
+        }
+        SurfaceRef ReadRef(object value,string shape){
+            var d=ObjectValue(value);
+            var fields=new List<string>{"instance","surface","point_mm","direction"};
+            if(shape=="cylinder")fields.Add("radius_mm");
+            if(d.ContainsKey("area_mm2"))fields.Add("area_mm2");
+            Job.Obj(d,fields.ToArray());
+            var r=new SurfaceRef{Instance=Job.Id(d["instance"]),Surface=shape,
+                Point=Vector(d["point_mm"],3,1e5),Direction=Vector(d["direction"],3,2)};
+            Job.Need(Equals(d["surface"],shape)&&Parts.Any(i=>i.Id==r.Instance),"wrong surface or unknown instance");
+            Geometry.Unit(r.Direction);
+            if(shape=="cylinder")r.Radius=Positive(d["radius_mm"],1e5);
+            if(d.ContainsKey("area_mm2"))r.Area=Positive(d["area_mm2"],1e12);
+            return r;
+        }
+        Step ReadStep(object value){
+            var d=ObjectValue(value);
+            var s=new Step{Id=Job.Id(d["id"]),Kind=d["kind"] as string};
+            var fields=new List<string>{"id","kind","a","b"};
+            string shape="plane";
+            switch(s.Kind){
+                case "gear":
+                    fields.AddRange(new[]{"numerator","denominator","reverse"});
+                    shape="cylinder";break;
+                case "concentric":shape="cylinder";break;
+                case "parallel":case "coincident":break;
+                case "distance":case "limit_distance":
+                    fields.AddRange(new[]{"distance_mm","flip"});
+                    if(s.Kind=="limit_distance")fields.AddRange(new[]{"min_mm","max_mm"});
+                    break;
+                default:throw new InvalidDataException("unsupported mate kind");
+            }
+            if(s.Kind!="gear")fields.Add("alignment");
+            Job.Obj(d,fields.ToArray());
+            s.A=ReadRef(d["a"],shape);s.B=ReadRef(d["b"],shape);
+            Job.Need(s.A.Instance!=s.B.Instance,"self mate");
+            if(s.Kind=="gear"){
+                s.Numerator=Positive(d["numerator"],1e6);s.Denominator=Positive(d["denominator"],1e6);
+                s.Reverse=Flag(d["reverse"]);
+                Job.Need(Job.Finite(s.Numerator/s.Denominator) && s.Numerator/s.Denominator>0,"invalid gear ratio");
+            }else{
+                Job.Need(Equals(d["alignment"],"aligned")||Equals(d["alignment"],"opposed"),"invalid alignment");
+                s.Alignment=Equals(d["alignment"],"aligned")?0:1;
+            }
+            if(fields.Contains("flip")){
+                s.Distance=Positive(d["distance_mm"],1e5);s.Flip=Flag(d["flip"]);
+                if(s.Kind=="limit_distance"){
+                    s.Min=Job.Num(d["min_mm"],0,1e5);s.Max=Positive(d["max_mm"],1e5);
+                    Job.Need(s.Min<s.Max && s.Min<=s.Distance && s.Distance<=s.Max,"invalid initial travel");
+                }
+            }
+            return s;
+        }
+        internal static Recipe Load(string raw){
+            string path=Job.Local(raw);Job.Regular(path,false);
+            Job.Need(Path.GetFileName(path)=="job.json","expected job.json");
+            string text,hash;
+            using(var file=File.OpenRead(path)){
+                Job.Need(file.Length>0&&file.Length<=1048576,"job size must be 1..1048576");
+                hash=Job.Sha(file);file.Position=0;
+                using(var reader=new StreamReader(file,Job.Utf8,false))text=reader.ReadToEnd();
+            }
+            var d=Job.Obj(StrictJson.Parse(text),"schema","operation","name","base","parts","instances","mates");
+            var r=new Recipe{Name=Job.Id(d["name"]),Operation=d["operation"] as string,Base=Job.Id(d["base"]),
+                Hash=hash,Source=Path.GetDirectoryName(path)};
+            bool discovery=r.Operation=="discover";
+            Job.Need(Equals(d["schema"],1)&&(discovery||r.Operation=="assemble"),"unknown mate job");
+            var files=new HashSet<string>(StringComparer.OrdinalIgnoreCase){r.Name+".SLDPRT"};
+            foreach(var item in Job.ArrayOf(d["parts"],1,64)){
+                var part=ObjectValue(item);
+                bool plate=part.ContainsKey("plate");
+                Job.Obj(part,"file",plate?"plate":"sha256");
+                string name=Part(part["file"]);
+                Job.Need(files.Add(name),"ambiguous part name");
+                if(plate){
+                    var spec=Job.Obj(part["plate"],"width_mm","height_mm","thickness_mm","holes");
+                    spec.Add("name",Path.GetFileNameWithoutExtension(name));
+                    r.Plates.Add(name,Job.Decode(Job.Json(new{schema=1,operation="part",part=spec})));
+                }else{
+                    string digest=part["sha256"] as string;
+                    Job.Need(digest!=null&&Regex.IsMatch(digest,@"\A[a-f0-9]{64}\z"),"expected lower-case SHA-256");
+                    r.Imports.Add(name,digest);
+                }
+            }
+            var ids=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach(var item in Job.ArrayOf(d["instances"],discovery?1:2,64)){
+                var i=Job.Obj(item,"id","file","origin_mm","rotation");
+                var p=new Instance{Id=Job.Id(i["id"]),File=Part(i["file"]),
+                    Origin=Vector(i["origin_mm"],3,1e5),Rotation=Vector(i["rotation"],9,2)};
+                Job.Need(ids.Add(p.Id)&&r.Files.Contains(p.File),"unknown file or duplicate instance");
+                Geometry.Rigid(p.Rotation);r.Parts.Add(p);
+            }
+            Job.Need(r.Parts.Any(p=>p.Id==r.Base)&&r.Files.All(f=>r.Parts.Any(p=>p.File==f)),"missing base or unused part");
+            ids.Clear();
+            foreach(var item in Job.ArrayOf(d["mates"],discovery?0:1,discovery?0:256)){
+                var step=r.ReadStep(item);
+                Job.Need(ids.Add(step.Id),"duplicate mate id");
+                r.Steps.Add(step);
+            }
+            // Generated stock can be checked before launching the native application.
+            foreach(var p in r.Parts.Where(i=>r.Plates.ContainsKey(i.File))){
+                var faces=Geometry.PlateFaces(p.Id,p.File,r.Plates[p.File]);
+                foreach(var step in r.Steps){
+                    if(step.A.Instance==p.Id)Geometry.Resolve(step.A,p.File,faces);
+                    if(step.B.Instance==p.Id)Geometry.Resolve(step.B,p.File,faces);
+                }
+            }
+            if(!discovery)r.Mobility=Geometry.CheckDesign(r);
+            if(r.Imports.Count>0){
+                var check=new Job{Operation="assemble"};
+                foreach(var pair in r.Imports)check.Files.Add(pair.Key,pair.Value);
+                check.CheckModels(Path.Combine(r.Source,"model"));
+            }
+            return r;
+        }
+    }
+}

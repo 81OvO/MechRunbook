@@ -1,0 +1,4 @@
+{
+  "id": "slider", "mechanism": "slider_crank", "steps": 360, "period_s": 2,
+  "parameters": {"crank": [25, "mm"], "rod": [100, "mm"]}
+}

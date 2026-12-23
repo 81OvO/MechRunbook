@@ -1,0 +1,7 @@
+{
+  "id": "rocker", "mechanism": "four_bar", "steps": 360, "period_s": 1.5,
+  "parameters": {
+    "ground": [100, "mm"], "crank": [20, "mm"],
+    "coupler": [85, "mm"], "rocker": [70, "mm"]
+  }
+}

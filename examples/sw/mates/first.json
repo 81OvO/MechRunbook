@@ -1,0 +1,35 @@
+{
+  "id": "O_axis",
+  "kind": "concentric",
+  "a": {
+    "instance": "Base",
+    "surface": "cylinder",
+    "point_mm": [
+      5,
+      5,
+      0
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "radius_mm": 2
+  },
+  "b": {
+    "instance": "Crank",
+    "surface": "cylinder",
+    "point_mm": [
+      5,
+      5,
+      0
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "radius_mm": 2
+  },
+  "alignment": "aligned"
+}

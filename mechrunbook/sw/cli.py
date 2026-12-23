@@ -1,0 +1,101 @@
+"""CLI registration kept apart from the importable offline API."""
+
+from pathlib import Path
+
+from ..artifacts import _read, decode
+from . import motion_plan, motion_pair, drag_check, JOBS, manifest, prepare, probe, screen, tools
+from .validation import local, require
+from . import mates, mate_host, native, linkage_plan, linkage_pose, linkage_view, linkage_check
+
+
+def register(commands):
+    group = commands.add_parser("sw", allow_abbrev=False,
+        help="SolidWorks preparation, checks and controlled execution with approval",
+        description="Only execute and mate-execute can start CAD. Both require explicit approval and an exclusive controlled session.")
+    sub = group.add_subparsers(dest="operation", required=True)
+    native.register(sub)
+    mates.register(sub)
+    mate_host.register(sub)
+    for key,help_text in (
+            ("linkage-plan","Plan a movable full-turn slider crank or upper four-bar"),
+            ("linkage-pose","Solve body poses and joint positions at one crank phase"),
+            ("linkage-view","Export an independent offline interactive kinematic preview"),
+            ("linkage-check","Review bidirectional full-turn poses, joint closure and relocated reopen")):
+        mp = sub.add_parser(key,allow_abbrev=False,help=help_text,description=help_text+". See examples/sw/linkage.")
+        mp.add_argument("source",help="mechanism request JSON file or '-'")
+        if key=="linkage-check":
+            mp.add_argument("--trace",required=True,help="two-session pose evidence file")
+        elif key=="linkage-pose":
+            mp.add_argument("--phase",required=True,type=float,help="crank angle in degrees")
+        else:
+            mp.add_argument("--out",required=key=="linkage-view",help="new local directory")
+    for key,help_text,flag in (
+            ("motion-plan","Generate movable joint and travel specifications without CAD",None),
+            ("motion-pair","Compare two raw pose sets against the linkage, no hand-drag claim","--frames"),
+            ("drag-check","Check release, rebuild, bidirectional motion and relocated reopen","--trace")):
+        mp = sub.add_parser(key,allow_abbrev=False,help=help_text,description=help_text+". See examples/sw/motion.")
+        mp.add_argument("source",help="original design request JSON or '-'")
+        if flag:
+            mp.add_argument(flag,required=True,help="recorded evidence JSON path (local)")
+        else:
+            mp.add_argument("--out",help="fresh directory for a standalone plan")
+    sub.add_parser("tools", help="show operations and input examples as JSON")
+    env = sub.add_parser("probe", allow_abbrev=False, help="read file version metadata only")
+    env.add_argument("--home", help="inspect only this installation directory")
+    files = sub.add_parser("manifest", allow_abbrev=False, help="hash a named set and print a sample request")
+    files.add_argument("folder", help="local folder containing all named files")
+    files.add_argument("--entry", required=True, help="top-level .SLDASM file name")
+    files.add_argument("--part", required=True, action="append", help="one .SLDPRT name, repeat for each part")
+    for name in (*JOBS, "screen"):
+        help_text = {
+            "part": "calculate a drilled plate and export a DXF profile",
+            "inspect": "prepare an assembly copy for inventory",
+            "drive": "prepare ordered values of a numeric global variable",
+            "rebuild": "prepare a copy for a forced rebuild",
+            "interference": "prepare a static or multi-position interference check",
+            "screen": "test axis-aligned boxes only, treating contact as permitted",
+        }[name]
+        parser = sub.add_parser(name, allow_abbrev=False, help=help_text,
+                                description=help_text + ". Offline only. See sw tools for JSON formats.")
+        parser.add_argument("source", help="request JSON file or '-' for stdin")
+        if name != "screen":
+            parser.add_argument("--out", required=True, help="fresh directory for job.json and inputs")
+
+
+def dispatch(args):
+    op = args.operation
+    if op in mates.COMMANDS:
+        return mates.dispatch(args)
+    if op in mate_host.COMMANDS:
+        return mate_host.dispatch(args)
+    if op in ("validate", "execute", "audit", "isolation-test"):
+        return native.dispatch(args)
+    if op == "tools":
+        return tools()
+    if op == "probe":
+        return probe(args.home)
+    if op == "manifest":
+        return manifest(args.folder, args.entry, args.part)
+    base = Path.cwd()
+    if args.source != "-":
+        path = local(args.source)
+        require(path.is_file(), "expected a regular JSON file")
+        base = path.parent
+    raw = _read(str(path) if args.source != "-" else "-", 1048576)
+    request = decode(raw, decimal=op == "screen")
+    if op == "motion-plan":
+        return motion_plan(request,args.out)
+    if op=="linkage-plan":
+        return linkage_plan(request,args.out)
+    if op=="linkage-pose":
+        return linkage_pose(request,args.phase)
+    if op=="linkage-view":
+        return linkage_view(request,args.out)
+    if op in ("drag-check","motion-pair","linkage-check"):
+        evidence = local(args.frames if op=="motion-pair" else args.trace)
+        require(evidence.is_file(), "expected evidence file")
+        data = decode(_read(evidence,32*1024*1024))
+        return {"motion-pair":motion_pair,"linkage-check":linkage_check,"drag-check":drag_check}[op](request,data)
+    if op == "screen":
+        return screen(request)
+    return prepare(op, request, args.out, base=base)

@@ -1,0 +1,371 @@
+{
+  "schema": 1,
+  "operation": "assemble",
+  "name": "RockerDrive",
+  "base": "Base",
+  "parts": [
+    {
+      "file": "LongBar.SLDPRT",
+      "plate": {
+        "width_mm": 90,
+        "height_mm": 10,
+        "thickness_mm": 5,
+        "holes": [
+          {
+            "x_mm": 5,
+            "y_mm": 5,
+            "diameter_mm": 4
+          },
+          {
+            "x_mm": 85,
+            "y_mm": 5,
+            "diameter_mm": 4
+          }
+        ]
+      }
+    },
+    {
+      "file": "ShortBar.SLDPRT",
+      "plate": {
+        "width_mm": 30,
+        "height_mm": 10,
+        "thickness_mm": 5,
+        "holes": [
+          {
+            "x_mm": 5,
+            "y_mm": 5,
+            "diameter_mm": 4
+          },
+          {
+            "x_mm": 25,
+            "y_mm": 5,
+            "diameter_mm": 4
+          }
+        ]
+      }
+    }
+  ],
+  "instances": [
+    {
+      "id": "Base",
+      "file": "LongBar.SLDPRT",
+      "origin_mm": [
+        0.0,
+        0.0,
+        0
+      ],
+      "rotation": [
+        1.0,
+        0.0,
+        0,
+        -0.0,
+        1.0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Crank",
+      "file": "ShortBar.SLDPRT",
+      "origin_mm": [
+        10.0,
+        0.0,
+        5
+      ],
+      "rotation": [
+        0.0,
+        1.0,
+        0,
+        -1.0,
+        0.0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Rocker",
+      "file": "LongBar.SLDPRT",
+      "origin_mm": [
+        91.24263838789028,
+        1.6789360201828787,
+        5
+      ],
+      "rotation": [
+        -0.2921574408073152,
+        0.9563702367707394,
+        0,
+        -0.9563702367707394,
+        -0.2921574408073152,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Coupler",
+      "file": "LongBar.SLDPRT",
+      "origin_mm": [
+        4.992638387890273,
+        17.92893602018288,
+        10
+      ],
+      "rotation": [
+        0.7078425591926848,
+        0.7063702367707394,
+        0,
+        -0.7063702367707394,
+        0.7078425591926848,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "mates": [
+    {
+      "id": "O_axis",
+      "kind": "concentric",
+      "a": {
+        "instance": "Base",
+        "surface": "cylinder",
+        "point_mm": [
+          5,
+          5,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "radius_mm": 2
+      },
+      "b": {
+        "instance": "Crank",
+        "surface": "cylinder",
+        "point_mm": [
+          5,
+          5,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "radius_mm": 2
+      },
+      "alignment": "aligned"
+    },
+    {
+      "id": "O_seat",
+      "kind": "coincident",
+      "a": {
+        "instance": "Base",
+        "surface": "plane",
+        "point_mm": [
+          0,
+          0,
+          5
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      },
+      "b": {
+        "instance": "Crank",
+        "surface": "plane",
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "alignment": "opposed"
+    },
+    {
+      "id": "D_axis",
+      "kind": "concentric",
+      "a": {
+        "instance": "Base",
+        "surface": "cylinder",
+        "point_mm": [
+          85,
+          5,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "radius_mm": 2
+      },
+      "b": {
+        "instance": "Rocker",
+        "surface": "cylinder",
+        "point_mm": [
+          5,
+          5,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "radius_mm": 2
+      },
+      "alignment": "aligned"
+    },
+    {
+      "id": "D_seat",
+      "kind": "coincident",
+      "a": {
+        "instance": "Base",
+        "surface": "plane",
+        "point_mm": [
+          0,
+          0,
+          5
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      },
+      "b": {
+        "instance": "Rocker",
+        "surface": "plane",
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "alignment": "opposed"
+    },
+    {
+      "id": "A_axis",
+      "kind": "concentric",
+      "a": {
+        "instance": "Crank",
+        "surface": "cylinder",
+        "point_mm": [
+          25,
+          5,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "radius_mm": 2
+      },
+      "b": {
+        "instance": "Coupler",
+        "surface": "cylinder",
+        "point_mm": [
+          5,
+          5,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "radius_mm": 2
+      },
+      "alignment": "aligned"
+    },
+    {
+      "id": "A_seat",
+      "kind": "coincident",
+      "a": {
+        "instance": "Crank",
+        "surface": "plane",
+        "point_mm": [
+          0,
+          0,
+          5
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      },
+      "b": {
+        "instance": "Coupler",
+        "surface": "plane",
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "alignment": "opposed"
+    },
+    {
+      "id": "B_axis",
+      "kind": "concentric",
+      "a": {
+        "instance": "Rocker",
+        "surface": "cylinder",
+        "point_mm": [
+          85,
+          5,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "radius_mm": 2
+      },
+      "b": {
+        "instance": "Coupler",
+        "surface": "cylinder",
+        "point_mm": [
+          85,
+          5,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "radius_mm": 2
+      },
+      "alignment": "aligned"
+    }
+  ]
+}

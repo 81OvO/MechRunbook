@@ -1,0 +1,87 @@
+"""One invocation, one JSON result. No tools are selected by the input file."""
+
+import argparse
+import csv
+import json
+import subprocess
+from pathlib import Path
+import sys
+
+from . import api, artifacts
+from .sw import cli as sw_cli
+from .adams import cli as adams_cli
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ValueError(message)
+
+
+def parse():
+    parser = Parser(prog="mechrunbook", allow_abbrev=False)
+    commands = parser.add_subparsers(dest="tool", required=True)
+    commands.add_parser("tools", help="list capabilities as JSON")
+    commands.add_parser("compare", allow_abbrev=False).add_argument("source")
+    for name in ("solve", "check", "report", "run"):
+        command = commands.add_parser(name, allow_abbrev=False)
+        command.add_argument("source", help="input JSON file, or - for stdin")
+        command.add_argument("--out", required=True, help="new directory")
+        if name == "check":
+            command.add_argument("--limits", required=True, help="limits JSON file, or -")
+    sw_cli.register(commands)
+    adams_cli.register(commands)
+    return parser.parse_args()
+
+
+def dispatch(args):
+    tool = args.tool
+    if tool == "sw":
+        return sw_cli.dispatch(args)
+    if tool == "adams":
+        return adams_cli.dispatch(args)
+    if tool == "tools":
+        return api.tools()
+    if tool == "compare":
+        return api.compare(artifacts.read_request(args.source, decimal=True))
+    if Path(args.out).exists() or Path(args.out).is_symlink():
+        raise FileExistsError(f"choose a new directory: {args.out}")
+    if tool in ("solve", "run"):
+        source = artifacts.read_request(args.source)
+        bundle = (api.solve if tool == "solve" else api.run)(source)
+    elif tool == "check":
+        if args.source == args.limits == "-":
+            raise ValueError("only one JSON input can come from stdin")
+        solved = artifacts.load(args.source, "solved")
+        source = artifacts.read_request(args.limits)
+        bundle = api.check(solved, source)
+        bundle.document["solved_sha256"] = solved.document["manifest_sha256"]
+    else:
+        bundle = artifacts.load(args.source, "checked")
+        source = {"schema": 1, "cases": [
+            {k: case[k] for k in ("id", "mechanism", "steps", "parameters")}
+            for case in bundle.document["cases"]]}
+        bundle.document["checked_sha256"] = bundle.document["manifest_sha256"]
+        bundle.document["limits_sha256"] = bundle.document["input_sha256"]
+    return artifacts.publish(tool, bundle, args.out, source)
+
+
+def main():
+    try:
+        result = dispatch(parse())
+    except (ValueError, OSError, ArithmeticError, LookupError, TypeError, csv.Error, RuntimeError,
+            subprocess.SubprocessError) as exc:
+        result = {"tool": sys.argv[1] if len(sys.argv) > 1 else None, "status": "ERROR",
+                  "error": {"type": type(exc).__name__, "message": str(exc)}}
+        if result["tool"] in ("sw","adams"):
+            op = sys.argv[2] if len(sys.argv) > 2 else None
+            group = result["tool"]
+            result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)
+            if group == "sw":
+                result.update(mode="lab" if op in ("execute","mate-execute") else "offline",
+                              native_status="UNVERIFIED" if op in ("execute","mate-execute") else "NOT_RUN")
+    print(json.dumps(result, ensure_ascii=True, allow_nan=False))
+    return {"FAIL": 1, "INTERFERENCE": 1, "ERROR": 2, "UNVERIFIED": 3}.get(result["status"], 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

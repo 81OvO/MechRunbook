@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "name": "SliderCrank",
+  "mechanism": "slider_crank",
+  "parameters": {"crank": [25, "mm"], "rod": [100, "mm"]},
+  "angle_tol_deg": 0.05,
+  "length_tol_mm": 0.01
+}

@@ -4,7 +4,7 @@ from hashlib import sha256
 import re
 
 from .files import copy_set, read_set
-from .mates import _encode, _read_local, _result, _validate, _digest
+from .mates import MATE_LIMIT, _encode, _read_local, _result, _validate, _digest
 from .validation import fields, identifier, local, new_output, require
 
 COMMANDS = {"mate-edit": "sw mate-edit SPEC --model DIR --names FILE --patch FILE --out NEW_DIR (offline staging)",
@@ -21,7 +21,7 @@ def mate_patch(request, patch):
     touched, changes = set(), {}
     for op in ("remove","replace","add"):
         rows = patch[op]
-        require(type(rows) is list and len(rows)<=256, "expected operation list")
+        require(type(rows) is list and len(rows)<=MATE_LIMIT, "expected operation list")
         for row in rows:
             require(op=="remove" or type(row) is dict, "expected complete mate")
             key = identifier(row if op=="remove" else row.get("id"))

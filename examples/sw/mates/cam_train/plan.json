@@ -1,0 +1,516 @@
+{
+  "schema": 1,
+  "entities": {
+    "BedInput": {
+      "instance": "Bed",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 4,
+      "through_mm": [
+        22,
+        46,
+        0
+      ]
+    },
+    "InputAxis": {
+      "instance": "Input",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 4
+    },
+    "BedBottom": {
+      "instance": "Bed",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "InputBottom": {
+      "instance": "Input",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "BedCounter": {
+      "instance": "Bed",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 4,
+      "through_mm": [
+        58,
+        46,
+        0
+      ]
+    },
+    "CounterAxis": {
+      "instance": "Counter",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 4
+    },
+    "CounterBottom": {
+      "instance": "Counter",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "BedOutput": {
+      "instance": "Bed",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 4,
+      "through_mm": [
+        106,
+        46,
+        0
+      ]
+    },
+    "OutputAxis": {
+      "instance": "Output",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 4
+    },
+    "OutputBottom": {
+      "instance": "Output",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "FirstAxis": {
+      "instance": "First",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 4
+    },
+    "FirstBottom": {
+      "instance": "First",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "WheelAxis": {
+      "instance": "Wheel",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 4
+    },
+    "WheelBottom": {
+      "instance": "Wheel",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "SecondAxis": {
+      "instance": "Second",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 4
+    },
+    "SecondBottom": {
+      "instance": "Second",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "BullAxis": {
+      "instance": "Bull",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 4
+    },
+    "BullBottom": {
+      "instance": "Bull",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "CamAxis": {
+      "instance": "Cam",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 4
+    },
+    "CamBottom": {
+      "instance": "Cam",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "SlideBottom": {
+      "instance": "Slide",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "BedSide": {
+      "instance": "Bed",
+      "surface": "plane",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    "SlideSide": {
+      "instance": "Slide",
+      "surface": "plane",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    "SlideAxis": {
+      "instance": "Slide",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 2.5
+    },
+    "PinAxis": {
+      "instance": "Pin",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 2.5
+    },
+    "SlideTop": {
+      "instance": "Slide",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    "PinTop": {
+      "instance": "Pin",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    "RollerAxis": {
+      "instance": "Roller",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 2.5
+    },
+    "PinBottom": {
+      "instance": "Pin",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "RollerBottom": {
+      "instance": "Roller",
+      "surface": "plane",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "FirstRim": {
+      "instance": "First",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 11.5
+    },
+    "WheelRim": {
+      "instance": "Wheel",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 23.5
+    },
+    "SecondRim": {
+      "instance": "Second",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 11.5
+    },
+    "BullRim": {
+      "instance": "Bull",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 35.5
+    },
+    "CamRim": {
+      "instance": "Cam",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 20
+    },
+    "RollerRim": {
+      "instance": "Roller",
+      "surface": "cylinder",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "radius_mm": 5
+    }
+  },
+  "mates": [
+    {
+      "id": "InputBearing",
+      "kind": "revolute",
+      "a": "BedInput",
+      "b": "InputAxis",
+      "seat_a": "BedBottom",
+      "seat_b": "InputBottom"
+    },
+    {
+      "id": "CounterBearing",
+      "kind": "revolute",
+      "a": "BedCounter",
+      "b": "CounterAxis",
+      "seat_a": "BedBottom",
+      "seat_b": "CounterBottom"
+    },
+    {
+      "id": "OutputBearing",
+      "kind": "revolute",
+      "a": "BedOutput",
+      "b": "OutputAxis",
+      "seat_a": "BedBottom",
+      "seat_b": "OutputBottom"
+    },
+    {
+      "id": "FirstLock",
+      "kind": "concentric_locked",
+      "a": "InputAxis",
+      "b": "FirstAxis"
+    },
+    {
+      "id": "FirstLevel",
+      "kind": "distance",
+      "a": "BedBottom",
+      "b": "FirstBottom",
+      "distance_mm": 6,
+      "flip": 0
+    },
+    {
+      "id": "WheelLock",
+      "kind": "concentric_locked",
+      "a": "CounterAxis",
+      "b": "WheelAxis"
+    },
+    {
+      "id": "WheelLevel",
+      "kind": "distance",
+      "a": "BedBottom",
+      "b": "WheelBottom",
+      "distance_mm": 6,
+      "flip": 0
+    },
+    {
+      "id": "SecondLock",
+      "kind": "concentric_locked",
+      "a": "CounterAxis",
+      "b": "SecondAxis"
+    },
+    {
+      "id": "SecondLevel",
+      "kind": "distance",
+      "a": "BedBottom",
+      "b": "SecondBottom",
+      "distance_mm": 12,
+      "flip": 0
+    },
+    {
+      "id": "BullLock",
+      "kind": "concentric_locked",
+      "a": "OutputAxis",
+      "b": "BullAxis"
+    },
+    {
+      "id": "BullLevel",
+      "kind": "distance",
+      "a": "BedBottom",
+      "b": "BullBottom",
+      "distance_mm": 12,
+      "flip": 0
+    },
+    {
+      "id": "CamLock",
+      "kind": "concentric_locked",
+      "a": "OutputAxis",
+      "b": "CamAxis"
+    },
+    {
+      "id": "CamLevel",
+      "kind": "distance",
+      "a": "BedBottom",
+      "b": "CamBottom",
+      "distance_mm": 18,
+      "flip": 0
+    },
+    {
+      "id": "GuideZ",
+      "kind": "distance",
+      "a": "BedBottom",
+      "b": "SlideBottom",
+      "distance_mm": 24,
+      "flip": 0
+    },
+    {
+      "id": "GuideY",
+      "kind": "distance",
+      "a": "BedSide",
+      "b": "SlideSide",
+      "distance_mm": 43,
+      "flip": 0
+    },
+    {
+      "id": "Post",
+      "kind": "shaft_hub",
+      "a": "SlideAxis",
+      "b": "PinAxis",
+      "seat_a": "SlideTop",
+      "seat_b": "PinTop"
+    },
+    {
+      "id": "Sleeve",
+      "kind": "shaft_hub",
+      "a": "PinAxis",
+      "b": "RollerAxis",
+      "seat_a": "PinBottom",
+      "seat_b": "RollerBottom"
+    },
+    {
+      "id": "ReductionA",
+      "kind": "gear",
+      "a": "FirstRim",
+      "b": "WheelRim",
+      "numerator": 24,
+      "denominator": 48,
+      "reverse": 0
+    },
+    {
+      "id": "ReductionB",
+      "kind": "gear",
+      "a": "SecondRim",
+      "b": "BullRim",
+      "numerator": 24,
+      "denominator": 72,
+      "reverse": 0
+    },
+    {
+      "id": "Follower",
+      "kind": "cam_follower",
+      "a": "CamRim",
+      "b": "RollerRim"
+    }
+  ]
+}

@@ -66,6 +66,7 @@ namespace MechRunbook.Native {
         Face[] Resolve(Step step,Dictionary<string,Face[]> catalog){
             var pair=new[]{step.A,step.B}.Select(s=>Geometry.Resolve(s,specs[s.Instance].File,
                 catalog==null?Catalog(s.Instance):catalog[s.Instance])).ToArray();
+            if(step.Kind=="cam_follower")Job.Need(pair.All(f=>f.ExteriorRim),"unverified exterior disk rim: "+step.Id);
             var current=pair.Select(f=>f.Key).ToArray();
             if(!keys.ContainsKey(step.Id))keys.Add(step.Id,current);
             Job.Need(keys[step.Id].SequenceEqual(current),"entity changed after rebuild: "+step.Id);
@@ -77,7 +78,9 @@ namespace MechRunbook.Native {
             bool swapped=o.First==s.B.Instance && o.Second==s.A.Instance && o.KeyA==expected[1] && o.KeyB==expected[0];
             Job.Need(o.Id==s.Id && o.Kind==s.Kind && o.Locked==(s.Kind=="concentric_locked") && (normal || swapped),
                 "mate identity, geometry, type or lock mismatch: "+s.Id);
-            if(s.Kind=="rack_pinion"){
+            if(s.Kind=="cam_follower"){
+                Job.Need(normal && o.Alignment==2,"cam order or closest alignment mismatch: "+s.Id);
+            }else if(s.Kind=="rack_pinion"){
                 var rack=o as RackObserved;
                 Job.Need(normal && rack!=null && rack.Reverse==s.Reverse && rack.PitchDiameter>0 &&
                     rack.PitchDiameter<=1e4 && Math.Abs(rack.PitchDiameter-s.PitchDiameter)<=1e-5,

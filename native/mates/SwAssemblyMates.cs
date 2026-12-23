@@ -80,6 +80,39 @@ namespace MechRunbook.Native {
                     Point=start,Direction=delta.Select(x=>x/length).ToArray(),Length=length};
             }
         }
+        static bool ExteriorRim(IFace2 face,ISurface surface,double[] cylinder,Job disk){
+            // Inspect the actual part-local face, including on the relocated copy.
+            // The bore and the rim can have equal axis directions. Distinguish
+            // them by outward face sense, area and the two circular trims.
+            double radius=disk.Width/2;
+            if(Math.Abs(cylinder[6]*1000-radius)>1e-5 || Math.Abs(cylinder[0]*1000-radius)>1e-5 ||
+               Math.Abs(cylinder[1]*1000-radius)>1e-5 ||
+               Math.Sqrt(cylinder[3]*cylinder[3]+cylinder[4]*cylinder[4])>1e-6)return false;
+            double area=2*Math.PI*radius*disk.Depth;
+            if(Math.Abs(face.GetArea()*1e6-area)>Math.Max(1e-5,area*1e-7))return false;
+            var uv=face.GetUVBounds() as double[];
+            if(uv==null || uv.Length!=4 || !uv.All(Job.Finite))return false;
+            var sample=surface.Evaluate((uv[0]+uv[1])/2,(uv[2]+uv[3])/2,0,0) as double[];
+            if(sample==null || sample.Length!=6 || !sample.All(Job.Finite))return false;
+            double radial=(sample[0]*1000-radius)*sample[3]+(sample[1]*1000-radius)*sample[4];
+            if((face.FaceInSurfaceSense()?-radial:radial)<=0)return false;
+            bool low=false,high=false;
+            foreach(IEdge edge in ArrayOf((object)face.GetEdges())){
+                var curve=edge.GetCurve() as ICurve;
+                if(curve==null)return false;
+                if(curve.IsLine())continue; // periodic seam
+                if(!curve.IsCircle())return false;
+                var circle=curve.CircleParams as double[];
+                if(circle==null || circle.Length!=7 || !circle.All(Job.Finite) ||
+                    Math.Abs(circle[0]*1000-radius)>1e-5 || Math.Abs(circle[1]*1000-radius)>1e-5 ||
+                    Math.Abs(circle[6]*1000-radius)>1e-5)return false;
+                double z=circle[2]*1000;
+                if(Math.Abs(z)<=1e-5)low=true;
+                else if(Math.Abs(z-disk.Depth)<=1e-5)high=true;
+                else return false;
+            }
+            return low && high;
+        }
         public Face[] Faces(string instance){
             Active();
             var s=slots[instance];
@@ -103,8 +136,10 @@ namespace MechRunbook.Native {
                 string key=Key(s,face,firstScan);
                 object mapped=s.Component.GetCorrespondingEntity(face);
                 Job.Need(EntityKey(s,mapped)==key,"face mapping lost local identity: "+instance);
+                Job disk;
                 results.Add(new Face{
                     Instance=instance,File=s.File,Entity=mapped,Key=key,
+                    ExteriorRim=!plane && camDisks.TryGetValue(instance,out disk) && ExteriorRim(face,surf,a,disk),
                     Surface=plane?"plane":"cylinder",Direction=normal,
                     Point=a.Skip(plane?3:0).Take(3).Select(x=>1000*x).ToArray(),
                     Radius=plane?0:a[6]*1000,Area=face.GetArea()*1e6});
@@ -114,13 +149,24 @@ namespace MechRunbook.Native {
             return results.ToArray();
         }
 
-        const int Coincident=0,Concentric=1,Parallel=3,Distance=5,Gear=10,RackPinion=13;
+        const int Coincident=0,Concentric=1,Parallel=3,Distance=5,CamFollower=9,Gear=10,RackPinion=13;
+        const int CamPath=0,Follower=1,Closest=2;
         const int RackSide=0,PinionSide=1,PitchDiameterMode=0;
         const string Prefix="MR_";
         static void ValidMate(IFeature f){
             bool warning;
             Job.Need(f!=null && !f.IsSuppressed() && f.GetErrorCode2(out warning)==0 && !warning,
                 "missing, suppressed or invalid mate: "+(f==null?"unknown":f.Name));
+        }
+        object CamSelection(ISelectionMgr selection,Face f,int mark,bool append){
+            var data=selection.CreateSelectData();
+            data.Mark=mark;
+            Job.Need(f.ExteriorRim && f.Entity is IFace2 && ((IEntity)f.Entity).Select4(append,data) &&
+                selection.GetSelectedObjectCount2(mark)==1,"cam selection failed: "+f.Instance);
+            object selected=selection.GetSelectedObject6(1,mark);
+            Job.Need(selected is IFace2 && EntityKey(slots[f.Instance],selected)==f.Key,
+                "wrong selected cam occurrence or face: "+f.Instance);
+            return selected;
         }
         public void Mate(Step step,Face a,Face b){
             Active(true);
@@ -155,6 +201,18 @@ namespace MechRunbook.Native {
                         d.MaximumDistance=step.Max*.001;d.MinimumDistance=step.Min*.001;
                     }
                     definition=d;break;}
+                case "cam_follower":{
+                    var selection=(ISelectionMgr)doc.SelectionManager;
+                    object pathFace=CamSelection(selection,a,1,false);
+                    object followerFace=CamSelection(selection,b,8,true);
+                    Job.Need(selection.GetSelectedObjectCount2(-1)==2,"unexpected cam selection count");
+                    var d=assembly.CreateMateData(CamFollower) as ICamFollowerMateFeatureData;
+                    Job.Need(d!=null,"cam mate data unavailable");
+                    d.EntitiesToMate[CamPath]=pathFace;
+                    d.EntitiesToMate[Follower]=followerFace;
+                    d.MateAlignment=Closest;
+                    Job.Need(d.MateAlignment==Closest,"cannot request closest cam alignment");
+                    definition=d;break;}
                 case "rack_pinion":{
                     var d=assembly.CreateMateData(RackPinion) as IRackPinionMateFeatureData;
                     Job.Need(d!=null && a.Surface=="line" && a.Entity is IEdge &&
@@ -188,14 +246,14 @@ namespace MechRunbook.Native {
             instance=s.Id;
             return EntityKey(s,(object)e.Reference);
         }
-        string RackKey(object reference,string instance,bool edge){
+        string DefinitionKey(object reference,string instance,bool edge){
             // The indexed definition can return a dispatch or a one-item SAFEARRAY.
             var array=reference as Array;
             if(array!=null){
-                Job.Need(array.Rank==1 && array.Length==1,"ambiguous rack reference: "+instance);
+                Job.Need(array.Rank==1 && array.Length==1,"ambiguous mechanical mate reference: "+instance);
                 reference=array.GetValue(array.GetLowerBound(0));
             }
-            Job.Need(edge?reference is IEdge:reference is IFace2,"wrong rack entity role: "+instance);
+            Job.Need(edge?reference is IEdge:reference is IFace2,"wrong mechanical mate entity role: "+instance);
             return EntityKey(slots[instance],reference);
         }
         Observed ReadMate(IFeature f){
@@ -220,11 +278,18 @@ namespace MechRunbook.Native {
                     o.Distance=d.Distance*1000;o.Flip=d.FlipDimension;
                     if(d.IsAdvancedMate){o.Min=d.MinimumDistance*1000;o.Max=d.MaximumDistance*1000;}
                     break;}
+                case CamFollower:{
+                    var d=f.GetDefinition() as ICamFollowerMateFeatureData;
+                    Job.Need(d!=null && d.MateAlignment==Closest && o.Alignment==d.MateAlignment &&
+                        DefinitionKey((object)d.EntitiesToMate[CamPath],o.First,false)==o.KeyA &&
+                        DefinitionKey((object)d.EntitiesToMate[Follower],o.Second,false)==o.KeyB,
+                        "cam definition, order or alignment mismatch: "+o.Id);
+                    o.Kind="cam_follower";break;}
                 case RackPinion:{
                     var d=f.GetDefinition() as IRackPinionMateFeatureData;
                     Job.Need(d!=null && d.DiameterType==PitchDiameterMode &&
-                        RackKey((object)d.EntitiesToMate[RackSide],o.First,true)==o.KeyA &&
-                        RackKey((object)d.EntitiesToMate[PinionSide],o.Second,false)==o.KeyB,
+                        DefinitionKey((object)d.EntitiesToMate[RackSide],o.First,true)==o.KeyA &&
+                        DefinitionKey((object)d.EntitiesToMate[PinionSide],o.Second,false)==o.KeyB,
                         "rack definition, order or diameter mode mismatch: "+o.Id);
                     o.Kind="rack_pinion";o.Reverse=d.Reverse;
                     ((RackObserved)o).PitchDiameter=d.DiameterVal*1000;

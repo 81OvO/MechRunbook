@@ -29,7 +29,7 @@ namespace MechRunbook.Native {
             var dims=new[]{part.Width,part.Height,part.Depth};
             if(part.Disk){
                 double r=part.Width/2;
-                faces.Add(new Face{Instance=id,File=file,Key="outer",Surface="cylinder",Point=new[]{r,r,0},
+                faces.Add(new Face{Instance=id,File=file,Key="outer",ExteriorRim=true,Surface="cylinder",Point=new[]{r,r,0},
                     Direction=new double[]{0,0,1},Radius=r,Area=2*Math.PI*r*part.Depth});
             }
             for(int j=part.Disk?2:0;j<3;j++)foreach(int sign in new[]{-1,1}){
@@ -83,38 +83,64 @@ namespace MechRunbook.Native {
         }
         // Differential kinematics at the requested pose. Use each body's own origin
         // o to avoid large world offsets. Normal speed at p is v.n + w.((p-o) x n).
-        // Each row is orthogonalized twice to avoid counting dependent joint directions.
+        // Max-pivot elimination. A row occupies at most two 6-column groups
+        // initially. Store only the nonzero entries of each reduced equation.
         sealed class Rank {
-            readonly List<double[]> basis=new List<double[]>();
-            readonly List<string> moving;
+            sealed class Pivot {
+                public int Column;
+                public int[] Columns;
+                public double[] Coefficients;
+            }
+            readonly List<Pivot> basis=new List<Pivot>();
+            readonly Dictionary<string,int> moving;
             readonly Dictionary<string,double[]> origins;
             public int Count {get{return basis.Count;}}
             public Rank(Recipe r){
-                moving=r.Parts.Select(p=>p.Id).Where(id=>id!=r.Base).ToList();
+                moving=new Dictionary<string,int>();
+                foreach(var i in r.Parts)if(i.Id!=r.Base)moving.Add(i.Id,moving.Count*6);
                 origins=r.Parts.ToDictionary(i=>i.Id,i=>i.Origin);
             }
             Rank(Rank source){
                 moving=source.moving;origins=source.origins;
-                basis.AddRange(source.basis); // basis vectors are immutable
+                basis.AddRange(source.basis); // immutable sparse equations
             }
             void Side(double[] row,string id,double[] n,double[] p,double factor){
-                int col=moving.IndexOf(id)*6;
-                if(col<0)return;
+                int col;
+                if(!moving.TryGetValue(id,out col))return;
                 var rot=p==null?n:Cross(Delta(p,origins[id]),n);
                 for(int k=0;k<3;k++){
                     if(p!=null)row[col+k]=factor*n[k];
                     row[col+3+k]=factor*rot[k];
                 }
             }
-            bool Add(double[] row){
-                if(!(Norm(row)>0))return false;
-                row=UnitVector(row);
-                for(int pass=0;pass<2;pass++)foreach(var b in basis){
-                    double scale=Dot(row,b);
-                    for(int k=0;k<row.Length;k++)row[k]-=scale*b[k];
+            static int Largest(double[] row){
+                int pivot=0;
+                for(int j=1;j<row.Length;j++)if(Math.Abs(row[j])>Math.Abs(row[pivot]))pivot=j;
+                return pivot;
+            }
+            void Reduce(double[] row){
+                foreach(var b in basis){
+                    double scale=row[b.Column];
+                    if(scale==0)continue;
+                    row[b.Column]=0;
+                    for(int j=0;j<b.Columns.Length;j++)
+                        row[b.Columns[j]]-=scale*b.Coefficients[j];
                 }
-                if(!(Norm(row)>1e-9))return false;
-                basis.Add(UnitVector(row));
+            }
+            bool Add(double[] row){
+                double scale=Math.Abs(row[Largest(row)]);
+                if(scale==0)return false;
+                for(int j=0;j<row.Length;j++)if(row[j]!=0)row[j]/=scale;
+                Reduce(row);
+                int pivot=Largest(row);
+                double divisor=row[pivot];
+                Job.Need(Job.Finite(divisor),"nonfinite constraint");
+                if(Math.Abs(divisor)<=1e-9)return false;
+                var columns=new List<int>();var values=new List<double>();
+                for(int j=0;j<row.Length;j++)if(j!=pivot && row[j]!=0){
+                    columns.Add(j);values.Add(row[j]/divisor);
+                }
+                basis.Add(new Pivot{Column=pivot,Columns=columns.ToArray(),Coefficients=values.ToArray()});
                 return true;
             }
             public void Row(Step s,double[] n,double[] p=null,double factor=-1){
@@ -144,6 +170,59 @@ namespace MechRunbook.Native {
                 probe.Probe(a,n,p);probe.Probe(b,m);
                 Job.Need(probe.Count==Count+2,"rack and pinion need independent travel and spin: "+s.Id);
             }
+            // Coefficients of a physical velocity in the remaining free variables.
+            // Do not normalize these rows. Ratios retain mm/rad dimensions.
+            double[] Speed(string id,double[] n,double[] p=null){
+                var row=new double[6*moving.Count];Side(row,id,n,p,1);Reduce(row);
+                Job.Need(row.All(Job.Finite),"nonfinite free velocity: "+id);
+                return row;
+            }
+            public void CamSupports(Step s,double[] n,double[] p,double[] m,double[] q){
+                string a=s.A.Instance,b=s.B.Instance;
+                var normal=Radial(n,p,q);
+                var transverse=UnitVector(Cross(n,normal));
+                var probe=new Rank(this);
+                probe.Transverse(a,n);probe.Transverse(b,m);
+                probe.Probe(a,n,p);probe.Probe(b,m,q);
+                Job.Need(probe.Count==Count,"cam requires parallel fixed orientations and no axial motion: "+s.Id);
+
+                // Setting the cam spin to zero must stop its entire center. Its
+                // speed per radian gives the offset from the instantaneous pivot.
+                probe.Probe(a,n);
+                Job.Need(probe.Count==Count+1,"cam cannot rotate: "+s.Id);
+                probe.Transverse(a,n,p);
+                Job.Need(probe.Count==Count+1,"cam axis is not fixed: "+s.Id);
+                var spin=Speed(a,n);
+                int j=Largest(spin);
+                double radial=Speed(a,normal,p)[j]/spin[j];
+                double tangent=Speed(a,transverse,p)[j]/spin[j];
+                Job.Need(Job.Finite(radial) && Job.Finite(tangent) &&
+                    Math.Sqrt(radial*radial+tangent*tangent)>Linear,"cam requires a nonzero eccentricity: "+s.Id);
+                Job.Need(Math.Abs(radial)>Linear,"cam_dead_center: choose a different initial phase: "+s.Id);
+
+                // The roller center must have one independent path. Its own
+                // rotation about the cylinder axis is intentionally unrestricted.
+                probe=new Rank(this);
+                probe.Probe(b,normal,q);
+                Job.Need(probe.Count==Count+1,"roller cannot move along the contact normal: "+s.Id);
+                probe.Transverse(b,m,q);
+                Job.Need(probe.Count==Count+1,"roller needs a single linear guide: "+s.Id);
+                probe.Probe(a,n);
+                Job.Need(probe.Count==Count+2,"cam spin and follower travel are already coupled: "+s.Id);
+                var forward=Speed(b,normal,q);
+                int k=Largest(forward);
+                double component=forward[k],lateral=Speed(b,transverse,q)[k];
+                Job.Need(Math.Abs(component)>Angular*Math.Sqrt(component*component+lateral*lateral),
+                    "roller guide perpendicular to contact normal: "+s.Id);
+            }
+            public void Cam(Step s,double[] n,double[] p,double[] q){
+                // The two contact velocities have equal normal projection.
+                // Spin of the roller contributes only to tangential slip.
+                var normal=Radial(n,p,q);
+                var row=new double[6*moving.Count];
+                Side(row,s.A.Instance,normal,p,1);Side(row,s.B.Instance,normal,q,-1);
+                Job.Need(Add(row),"redundant or singular cam: "+s.Id);
+            }
             public void Rack(Step s,double[] n,double[] p,double[] m){
                 // Nominal sign only. Measure the client's response before treating
                 // a selector direction as the physical drive direction.
@@ -153,13 +232,31 @@ namespace MechRunbook.Native {
                 Job.Need(Add(row),"redundant or singular transmission: "+s.Id);
             }
         }
-        internal static int CheckDesign(Recipe r){
+        static double[] Radial(double[] n,double[] p,double[] q){
+            return UnitVector(Cross(n,Cross(Delta(q,p),n)));
+        }
+        static Tuple<Step,double[],double[],double[],double[]> CamPose(Recipe r,Step s,Instance a,Instance b){
+            // Cylinder selectors can point anywhere along the axis. Use actual
+            // stock end planes, including when the follower disk is inverted.
+            var pa=r.CamDisks[a.Id];var pb=r.CamDisks[b.Id];
+            double ra=pa.Width/2,rb=pb.Width/2;
+            var p=World(a,new[]{ra,ra,0},true);var q=World(b,new[]{rb,rb,0},true);
+            var n=UnitVector(a.Rotation.Skip(6).ToArray());var m=UnitVector(b.Rotation.Skip(6).ToArray());
+            var d=Delta(q,p);
+            Job.Need(Norm(Cross(n,m))<=Angular && Math.Abs(Norm(Cross(n,d))-ra-rb)<=Linear,
+                "cam requires parallel externally tangent cylinders: "+s.Id);
+            double start=Dot(d,n),end=start+pb.Depth*Dot(n,m);
+            double overlap=Math.Min(pa.Depth,Math.Max(start,end))-Math.Max(0,Math.Min(start,end));
+            Job.Need(overlap>Linear,"cam rims do not overlap axially: "+s.Id);
+            return Tuple.Create(s,n,p,m,q);
+        }
+        internal static int CheckDesign(Recipe r,List<Step> steps){
             var bodies=r.Parts.ToDictionary(p=>p.Id);
             var reached=new HashSet<string>{r.Base};
             var rank=new Rank(r);
             var travel=new List<Tuple<Step,double[],double[]>>();
             var drives=new List<Tuple<Step,double[],double[],double[],double[]>>();
-            foreach(Step s in r.Steps){
+            foreach(Step s in steps){
                 var a=bodies[s.A.Instance];var b=bodies[s.B.Instance];
                 var p=World(a,s.A.Point,true);var q=World(b,s.B.Point,true);
                 var n=UnitVector(World(a,s.A.Direction,false));var m=UnitVector(World(b,s.B.Direction,false));
@@ -170,6 +267,11 @@ namespace MechRunbook.Native {
                     drives.Add(Tuple.Create(s,n,p,m,q));continue;
                 }
                 Job.Need(Norm(Cross(n,m))<=Angular,"axes or normals disagree at "+s.Id);
+                if(s.Kind=="cam_follower"){
+                    Job.Need(Math.Abs(Norm(Cross(n,d))-s.A.Radius-s.B.Radius)<=Linear,
+                        "selected cam cylinders do not touch externally: "+s.Id);
+                    drives.Add(CamPose(r,s,a,b));continue;
+                }
                 if(s.A.Surface=="plane"){
                     Job.Need((Dot(n,m)<0)==(s.Alignment==1),"plane alignment disagrees at "+s.Id);
                     if(s.Kind!="parallel")Job.Need(Math.Abs(Math.Abs(Dot(n,d))-s.Distance)<=Linear,"seat mismatch at "+s.Id);
@@ -198,8 +300,10 @@ namespace MechRunbook.Native {
                 if(s.Kind=="limit_distance")travel.Add(Tuple.Create(s,n,p));
                 Job.Need(rank.Count>old||s.Kind=="limit_distance","redundant or singular mate: "+s.Id);
             }
-            foreach(var d in drives)if(d.Item1.Kind=="rack_pinion")
-                rank.Supports(d.Item1,d.Item2,d.Item3,d.Item4,d.Item5);
+            foreach(var d in drives){
+                if(d.Item1.Kind=="rack_pinion")rank.Supports(d.Item1,d.Item2,d.Item3,d.Item4,d.Item5);
+                if(d.Item1.Kind=="cam_follower")rank.CamSupports(d.Item1,d.Item2,d.Item3,d.Item4,d.Item5);
+            }
             foreach(var d in drives){
                 var s=d.Item1;
                 if(s.Kind=="gear"){
@@ -207,14 +311,15 @@ namespace MechRunbook.Native {
                     int old=rank.Count;
                     rank.Row(s,d.Item2,null,(s.Reverse?-1:1)*s.Denominator/s.Numerator);
                     Job.Need(rank.Count>old,"redundant or singular mate: "+s.Id);
-                }else rank.Rack(s,d.Item2,d.Item3,d.Item4);
+                }else if(s.Kind=="cam_follower")rank.Cam(s,d.Item2,d.Item3,d.Item5);
+                else rank.Rack(s,d.Item2,d.Item3,d.Item4);
             }
             foreach(var limit in travel){
                 int old=rank.Count;rank.Row(limit.Item1,limit.Item2,limit.Item3);
                 Job.Need(rank.Count>old,"travel is locked or already limited: "+limit.Item1.Id);
             }
-            for(int j=0;j<bodies.Count;j++)foreach(var s in r.Steps){
-                if(s.Kind=="gear" || s.Kind=="rack_pinion")continue;
+            for(int j=0;j<bodies.Count && reached.Count<bodies.Count;j++)foreach(var s in steps){
+                if(s.Kind=="gear" || s.Kind=="rack_pinion" || s.Kind=="cam_follower")continue;
                 if(reached.Contains(s.A.Instance))reached.Add(s.B.Instance);
                 if(reached.Contains(s.B.Instance))reached.Add(s.A.Instance);
             }

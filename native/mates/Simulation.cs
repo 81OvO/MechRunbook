@@ -53,7 +53,7 @@ namespace MechRunbook.Native {
             }
             if(fault=="ambiguous"){
                 var other=faces.Select(f=>new Face{Instance=id,File=file,Key="second"+f.Key,Surface=f.Surface,Point=f.Point,
-                    Direction=f.Direction,Radius=f.Radius,Area=f.Area,Length=f.Length}).ToArray();
+                    Direction=f.Direction,Radius=f.Radius,Area=f.Area,Length=f.Length,ExteriorRim=f.ExteriorRim}).ToArray();
                 faces.AddRange(other);
             }
             if(fault=="lost_identity"&&phase==4)foreach(var f in faces)f.Key+="changed";
@@ -96,8 +96,9 @@ namespace MechRunbook.Native {
                 case "lost_lock":mates.First(x=>x.Kind=="concentric_locked").Locked=false;break;
                 case "rack_pitch":mates.OfType<RackObserved>().First().PitchDiameter+=.01;break;
                 case "rack_reverse":mates.OfType<RackObserved>().First().Reverse^=true;break;
-                case "rack_order":{
-                    var o=mates.OfType<RackObserved>().First();
+                case "cam_alignment":mates.First(x=>x.Kind=="cam_follower").Alignment=0;break;
+                case "cam_order":case "rack_order":{
+                    var o=mates.First(x=>x.Kind==(fault=="cam_order"?"cam_follower":"rack_pinion"));
                     string id=o.First,key=o.KeyA;
                     o.First=o.Second;o.Second=id;o.KeyA=o.KeyB;o.KeyB=key;break;}
                 case "gear":mates.First(x=>x.Kind=="gear").Reverse^=true;break;
@@ -114,6 +115,7 @@ namespace MechRunbook.Native {
                 if(plan.Steps.Any(s=>s.Kind=="concentric_locked"))faults.Add("lost_lock");
                 if(plan.Steps.Any(s=>s.Kind=="rack_pinion"))faults.AddRange(new[]{"edge_reversed","edge_identity",
                     "edge_length","edge_endpoint","rack_pitch","rack_reverse","rack_order"});
+                if(plan.Steps.Any(s=>s.Kind=="cam_follower"))faults.AddRange(new[]{"cam_order","cam_alignment"});
                 if(plan.Steps.Any(s=>s.Kind=="gear"))faults.Add("gear");
                 if(plan.Steps.Any(s=>s.Kind=="limit_distance"))faults.Add("limits");
             }

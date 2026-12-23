@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "base": "Bed",
+  "inputs": [
+    {
+      "instance": "Input",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        22,
+        46,
+        0
+      ]
+    }
+  ],
+  "followers": [
+    {
+      "instance": "Counter",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        58,
+        46,
+        0
+      ],
+      "gains": [
+        -0.5
+      ]
+    },
+    {
+      "instance": "Output",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        106,
+        46,
+        0
+      ],
+      "gains": [
+        0.16666666666666666
+      ]
+    },
+    {
+      "instance": "First",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        22,
+        46,
+        0
+      ],
+      "gains": [
+        1
+      ]
+    },
+    {
+      "instance": "Wheel",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        58,
+        46,
+        0
+      ],
+      "gains": [
+        -0.5
+      ]
+    },
+    {
+      "instance": "Second",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        58,
+        46,
+        0
+      ],
+      "gains": [
+        -0.5
+      ]
+    },
+    {
+      "instance": "Bull",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        106,
+        46,
+        0
+      ],
+      "gains": [
+        0.16666666666666666
+      ]
+    },
+    {
+      "instance": "Cam",
+      "kind": "rotation",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "point_mm": [
+        106,
+        46,
+        0
+      ],
+      "gains": [
+        0.16666666666666666
+      ]
+    },
+    {
+      "instance": "Slide",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "gains": [
+        -0.6666666666666666
+      ]
+    },
+    {
+      "instance": "Pin",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "gains": [
+        -0.6666666666666666
+      ]
+    },
+    {
+      "instance": "Roller",
+      "kind": "translation",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "gains": [
+        -0.6666666666666666
+      ]
+    }
+  ],
+  "rigid_pairs": [
+    [
+      "Input",
+      "First"
+    ],
+    [
+      "Counter",
+      "Wheel"
+    ],
+    [
+      "Counter",
+      "Second"
+    ],
+    [
+      "Output",
+      "Bull"
+    ],
+    [
+      "Output",
+      "Cam"
+    ],
+    [
+      "Slide",
+      "Pin"
+    ],
+    [
+      "Pin",
+      "Roller"
+    ]
+  ]
+}

@@ -3,8 +3,8 @@
 from math import hypot, isclose, isfinite
 
 from ..artifacts import _read, decode
-from .mates import (CONCENTRIC, JOB_LIMIT, TRANSMISSIONS, _cross, _delta, _dot, _read_local, _result, _validate,
-                    _vector, _world)
+from .mates import (CONCENTRIC, DIRECTION, JOB_LIMIT, LENGTH, MATE_LIMIT, TRANSMISSIONS,
+                    _cam_geometry, _cross, _delta, _dot, _read_local, _result, _validate, _vector, _world)
 from .validation import fields, identifier, number, require
 
 
@@ -85,7 +85,11 @@ class _System:
 class _Frame:
     """Unknowns for each ungrounded instance are origin speed and angular rate."""
 
-    def __init__(self, instances, base):
+    def __init__(self, instances, spec):
+        base = spec["base"]
+        parts = {part["file"]:part for part in spec["parts"]}
+        self.cams = {s["id"]:_cam_geometry(s,instances,parts)
+                     for s in spec["mates"] if s["kind"]=="cam_follower"}
         self.origins = {name:item["origin_mm"] for name,item in instances.items()}
         self.cols = {name:6*i for i,name in enumerate(k for k in instances if k != base)}
 
@@ -118,6 +122,13 @@ def _constraints(step, instances, frame):
     a,b = (step[side]["instance"] for side in ("a","b"))
     p,n = _world(step["a"],instances[a])
     kind = step["kind"]
+    if kind=="cam_follower":
+        # Smooth contact transmits only the normal component. A free roller
+        # may spin independently, with no no-slip equation at the pitch point.
+        ca,_,cb,_,normal = frame.cams[step["id"]]
+        row = frame.row(a,None,normal,ca)
+        row.update(frame.row(b,None,normal,cb,weights=(-1.,0.)))
+        return [row], None
     if kind == "rack_pinion":
         # v_rack [mm/s] = signed pitch radius [mm] * pinion omega [rad/s].
         # This is the requested direction, not a measured native convention.
@@ -171,12 +182,55 @@ def _supported_rack(system, step, instances, frame):
     return probe.rank==system.rank+2
 
 
+def _cam_support_issue(system, step, frame):
+    """Probe the unmeshed support space without building a global nullspace."""
+    a,b = (step[k]["instance"] for k in ("a","b"))
+    p,n,q,m,normal = frame.cams[step["id"]]
+    probe = system.copy()
+    for name,axis,center in ((a,n,p),(b,m,q)):
+        u = _unit(_cross(axis,BASIS[0] if abs(axis[0]) < .8 else BASIS[1]))
+        for direction,point in ((axis,center),(u,None),(_cross(axis,u),None)):
+            if probe.add(frame.row(name,None,direction,point),"cam support")[0]:
+                return "unsupported_cam_motion"
+
+    spin = frame.row(a,None,n)
+    stroke = frame.row(b,None,normal,q)
+    # Prescribing cam spin must determine its center velocity uniquely. Its
+    # speed per radian is the eccentricity of the fixed parallel bearing.
+    rotor = system.copy()
+    if not rotor.add(spin,"cam spin",0)[0]:
+        return "cam_spin_blocked"
+    for e in BASIS:
+        if rotor.add(frame.row(a,None,e,p),"cam center")[0]:
+            return "cam_axis_not_fixed"
+    va,_ = frame.read(rotor.solve(drive=0),a,p)
+    if hypot(*va)<=LENGTH:
+        return "cam_zero_eccentricity"
+    if abs(_dot(normal,va))<=LENGTH:
+        return "cam_dead_center"
+
+    # A single scalar projection must determine the complete follower center
+    # velocity. Retain axial spin freedom and reject tangent-only travel.
+    slide = system.copy()
+    if not slide.add(stroke,"normal stroke",0)[0]:
+        return "cam_missing_normal_travel"
+    for e in BASIS:
+        if slide.add(frame.row(b,None,e,q),"follower center")[0]:
+            return "cam_follower_not_guided"
+    vb,_ = frame.read(slide.solve(drive=0),b,q)
+    if abs(_dot(normal,vb))<=DIRECTION*hypot(*vb):
+        return "cam_missing_normal_travel"
+    if not rotor.add(stroke,"independent follower")[0]:
+        return "cam_coupled_support"
+    return None
+
+
 def _transmission_check(spec, instances):
     """Check complete jobs only. Draft composition may add the supports later."""
     steps = spec["mates"]
-    if not any(s["kind"] in ("concentric_locked","rack_pinion") for s in steps):
+    if not any(s["kind"] in ("concentric_locked","rack_pinion","cam_follower") for s in steps):
         return [], None
-    frame = _Frame(instances,spec["base"])
+    frame = _Frame(instances,spec)
     system = _System(6*len(frame.cols))
     issues = []
     drives, limits = [], []
@@ -203,6 +257,10 @@ def _transmission_check(spec, instances):
     for step in drives:
         if step["kind"]=="rack_pinion" and not _supported_rack(system,step,instances,frame):
             issues.append(("unsupported_rack_motion",step))
+        if step["kind"]=="cam_follower":
+            code = _cam_support_issue(system,step,frame)
+            if code:
+                issues.append((code,step))
     for step in drives:
         rows,_ = _constraints(step,instances,frame)
         added,_ = system.add(rows[0],step["id"])
@@ -222,32 +280,12 @@ def _design(spec):
     """Allow disconnected and duplicate steps to reach the diagnostic report."""
     require(type(spec) is dict and spec.get("operation") == "assemble", "assemble request required")
     mates = spec.get("mates")
-    require(type(mates) is list and len(mates) <= 256, "expected up to 256 mates")
+    require(type(mates) is list and len(mates) <= MATE_LIMIT, f"expected up to {MATE_LIMIT} mates")
     if not mates:
         return _validate(dict(spec, operation="discover"),draft=True)
-    try:
-        return _validate(spec,draft=True)
-    except ValueError as exc:
-        if not str(exc).startswith("duplicate mate "):
-            raise
-    # Validate every mate separately so exact duplicates can be localized by rank.
-    instances, _ = _validate(dict(spec, operation="discover",mates=[]),draft=True)
-    ids, graph = set(), {name:set() for name in instances}
-    for step in mates:
-        _validate(dict(spec,mates=[step]),draft=True)
-        key = step["id"].lower()
-        require(key not in ids, "duplicate mate identifier")
-        ids.add(key)
-        if step["kind"] not in TRANSMISSIONS:
-            a,b = step["a"]["instance"],step["b"]["instance"]
-            graph[a].add(b)
-            graph[b].add(a)
-    reached, todo = {spec["base"]}, [spec["base"]]
-    while todo:
-        for name in graph[todo.pop()] - reached:
-            reached.add(name)
-            todo.append(name)
-    return instances, sorted(set(instances)-reached)
+    # Keep repeated constraints for rank diagnosis. Validate the part set once,
+    # even when a large design contains a duplicate mate.
+    return _validate(spec,draft=True,diagnose=True)
 
 
 def _intent(intent, instances):
@@ -296,7 +334,7 @@ def _intent(intent, instances):
         require(len(key)==2 and key not in seen, "duplicate or reflexive rigid pair")
         seen.add(key)
     limits = intent.get("limits",[])
-    require(type(limits) is list and len(limits)<=256, "expected limits array")
+    require(type(limits) is list and len(limits)<=MATE_LIMIT, "expected limits array")
     seen = set()
     for limit in limits:
         fields(limit,"mate","min_mm","max_mm")
@@ -359,7 +397,7 @@ def mate_diagnose(spec, intent):
         _, spec = validate_edit(spec)
     instances, free = _design(spec)
     _intent(intent,instances)
-    frame = _Frame(instances,spec["base"])
+    frame = _Frame(instances,spec)
     system = _System(6*len(frame.cols))
     related = {name:[] for name in instances}
     issues, rank_rows, stops, boundaries = [], [], [], []
@@ -382,8 +420,10 @@ def mate_diagnose(spec, intent):
         issue("disconnected",[name])
     problems,_ = _transmission_check(spec,instances)
     for code,step in problems:
-        if code in ("unsupported_rack_motion","redundant_rotation_lock","redundant_transmission","redundant_concentric"):
-            issue(code,[step[k]["instance"] for k in ("a","b")],mates=[step["id"]])
+        if step["kind"]=="cam_follower" or code in ("unsupported_rack_motion","redundant_rotation_lock",
+                                                     "redundant_transmission","redundant_concentric"):
+            hint = {"remedy":"Choose a different initial cam phase."} if code=="cam_dead_center" else {}
+            issue(code,[step[k]["instance"] for k in ("a","b")],mates=[step["id"]],**hint)
     for step in spec["mates"]:
         mid = step["id"]
         names = [step[k]["instance"] for k in ("a","b")]

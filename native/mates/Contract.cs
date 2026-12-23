@@ -13,12 +13,13 @@ namespace MechRunbook.Native {
     }
     internal sealed class Face : SurfaceRef {
         public string Key,File;
+        public bool ExteriorRim; // verified generated disk sidewall
         public object Entity=null; // assembly-context IFace2 or IEdge, never serialized
     }
     internal sealed class Step {
         public string Id,Kind;
         public SurfaceRef A,B;
-        public int Alignment; // 0 aligned, 1 opposed
+        public int Alignment; // 0 aligned, 1 opposed, 2 closest (cam follower)
         public double Distance,Min,Max,Numerator,Denominator,PitchDiameter;
         public bool Reverse,Flip;
     }

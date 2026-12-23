@@ -52,7 +52,29 @@ if($rack.status -ne 'VALIDATED' -or $rack.mates -ne 12 -or $rack.instances -ne 6
    $rack.offline_checks -notcontains 'rack_reverse' -or $rack.offline_checks -notcontains 'lost_lock'){
     throw 'Incomplete offline transmission checks'
 }
+$example=Join-Path $root 'examples\sw\mates\cam_train'
+$recipe=& $cli sw mate-compose "$example\discover.json" --plan "$example\plan.json" --intent "$example\intent.json" --out "$dir\cres"
+if($LASTEXITCODE -ne 0){throw "Cam composition failed. $recipe"}
+$assembly=$recipe|ConvertFrom-Json
+if($assembly.status -ne 'COMPOSED' -or $assembly.diagnosis.instantaneous_dof -ne 1){throw 'Wrong cam mobility'}
+$curve=& $cli sw mate-cam-cycle "$dir\cres\request.json" --intent "$example\intent.json" --mate Follower --samples 72
+if($LASTEXITCODE -ne 0){throw "Cam cycle failed. $curve"}
+$cycle=$curve|ConvertFrom-Json
+if($cycle.curve.Count -ne 73 -or [Math]::Abs($cycle.stroke_mm-8.1072851046) -gt 0.000001 -or
+   $cycle.cad_started -ne $false){throw 'Wrong cam travel'}
+$preparedCam=& $cli sw mate-prepare "$dir\cres\request.json" --out "$dir\cam"
+if($LASTEXITCODE -ne 0){throw "Cam staging failed. $preparedCam"}
+$checkedCam=& "$dir\mates\MateCheck.exe" --simulate "$dir\cam\job.json" --expect-dof 1
+if($LASTEXITCODE -ne 0){throw "Cam simulation failed. $checkedCam"}
+$cam=$checkedCam|ConvertFrom-Json
+if($cam.status -ne 'VALIDATED' -or $cam.mates -ne 25 -or $cam.instances -ne 12 -or
+   $cam.job_sha256 -ne ($preparedCam|ConvertFrom-Json).job_sha256 -or $cam.cad_started -ne $false -or
+   $cam.offline_checks -notcontains 'cam_order' -or $cam.offline_checks -notcontains 'cam_alignment'){
+    throw 'Incomplete offline cam checks'
+}
 $report=[ordered]@{
+    cam=$cam
+    cam_stroke_mm=$cycle.stroke_mm
     transmission=$rack
     status='OFFLINE_BUILD_OK';version=$probe.version;file_version=$row.file_version
     year=$row.year;service_pack=$row.service_pack;recommended=$row.recommended

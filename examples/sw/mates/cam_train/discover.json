@@ -1,0 +1,391 @@
+{
+  "schema": 1,
+  "operation": "discover",
+  "name": "CamTrain",
+  "base": "Bed",
+  "parts": [
+    {
+      "file": "Bed.SLDPRT",
+      "plate": {
+        "width_mm": 176,
+        "height_mm": 100,
+        "thickness_mm": 6,
+        "holes": [
+          {
+            "x_mm": 22,
+            "y_mm": 46,
+            "diameter_mm": 8
+          },
+          {
+            "x_mm": 58,
+            "y_mm": 46,
+            "diameter_mm": 8
+          },
+          {
+            "x_mm": 106,
+            "y_mm": 46,
+            "diameter_mm": 8
+          }
+        ]
+      }
+    },
+    {
+      "file": "Spindle.SLDPRT",
+      "plate": {
+        "width_mm": 8,
+        "height_mm": 8,
+        "thickness_mm": 23,
+        "holes": [],
+        "profile": "disk"
+      }
+    },
+    {
+      "file": "Pinion.SLDPRT",
+      "plate": {
+        "width_mm": 23.0,
+        "height_mm": 23.0,
+        "thickness_mm": 5,
+        "holes": [
+          {
+            "x_mm": 11.5,
+            "y_mm": 11.5,
+            "diameter_mm": 8
+          }
+        ],
+        "profile": "disk"
+      }
+    },
+    {
+      "file": "Wheel.SLDPRT",
+      "plate": {
+        "width_mm": 47.0,
+        "height_mm": 47.0,
+        "thickness_mm": 5,
+        "holes": [
+          {
+            "x_mm": 23.5,
+            "y_mm": 23.5,
+            "diameter_mm": 8
+          }
+        ],
+        "profile": "disk"
+      }
+    },
+    {
+      "file": "Bull.SLDPRT",
+      "plate": {
+        "width_mm": 71.0,
+        "height_mm": 71.0,
+        "thickness_mm": 5,
+        "holes": [
+          {
+            "x_mm": 35.5,
+            "y_mm": 35.5,
+            "diameter_mm": 8
+          }
+        ],
+        "profile": "disk"
+      }
+    },
+    {
+      "file": "Cam.SLDPRT",
+      "plate": {
+        "width_mm": 40,
+        "height_mm": 40,
+        "thickness_mm": 5,
+        "holes": [
+          {
+            "x_mm": 20,
+            "y_mm": 16,
+            "diameter_mm": 8
+          }
+        ],
+        "profile": "disk"
+      }
+    },
+    {
+      "file": "Slide.SLDPRT",
+      "plate": {
+        "width_mm": 36,
+        "height_mm": 14,
+        "thickness_mm": 6,
+        "holes": [
+          {
+            "x_mm": 7,
+            "y_mm": 7,
+            "diameter_mm": 5
+          }
+        ]
+      }
+    },
+    {
+      "file": "Pin.SLDPRT",
+      "plate": {
+        "width_mm": 5.0,
+        "height_mm": 5.0,
+        "thickness_mm": 12,
+        "holes": [],
+        "profile": "disk"
+      }
+    },
+    {
+      "file": "Roller.SLDPRT",
+      "plate": {
+        "width_mm": 10,
+        "height_mm": 10,
+        "thickness_mm": 5,
+        "holes": [
+          {
+            "x_mm": 5,
+            "y_mm": 5,
+            "diameter_mm": 5
+          }
+        ],
+        "profile": "disk"
+      }
+    }
+  ],
+  "instances": [
+    {
+      "id": "Bed",
+      "file": "Bed.SLDPRT",
+      "origin_mm": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Input",
+      "file": "Spindle.SLDPRT",
+      "origin_mm": [
+        18,
+        42,
+        0
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Counter",
+      "file": "Spindle.SLDPRT",
+      "origin_mm": [
+        54,
+        42,
+        0
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Output",
+      "file": "Spindle.SLDPRT",
+      "origin_mm": [
+        102,
+        42,
+        0
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "First",
+      "file": "Pinion.SLDPRT",
+      "origin_mm": [
+        10.5,
+        34.5,
+        6
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Wheel",
+      "file": "Wheel.SLDPRT",
+      "origin_mm": [
+        34.5,
+        22.5,
+        6
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Second",
+      "file": "Pinion.SLDPRT",
+      "origin_mm": [
+        46.5,
+        34.5,
+        12
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Bull",
+      "file": "Bull.SLDPRT",
+      "origin_mm": [
+        70.5,
+        10.5,
+        12
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Cam",
+      "file": "Cam.SLDPRT",
+      "origin_mm": [
+        86,
+        30,
+        18
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Slide",
+      "file": "Slide.SLDPRT",
+      "origin_mm": [
+        124,
+        43,
+        24
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Pin",
+      "file": "Pin.SLDPRT",
+      "origin_mm": [
+        128.5,
+        47.5,
+        18
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Roller",
+      "file": "Roller.SLDPRT",
+      "origin_mm": [
+        126,
+        45,
+        18
+      ],
+      "rotation": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "mates": []
+}

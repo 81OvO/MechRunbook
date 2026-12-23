@@ -32,7 +32,7 @@ namespace MechRunbook.Native {
         }
         public void OpenCopy(string assemblyPath,Instance[] instances,string ground,Dictionary<string,string> names){
             Empty();
-            Job.Need(folder==null && instances!=null && instances.Length>=2 && instances.Length<=64 &&
+            Job.Need(folder==null && instances!=null && instances.Length>=2 && instances.Length<=192 &&
                 names!=null && names.Count==instances.Length && instances.Count(p=>p.Id==ground)==1,
                 "new port and complete instance map required");
             path=Job.Local(assemblyPath);

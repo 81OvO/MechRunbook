@@ -25,7 +25,7 @@ $dest = Join-Path ([IO.Path]::GetTempPath()) ('mr-build-' + [guid]::NewGuid().To
 .\native\Test-SwBuild.ps1 -App $exe -Out $dest
 ~~~
 
-[检查脚本](Test-SwBuild.ps1)读取所选程序及同目录下的接口库，逐项编译单件、隔离宿主、装配、传动和连杆组件。运行离线校验器、四杆模拟和[双齿条组合与模拟](../examples/sw/mates/transmission/README.md)。检查结果写入新目录中的 offline-build.json。脚本不会启动或连接 CAD。若只有接口库，可按下文单独构建，或使用 [Test-SwCompatibility.ps1](Test-SwCompatibility.ps1) 的 -Out 参数验证模拟身份数据。
+[检查脚本](Test-SwBuild.ps1)读取所选程序及同目录下的接口库，逐项编译单件、隔离宿主、装配、传动和连杆组件。运行离线校验器、四杆模拟、[两级齿轮与偏心盘校验](../examples/sw/mates/cam_train/README.md)和[双齿条组合与模拟](../examples/sw/mates/transmission/README.md)。检查结果写入新目录中的 offline-build.json。脚本不会启动或连接 CAD。若只有接口库，可按下文单独构建，或使用 [Test-SwCompatibility.ps1](Test-SwCompatibility.ps1) 的 -Out 参数验证模拟身份数据。
 
 推荐 2023 SP5 和 2024 SP4。其他正式版本也可尝试。上述配套检查要求 EXE 和接口库的年版与 SP 对应，完整四段版本不同时给出警告。运行宿主时还要核对进程路径、完整文件版本、会话报告的前三段修订号及专属进程身份。厂商全名、程序集名与公钥令牌属于元数据，不能证明文件签名或来源。即使编译成功，也要另行验证客户端行为、许可、模板、配合、跨目录重开和退出。
 

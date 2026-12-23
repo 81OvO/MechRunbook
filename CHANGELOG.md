@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.10.0 · 偏心盘凸轮与多级传动 / Circular cams and multi-stage trains
+
+- 新增 cam_follower 配合创建与回读、外圆和支承检查，以及 mate-cam-cycle 整圈位移、压力角和 CSV 输出。示例含两级齿轮和偏心盘。单作业支持 192 个实例、512 项配合。仅完成离线验收与 2023 SP5 接口编译。真实客户端拖动与重开仍待核实。
+- Added native cam follower creation and readback for generated circular rims, support checks and an ideal travel and pressure angle CSV. Includes a two-stage reducer and a scalable gear train. Limits are 192 instances and 512 mates. Offline tests and compilation against 2023 SP5 cover this release. Client operation remains unverified.
+
 ## v0.9.0 · 实例选面与齿轮齿条 / Geometry selection and rack mates
 
 - 新增 mate-catalog 和 mate-compose。可按实例与装配坐标选择平面、圆柱面和有限直边，展开转动副、轴毂连接。可用独立运动要求阻止错误方案导出。

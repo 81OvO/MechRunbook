@@ -14,8 +14,9 @@ namespace MechRunbook.Native {
         public readonly Dictionary<string,string> Names=new Dictionary<string,string>();
         public readonly List<Step> Before=new List<Step>();
         public bool Editing {get{return EditFiles.Count!=0;}}
-        public bool NeedsLines {get{return Operation=="discover" || Steps.Concat(Before).Any(s=>s.Kind=="rack_pinion");}}
-        internal static bool Same(Step a,Step b){return Job.Json(a)==Job.Json(b);}
+        public bool NeedsLines {get;private set;}
+        public readonly Dictionary<string,Job> CamDisks=new Dictionary<string,Job>();
+        internal static bool Same(Step a,Step b){return a.Id==b.Id && Job.Json(a)==Job.Json(b);}
         void ReadEdit(object raw){
             Job.Need(Operation=="assemble","cannot edit a discovery");
             var edit=Job.Obj(raw,"files","names","before");
@@ -35,7 +36,7 @@ namespace MechRunbook.Native {
                 EditFiles.Add(kv.Key,hash);
             }
             var ids=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach(var value in Job.ArrayOf(edit["before"],1,256)){
+            foreach(var value in Job.ArrayOf(edit["before"],1,512)){
                 var s=ReadStep(value);
                 Job.Need(ids.Add(s.Id) && !Steps.Any(n=>n.Id!=s.Id && StringComparer.OrdinalIgnoreCase.Equals(n.Id,s.Id)),
                     "ambiguous original mate id");
@@ -95,7 +96,7 @@ namespace MechRunbook.Native {
                 case "rack_pinion":
                     fields.AddRange(new[]{"pitch_diameter_mm","reverse"});
                     shape="line";break;
-                case "concentric":case "concentric_locked":shape="cylinder";break;
+                case "cam_follower":case "concentric":case "concentric_locked":shape="cylinder";break;
                 case "parallel":case "coincident":break;
                 case "distance":case "limit_distance":
                     fields.AddRange(new[]{"distance_mm","flip"});
@@ -103,11 +104,20 @@ namespace MechRunbook.Native {
                     break;
                 default:throw new InvalidDataException("unsupported mate kind");
             }
-            if(s.Kind!="gear" && s.Kind!="rack_pinion")fields.Add("alignment");
+            if(s.Kind!="gear" && s.Kind!="rack_pinion" && s.Kind!="cam_follower")fields.Add("alignment");
             Job.Obj(d,fields.ToArray());
             s.A=ReadRef(d["a"],shape);s.B=ReadRef(d["b"],s.Kind=="rack_pinion"?"cylinder":shape);
             Job.Need(s.A.Instance!=s.B.Instance,"self mate");
-            if(s.Kind=="rack_pinion"){
+            if(s.Kind=="cam_follower"){
+                s.Alignment=2;
+                foreach(var side in new[]{s.A,s.B}){
+                    var body=Parts.Single(i=>i.Id==side.Instance);
+                    Job plate;
+                    Job.Need(body.Id!=Base && Plates.TryGetValue(body.File,out plate) && plate.Disk,
+                        "cam follower requires two movable generated disks: "+s.Id);
+                    CamDisks[body.Id]=Plates[body.File];
+                }
+            }else if(s.Kind=="rack_pinion"){
                 s.PitchDiameter=Positive(d["pitch_diameter_mm"],1e4);
                 Job.Need(s.PitchDiameter*.001>0,"pitch diameter underflows native length units");
                 s.Reverse=Flag(d["reverse"]);
@@ -146,7 +156,7 @@ namespace MechRunbook.Native {
             bool discovery=r.Operation=="discover";
             Job.Need(Equals(d["schema"],1)&&(discovery||r.Operation=="assemble"),"unknown mate job");
             var files=new HashSet<string>(StringComparer.OrdinalIgnoreCase){r.Name+".SLDPRT"};
-            foreach(var item in Job.ArrayOf(d["parts"],1,64)){
+            foreach(var item in Job.ArrayOf(d["parts"],1,192)){
                 var part=ObjectValue(item);
                 bool plate=part.ContainsKey("plate");
                 Job.Obj(part,"file",plate?"plate":"sha256");
@@ -163,7 +173,7 @@ namespace MechRunbook.Native {
                 }
             }
             var ids=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach(var item in Job.ArrayOf(d["instances"],discovery?1:2,64)){
+            foreach(var item in Job.ArrayOf(d["instances"],discovery?1:2,192)){
                 var i=Job.Obj(item,"id","file","origin_mm","rotation");
                 var p=new Instance{Id=Job.Id(i["id"]),File=Part(i["file"]),
                     Origin=Vector(i["origin_mm"],3,1e5),Rotation=Vector(i["rotation"],9,2)};
@@ -172,21 +182,25 @@ namespace MechRunbook.Native {
             }
             Job.Need(r.Parts.Any(p=>p.Id==r.Base)&&r.Files.All(f=>r.Parts.Any(p=>p.File==f)),"missing base or unused part");
             ids.Clear();
-            foreach(var item in Job.ArrayOf(d["mates"],discovery?0:1,discovery?0:256)){
+            foreach(var item in Job.ArrayOf(d["mates"],discovery?0:1,discovery?0:512)){
                 var step=r.ReadStep(item);
                 Job.Need(ids.Add(step.Id),"duplicate mate id");
                 r.Steps.Add(step);
             }
             if(d.ContainsKey("edit"))r.ReadEdit(d["edit"]);
+            r.NeedsLines=discovery || r.Steps.Concat(r.Before).Any(s=>s.Kind=="rack_pinion");
             // Generated stock can be checked before launching the native application.
             foreach(var p in r.Parts.Where(i=>r.Plates.ContainsKey(i.File))){
                 var faces=Geometry.PlateFaces(p.Id,p.File,r.Plates[p.File],r.NeedsLines);
                 foreach(var step in r.Steps.Concat(r.Before)){
-                    if(step.A.Instance==p.Id)Geometry.Resolve(step.A,p.File,faces);
-                    if(step.B.Instance==p.Id)Geometry.Resolve(step.B,p.File,faces);
+                    var side=step.A.Instance==p.Id?step.A:step.B.Instance==p.Id?step.B:null;
+                    if(side==null)continue;
+                    var face=Geometry.Resolve(side,p.File,faces);
+                    Job.Need(step.Kind!="cam_follower" || face.ExteriorRim,"cam requires exterior disk rims: "+step.Id);
                 }
             }
-            if(!discovery)r.Mobility=Geometry.CheckDesign(r);
+            if(r.Before.Any(s=>s.Kind=="cam_follower"))Geometry.CheckDesign(r,r.Before);
+            if(!discovery)r.Mobility=Geometry.CheckDesign(r,r.Steps);
             if(r.Imports.Count>0 || r.Editing){
                 var check=new Job{Operation="assemble"};
                 foreach(var pair in r.Editing?r.EditFiles:r.Imports)check.Files.Add(pair.Key,pair.Value);

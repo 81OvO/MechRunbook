@@ -7,7 +7,7 @@ from math import hypot, isclose
 from pathlib import Path
 
 from . import mates
-from .mates import (DIRECTION, LENGTH, KINDS, _cross, _delta, _dot, _encode,
+from .mates import (DIRECTION, LENGTH, KINDS, MATE_LIMIT, _cross, _delta, _dot, _encode,
                     _local_ref, _matches, _positive, _read_local, _result, _source,
                     _validate, _vector, _world, mate_resolve)
 from .validation import fields, identifier, local, new_output, require
@@ -154,8 +154,8 @@ def mate_compose(request, plan, *, catalog=None, intent=None):
     bodies = _discover(request)
     fields(plan,"schema","entities","mates")
     require(type(plan["schema"]) is int and plan["schema"]==1, "expected plan schema 1")
-    require(type(plan["entities"]) is dict and 1<=len(plan["entities"])<=512, "expected 1..512 selectors")
-    require(type(plan["mates"]) is list and 1<=len(plan["mates"])<=256, "expected 1..256 joint steps")
+    require(type(plan["entities"]) is dict and 1<=len(plan["entities"])<=1536, "expected 1..1536 selectors")
+    require(type(plan["mates"]) is list and 1<=len(plan["mates"])<=MATE_LIMIT, f"expected 1..{MATE_LIMIT} joint steps")
     derived = catalog is None
     if derived:
         catalog = mate_catalog(request)

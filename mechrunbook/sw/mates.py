@@ -24,6 +24,8 @@ LENGTH = 1e-5
 DIRECTION = 1e-6
 LIMIT = 100000
 JOB_LIMIT = 1 << 20
+PART_LIMIT = 192
+MATE_LIMIT = 512
 KINDS = {
     "coincident": ("alignment",),
     "parallel": ("alignment",),
@@ -33,8 +35,9 @@ KINDS = {
     "limit_distance": ("alignment", "distance_mm", "flip", "min_mm", "max_mm"),
     "gear": ("numerator", "denominator", "reverse"),
     "rack_pinion": ("pitch_diameter_mm", "reverse"),
+    "cam_follower": (),
 }
-TRANSMISSIONS = ("gear","rack_pinion")
+TRANSMISSIONS = ("gear","rack_pinion","cam_follower")
 CONCENTRIC = ("concentric","concentric_locked")
 
 
@@ -186,6 +189,34 @@ def _world(ref, item):
     return p, [x/length for x in normal]
 
 
+def _cam_geometry(step, instances, parts):
+    """Use finite disk material. A selector's axis point need not lie on an end face."""
+    disks = []
+    for side in ("a","b"):
+        ref = step[side]
+        name = ref["instance"]
+        body = instances[name]
+        shape = parts[body["file"]].get("plate")
+        require(shape is not None and shape.get("profile")=="disk",
+                f"{step['id']}.{side} requires a generated disk")
+        radius = shape["width_mm"]/2
+        outer = dict(surface="cylinder",instance=name,radius_mm=radius,
+                     point_mm=[radius,radius,0],direction=[0,0,1])
+        require(_matches(ref,outer), f"{step['id']}.{side} must reference the outer cylinder")
+        center, axis = _world(outer,body)
+        disks.append((center,axis,radius,shape["thickness_mm"]))
+    (p,n,ra,ta),(q,m,rb,tb) = disks
+    require(hypot(*_cross(n,m))<=DIRECTION, "cam and follower axes must be parallel")
+    delta = _delta(q,p)
+    offset = _dot(delta,n)
+    span = sorted((offset,offset+tb*_dot(n,m)))
+    require(min(ta,span[1])-max(0,span[0])>LENGTH, "cam and follower need axial overlap")
+    radial = _delta(delta,[offset*x for x in n])
+    distance = hypot(*radial)
+    require(abs(distance-ra-rb)<=LENGTH, "cam and follower require external tangency")
+    return p,n,q,m,[x/distance for x in radial]
+
+
 def _initial(step, instances):
     kind, a, b = step["kind"], step["a"], step["b"]
     pa, na = _world(a, instances[a["instance"]])
@@ -196,7 +227,12 @@ def _initial(step, instances):
         require(abs(_dot(na,nb)) <= DIRECTION, msg+" (rack edge must be perpendicular to pinion axis)")
         return
     require(hypot(*_cross(na,nb)) <= DIRECTION, msg+" (directions)")
-    if kind=="gear" or kind in CONCENTRIC:
+    if kind=="cam_follower":
+        # The pair of selected cylinders and the actual disk solids must
+        # independently satisfy tangency, including after catalog resolution.
+        require(abs(hypot(*_cross(v,na))-a["radius_mm"]-b["radius_mm"])<=LENGTH,
+                msg+" (external tangency)")
+    elif kind=="gear" or kind in CONCENTRIC:
         gap = hypot(*_cross(v,na))
         require(gap <= LENGTH if kind in CONCENTRIC else gap > LENGTH, msg+" (axes)")
     else:
@@ -205,7 +241,7 @@ def _initial(step, instances):
             require(abs(abs(_dot(na,v))-step.get("distance_mm",0)) <= LENGTH, msg+" (distance)")
 
 
-def _mate(step, instances, known_faces):
+def _mate(step, instances, known_faces, definitions):
     require(type(step) is dict and type(step.get("kind")) is str and step["kind"] in KINDS,
             "unsupported mate kind")
     kind = step["kind"]
@@ -227,6 +263,8 @@ def _mate(step, instances, known_faces):
             _positive(step,key,1e6)
         ratio = step["numerator"]/step["denominator"]
         require(isfinite(ratio) and ratio > 0, "invalid gear ratio")
+    elif kind == "cam_follower":
+        _cam_geometry(step,instances,definitions)
     elif kind == "rack_pinion":
         _positive(step,"pitch_diameter_mm",10000)
         require(step["pitch_diameter_mm"]*.001 > 0, "unrepresentable pitch diameter in metres")
@@ -244,7 +282,7 @@ def _mate(step, instances, known_faces):
     _initial(step,instances)
 
 
-def _validate(request, *, draft=False):
+def _validate(request, *, draft=False, diagnose=False):
     require(type(request) is dict, "expected request object")
     fields({"source_dir":None, **request}, "schema","operation","name","base","parts",
            "instances","mates","source_dir")
@@ -253,11 +291,11 @@ def _validate(request, *, draft=False):
     discovering = request["operation"] == "discover"
     name = identifier(request["name"])
     parts, bodies, mates = request["parts"], request["instances"], request["mates"]
-    require(type(parts) is list and 1 <= len(parts) <= 64, "expected 1..64 parts")
-    require(type(bodies) is list and (1 if discovering else 2) <= len(bodies) <= 64,
-            "expected up to 64 instances, at least two for assembly")
-    require(type(mates) is list and (len(mates) == 0 if discovering else 1 <= len(mates) <= 256),
-            "discover needs no mates, assemble needs 1..256 mates")
+    require(type(parts) is list and 1 <= len(parts) <= PART_LIMIT, f"expected 1..{PART_LIMIT} parts")
+    require(type(bodies) is list and (1 if discovering else 2) <= len(bodies) <= PART_LIMIT,
+            f"expected up to {PART_LIMIT} instances, at least two for assembly")
+    require(type(mates) is list and (len(mates) == 0 if discovering else 1 <= len(mates) <= MATE_LIMIT),
+            f"discover needs no mates, assemble needs 1..{MATE_LIMIT} mates")
     definitions, files = {}, {name.lower()}
     for part in parts:
         require(type(part) is dict and type(part.get("file")) is str and part["file"].endswith(".SLDPRT"),
@@ -290,6 +328,7 @@ def _validate(request, *, draft=False):
         require(type(request["source_dir"]) is str and request["source_dir"].strip()
                 and any("sha256" in p for p in parts), "source_dir only for imported parts")
     instances, known_faces = {}, {}
+    edges = any(isinstance(s,dict) and s.get("kind")=="rack_pinion" for s in mates)
     ids = set()
     for item in bodies:
         fields(item,"id","file","origin_mm","rotation")
@@ -300,16 +339,17 @@ def _validate(request, *, draft=False):
         _pose(item)
         instances[ident] = item
         part = definitions[item["file"]]
-        if "plate" in part:
+        if "plate" in part and mates:
             known_faces[ident] = list(_plate_faces(ident,part["plate"]))
-            known_faces[ident].extend(_plate_edges(ident,part["plate"]))
+            if edges:
+                known_faces[ident].extend(_plate_edges(ident,part["plate"]))
     require(set(definitions) == {item["file"] for item in bodies}, "unused part")
     base = identifier(request["base"])
     require(base in instances, "base instance missing")
     names, pairs = set(), {}
     graph = {k:set() for k in instances}
     for step in mates:
-        _mate(step, instances, known_faces)
+        _mate(step, instances, known_faces, definitions)
         name = step["id"].lower()
         require(name not in names, "duplicate mate id "+name)
         names.add(name)
@@ -319,7 +359,8 @@ def _validate(request, *, draft=False):
             a,b,x,y = b,a,y,x
         family = "concentric" if step["kind"] in CONCENTRIC else step["kind"]
         prior = pairs.setdefault((x,y,family), [])
-        require(not any(_matches(a,c) and _matches(b,d) for c,d in prior), "duplicate mate "+name)
+        if not diagnose:
+            require(not any(_matches(a,c) and _matches(b,d) for c,d in prior), "duplicate mate "+name)
         prior.append((a,b))
         if step["kind"] in TRANSMISSIONS:
             require(base not in (x,y), step["kind"]+" requires two moving instances")
@@ -333,12 +374,13 @@ def _validate(request, *, draft=False):
             todo.append(neighbor)
     free = sorted(set(instances)-visited)
     require(discovering or draft or not free, "disconnected instances: "+", ".join(free))
-    if not draft and any(s["kind"] in ("rack_pinion","concentric_locked") for s in mates):
+    if not draft and any(s["kind"] in ("rack_pinion","concentric_locked","cam_follower") for s in mates):
         from .mate_diagnose import _transmission_check
         problems,_ = _transmission_check(request, instances)
         if problems:
             code,step = problems[0]
-            raise ValueError(code+" at "+step["id"])
+            hint = ". Choose a different initial cam phase." if code=="cam_dead_center" else ""
+            raise ValueError(code+" at "+step["id"]+hint)
     return instances, free
 
 

@@ -72,7 +72,7 @@ namespace MechRunbook.Native {
                     VerifySet(source,r.EditFiles);
                 }else VerifySet(source,files);
                 stage="assembly";
-                port=new SwAssembly(app,guard,template,r.NeedsLines);
+                port=new SwAssembly(app,guard,template,r);
                 run=new AssemblyRun(r,port,record);
                 int hits=run.Execute(source,relocated,delegate {
                     string saved=Path.Combine(source,entry);

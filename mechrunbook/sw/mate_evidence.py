@@ -94,7 +94,10 @@ def _mates(doc, request, bindings):
         pair = [(refs[k]["instance"],refs[k]["key"]) for k in ("a","b")]
         require(actual==pair or (kind in CONCENTRIC or kind in ("parallel","coincident")) and actual==pair[::-1],
                 "wrong instance or reference on "+step["id"])
-        if kind=="gear":
+        if kind=="cam_follower":
+            # The native closest alignment is mandatory, with the profile first.
+            _expect(row, Alignment=2)
+        elif kind=="gear":
             _expect(row, Reverse=bool(step["reverse"]))
             a,b = finite(row["Numerator"],"numerator"),finite(row["Denominator"],"denominator")
             require(a>0 and b>0 and isclose(a/b, step["numerator"]/step["denominator"],rel_tol=1e-8),

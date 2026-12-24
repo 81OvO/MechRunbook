@@ -4,7 +4,15 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.19.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.20.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Parametric form features
+
+[Plan ten dimensions](examples/sw/forms/README.md) for a round sweep, a swept thread cut, a three-section asymmetric solid and an open lofted surface. Run the planner without CAD. The optional controlled workflow builds, edits, restores and reopens native parts and checks a linked drawing after relocation. The round-root thread is a custom demonstration.
+
+```sh
+python examples/sw/forms/package.py plan examples/sw/forms/nominal.json
+```
 
 ## Flexible subassemblies and planar five-bar linkage
 

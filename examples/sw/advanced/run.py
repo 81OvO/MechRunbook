@@ -47,7 +47,8 @@ def registered(year):
 
 change = runpy.run_path(str(HERE.parent / "retrofit/change_set.py"))
 five = runpy.run_path(str(HERE.parent / "fivebar/package.py"))
-AXIS_MODES = five["MODES"] + change["MODES"] + ("probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
+forms = runpy.run_path(str(HERE.parent / "forms/package.py"))
+AXIS_MODES = forms["MODES"] + five["MODES"] + change["MODES"] + ("probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
 
 
 def sealed_package(a, args):
@@ -152,6 +153,8 @@ def stage_pair(parents, folder, hashes):
 
 
 def axis_args(a, parents=None):
+    if a.axis in forms["MODES"]:
+        return forms["approval"](a)
     if a.axis in five["MODES"]:
         return five["approval"](a)
     if a.axis in change["MODES"] or getattr(a, "change_set", None) is not None:
@@ -195,7 +198,7 @@ def axis_args(a, parents=None):
 def run(a):
     parents = {}
     extra, source_hashes = axis_args(a, parents)
-    project = five if a.axis in five["MODES"] else change
+    project = forms if a.axis in forms["MODES"] else five if a.axis in five["MODES"] else change
     tool = a.tool.resolve(strict=True)
     out = a.out.absolute()
     need(tool.name.lower() == "examplelab.exe" and not out.exists(), "fresh output and local example build required")
@@ -266,7 +269,9 @@ def run(a):
              "operation mismatch")
         if a.axis in ("verify", "inspect-drawings"):
             need(evidence["sha256"] == source_hashes, "read-only relocation changed content")
-    if a.axis in five["MODES"]:
+    if a.axis in forms["MODES"]:
+        forms["check_output"](a.axis, evidence["sha256"], source_hashes)
+    elif a.axis in five["MODES"]:
         five["check_output"](a.axis, evidence["sha256"], source_hashes)
     elif a.change_set:
         need(set(evidence["sha256"]) == change["OUTPUTS"][a.axis], "incomplete change result")
@@ -290,7 +295,7 @@ def main():
     p.add_argument("--source", type=Path, help="trusted checked run directory, never an arbitrary model folder")
     p.add_argument("--drawings-from", type=Path, help="update only: checked complete run preceding the model-only variant")
     p.add_argument("--intake", type=Path, help="trusted complete synthetic folder, read-only inspection only")
-    p.add_argument("--change-set", type=Path, help="separately approved drive or five-bar package")
+    p.add_argument("--change-set", type=Path, help="separately approved drive, forms or five-bar package")
     p.add_argument("--manifest", type=Path, help="reviewed intake hashes")
     p.add_argument("--expect-sha256", help="pinned digest of the reviewed intake manifest")
     args = p.parse_args()

@@ -4,7 +4,15 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.19.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.20.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 0.20.0 高级参数化建模
+
+[四件成形样件](examples/sw/forms/README.md)共用十个参数。先离线核对弯杆路径、实体体积、螺纹牙底和放样截面。受控建模在独立进程中创建扫描弯杆、螺旋切除外螺纹、偏心七边形放样和开口曲面，检查改参重建、恢复与图纸迁移。螺纹采用示范用非标准圆弧牙底。
+
+```sh
+python examples/sw/forms/package.py plan examples/sw/forms/nominal.json
+```
 
 ## 0.19.0 柔性子装配与平面五杆机构
 

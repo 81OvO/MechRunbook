@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.20.0 候选版 · 高级参数化建模 / Candidate · Parametric form features
+
+- 新增[成形样件](examples/sw/forms/README.md)的参数预检、原生扫描、几何螺纹、异形放样、曲面、关联图纸与迁移复验。保留原有轴系和五杆入口。
+- Added offline dimension checks and controlled native sweeps, a geometric thread, solid and surface lofts, a linked drawing and a relocation audit. Existing axis and five-bar operations remain available.
+
 ## v0.19.0 候选版 · 柔性五杆机构 / Candidate · Flexible five-bar linkage
 
 - 新增双输入五杆机构的解析与奇异检查、刚柔对照、分层原生配合、视口轨迹、关联图纸和异目录复核。

@@ -1,0 +1,12 @@
+{
+  "bend_in": 48,
+  "bend_out": 36,
+  "bend_radius": 24,
+  "bend_diameter": 10,
+  "thread_diameter": 20,
+  "thread_pitch": 3,
+  "loft_length": 90,
+  "loft_offset": 12,
+  "skin_length": 90,
+  "skin_offset": 12
+}

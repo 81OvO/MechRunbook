@@ -82,7 +82,7 @@ namespace MechRunbook.Native {
                 // Close the newest parent before its children. SOLIDWORKS may
                 // automatically release hidden references with the parent.
                 var current=docs.OrderByDescending(d=>d.GetType())
-                    .ThenByDescending(d=>Eq(Path.GetFileName(d.GetPathName()),"ServoAxis.SLDASM"))
+                    .ThenByDescending(d=>new[]{AX,FiveTop,FiveControl}.Contains(Path.GetFileName(d.GetPathName()),StringComparer.OrdinalIgnoreCase))
                     .ThenByDescending(d=>Eq(Path.GetFileName(d.GetPathName()),Drive) || created.Contains(d)).First();
                 var title=current.GetTitle();
                 Need(!String.IsNullOrWhiteSpace(title) && docs.Count(d=>Eq(d.GetTitle(),title))==1,"ambiguous title");

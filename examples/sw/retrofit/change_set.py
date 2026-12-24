@@ -65,7 +65,7 @@ def approval(a):
     return ["--axis", a.axis, "--lead-mm", str(a.lead_mm), "--source", str(out/"reviewed-copy")], files
 
 
-def isolate(a, out, files):
+def isolate(a, out, files, *, validator=None):
     dest = out/"reviewed-copy"
     dest.mkdir()
     index = out/"reviewed-index.json"
@@ -74,14 +74,18 @@ def isolate(a, out, files):
     for name in files:
         with (a.change_set/name).open("rb") as f, (dest/name).open("xb") as stream:
             shutil.copyfileobj(f, stream)
-    need(all(checks(a, out, files).values()), "staging changed the inputs")
+    need(all((validator or checks)(a, out, files).values()), "staging changed the inputs")
 
 
 def checks(a, out, files):
+    return compare_copies(a, out, files, INPUTS[a.axis])
+
+
+def compare_copies(a, out, files, names):
     result = dict(source_unchanged=False, copy_unchanged=False, approval_unchanged=False)
     try:
-        result.update(source_unchanged=files == scan(a.change_set.absolute(), INPUTS[a.axis]),
-                      copy_unchanged=files == scan(out/"reviewed-copy", INPUTS[a.axis]),
+        result.update(source_unchanged=files == scan(a.change_set.absolute(), names),
+                      copy_unchanged=files == scan(out/"reviewed-copy", names),
                       approval_unchanged=digest(a.manifest) == a.expect_sha256 == digest(out/"reviewed-index.json"))
     except (ValueError, OSError):
         pass

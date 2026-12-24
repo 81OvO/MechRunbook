@@ -4,7 +4,11 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.18.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.19.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Flexible subassemblies and planar five-bar linkage
+
+The [five-bar example](examples/sw/fivebar/README.md) closes a loop at the parent level using two cranks in a child assembly. Compute intersections and singular cases offline or compare rigid and flexible native assemblies, bidirectional motion and closure after relocation.
 
 ## Drive replacement and mate migration
 

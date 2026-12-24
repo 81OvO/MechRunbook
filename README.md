@@ -4,7 +4,11 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.18.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.19.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 0.19.0 柔性子装配与平面五杆机构
+
+[五杆机构](examples/sw/fivebar/README.md)的两支输入曲柄位于子装配内，两连杆在上层闭合。可以单独计算给定角度的交点、检查奇异位置，或采用受控原生样例，对照刚性与柔性求解、两路正反向输入和重开后的闭环误差。
 
 ## 驱动换型与配合迁移
 

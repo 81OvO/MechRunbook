@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.19.0 候选版 · 柔性五杆机构 / Candidate · Flexible five-bar linkage
+
+- 新增双输入五杆机构的解析与奇异检查、刚柔对照、分层原生配合、视口轨迹、关联图纸和异目录复核。
+- Added two-input five-bar kinematics, singularity checks, rigid and flexible assemblies with cross-level mates, viewport traces, linked drawings and relocation checks.
+
 ## v0.18.0 候选版 · 驱动换型 / Candidate · Drive replacement
 
 - 新增方形孔系、圆止口和单扁轴的几何识别，安装座和联轴器增量适配，配合图差异及失败回滚。可在独立副本更新原生图纸，重开后核实运动、限位和装配引用。

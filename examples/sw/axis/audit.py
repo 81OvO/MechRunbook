@@ -495,7 +495,11 @@ def _session(root, intake, manifest, expect_sha256, functional, *, package=None)
     data = read(lab/"results.json")
     before, after = [read(root / (k + ".json")) for k in ("before", "after")]
     operation = data["operation"]
-    lead = fnum(data["requested_lead_mm_rev"])
+    if package is not None and getattr(package, "NO_LEAD", False):
+        need(data["requested_lead_mm_rev"] is None, "unexpected screw lead")
+        lead = None
+    else:
+        lead = fnum(data["requested_lead_mm_rev"])
     need(supervisor["sw_pid"] == worker["sw_pid"] == after["pid"] == supervisor["owner"]["pid"] > 0
          and supervisor["job"] == worker["job"] == supervisor["owner"]["job"]
          and worker["stage"] == ("exit_observed" if warning else "complete") and worker["session_removed"] is True

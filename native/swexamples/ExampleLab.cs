@@ -24,6 +24,8 @@ namespace MechRunbook.Native {
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window,out int pid);
     readonly string folder,app,axisMode,axisSource;
     readonly double axisLead;
+    bool FiveMode { get {return axisMode!=null && axisMode.StartsWith("five-",StringComparison.Ordinal);} }
+    double? ReportLead { get {return FiveMode?(double?)null:axisLead;} }
     readonly string[] templates;
     readonly string[] hashes;
     readonly SwRelease release;
@@ -57,11 +59,12 @@ namespace MechRunbook.Native {
         folder=Canonical(values["--out"]);
         if(values.TryGetValue("--axis",out axisMode)){
             Job.Need(new[]{"probe","build","variant","verify","draw","update","inspect-drawings",
-                "retrofit","retrofit-verify","retrofit-draw"}.Contains(axisMode),
+                "retrofit","retrofit-verify","retrofit-draw","five-build","five-draw","five-verify"}.Contains(axisMode),
                 "unknown axis operation");
-            Job.Need(double.TryParse(values["--lead-mm"],NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out axisLead)
+            if(FiveMode) Job.Need(!values.ContainsKey("--lead-mm"),"five-bar has no screw lead");
+            else Job.Need(double.TryParse(values["--lead-mm"],NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out axisLead)
                 && Job.Finite(axisLead) && axisLead>=0.5 && axisLead<=20,"lead must be within 0.5 to 20 mm/rev");
-            bool input=axisMode!="probe" && axisMode!="build";
+            bool input=axisMode!="probe" && axisMode!="build" && axisMode!="five-build";
             Job.Need(input==values.ContainsKey("--source"),"axis input folder mismatch");
             if(input){
                 axisSource=Canonical(values["--source"]);
@@ -69,7 +72,7 @@ namespace MechRunbook.Native {
                 Job.Need(!folder.StartsWith(axisSource+"\\",StringComparison.OrdinalIgnoreCase),"source and destination must be separate");
             }
             state["axis_mode"]=axisMode;
-            state["lead_mm_rev"]=axisLead;
+            state["lead_mm_rev"]=ReportLead;
         } else Job.Need(!values.ContainsKey("--lead-mm") && !values.ContainsKey("--source"),"unexpected axis arguments");
         if(!dry){
             templates=new[]{Canonical(values["--part"]),Canonical(values["--assembly"]),Canonical(values["--drawing"])};
@@ -328,14 +331,15 @@ namespace MechRunbook.Native {
         try {
             Settle(child,false);empty();StopCheck();
             NoAddin(child,"startup");
-            Signal("ready",new{mode=axisMode??"drive_and_drawing",lead_mm_rev=axisLead});
+            Signal("ready",new{mode=axisMode??"drive_and_drawing",lead_mm_rev=ReportLead});
             var models=new ExampleModels(sw,delegate{guard();StopCheck();},guard,Trace,At("models"),templates);
             try{
                 if(axisMode==null)models.Run();
                 else {
                     models.Results.Add("operation",axisMode);
-                    models.Results.Add("requested_lead_mm_rev",axisLead);
-                    if(axisMode.StartsWith("retrofit",StringComparison.Ordinal))
+                    models.Results.Add("requested_lead_mm_rev",ReportLead);
+                    if(FiveMode)models.RunFiveProject(axisMode,axisSource);
+                    else if(axisMode.StartsWith("retrofit",StringComparison.Ordinal))
                         models.RunRetrofit(axisMode,axisLead,axisSource);
                     else if(axisMode=="draw" || axisMode=="update" || axisMode=="inspect-drawings")
                         models.RunAxisDrawings(axisMode,axisLead,axisSource);

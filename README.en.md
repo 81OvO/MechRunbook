@@ -4,7 +4,18 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.23.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.24.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Drawing and fabrication automation
+
+A single [twin-rib fixture](examples/manufacture/README.md) drives two detail drawings, an assembly drawing, BOM, weld schedule and inspection limits. Follow item 2 to two identical ribs. Finished base length is 239.9 to 240.2 mm. Underside Ra is at most 1.6 μm. Four fillet runs total 320 mm.
+
+~~~sh
+python -B -m mechrunbook manufacture build examples/manufacture/welded.json --out twin
+python -B -m mechrunbook manufacture verify twin
+~~~
+
+Open `twin/assembly.svg`. Regenerate in a new directory after changes. `manufacture inspect twin MEASUREMENTS` checks length and Ra readings against a specific manifest. An [optional SOLIDWORKS fixture](examples/sw/manufacture/README.md) reopens native dimensions, bilateral tolerance, BOM and balloons for MR-240 revision A, exports PDFs and supports cross-checks against derived drawings. Roughness and weld requirements are native sheet notes with graphical symbols in the SVG set. For review only. General tolerances and welding procedures remain open.
 
 ## Multi-objective section design
 

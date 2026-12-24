@@ -26,8 +26,9 @@ namespace MechRunbook.Native {
     readonly double axisLead;
     bool FiveMode { get {return axisMode!=null && axisMode.StartsWith("five-",StringComparison.Ordinal);} }
     bool FormMode { get {return axisMode!=null && axisMode.StartsWith("form-",StringComparison.Ordinal);} }
+    bool ShopMode {get{return axisMode=="manufacture";}}
     bool SimulationMode {get{return axisMode=="simulation-probe" || axisMode=="simulation-solve";}}
-    double? ReportLead { get {return FiveMode||FormMode||SimulationMode?(double?)null:axisLead;} }
+    double? ReportLead { get {return FiveMode||FormMode||ShopMode||SimulationMode?(double?)null:axisLead;} }
     readonly string[] templates;
     readonly string[] hashes;
     readonly SwRelease release;
@@ -61,16 +62,16 @@ namespace MechRunbook.Native {
         folder=Canonical(values["--out"]);
         if(values.TryGetValue("--axis",out axisMode)){
             Job.Need(new[]{"probe","build","variant","verify","draw","update","inspect-drawings",
-                "retrofit","retrofit-verify","retrofit-draw","five-build","five-draw","five-verify","form-build","form-draw","form-verify"
+                "retrofit","retrofit-verify","retrofit-draw","five-build","five-draw","five-verify","form-build","form-draw","form-verify","manufacture"
 #if SIMULATION
                 ,"simulation-probe","simulation-solve"
 #endif
                 }.Contains(axisMode),
                 "unknown axis operation");
-            if(FiveMode||FormMode||SimulationMode) Job.Need(!values.ContainsKey("--lead-mm"),"unexpected axis lead");
+            if(FiveMode||FormMode||ShopMode||SimulationMode) Job.Need(!values.ContainsKey("--lead-mm"),"unexpected axis lead");
             else Job.Need(double.TryParse(values["--lead-mm"],NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out axisLead)
                 && Job.Finite(axisLead) && axisLead>=0.5 && axisLead<=20,"lead must be within 0.5 to 20 mm/rev");
-            bool input=axisMode!="probe" && axisMode!="build" && axisMode!="five-build" && !SimulationMode;
+            bool input=axisMode!="probe" && axisMode!="build" && axisMode!="five-build" && !ShopMode && !SimulationMode;
             Job.Need(input==values.ContainsKey("--source"),"axis input folder mismatch");
             if(input){
                 axisSource=Canonical(values["--source"]);
@@ -348,7 +349,8 @@ namespace MechRunbook.Native {
                     if(SimulationMode)models.RunSimulation(axisMode,child,app);
                     else
 #endif
-                    if(FormMode)models.RunFormProject(axisMode,axisSource);
+                    if(ShopMode)models.RunManufacture();
+                    else if(FormMode)models.RunFormProject(axisMode,axisSource);
                     else if(FiveMode)models.RunFiveProject(axisMode,axisSource);
                     else if(axisMode.StartsWith("retrofit",StringComparison.Ordinal))
                         models.RunRetrofit(axisMode,axisLead,axisSource);

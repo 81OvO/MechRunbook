@@ -4,7 +4,18 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.23.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.24.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 0.24.0 工程图与制造自动化
+
+以[双横板焊件](examples/manufacture/README.md)为例，一份参数文件生成底板和横板加工图、装配图、BOM、焊缝明细和检验表。沿气泡 2 可追到两个相同实例。底板成品长度为 239.9 至 240.2 mm，下表面 Ra 上限为 1.6 μm。四道角焊缝总长 320 mm。
+
+~~~sh
+python -B -m mechrunbook manufacture build examples/manufacture/welded.json --out twin
+python -B -m mechrunbook manufacture verify twin
+~~~
+
+打开 `twin/assembly.svg`。改尺寸或版次后另建目录，`manufacture inspect twin MEASUREMENTS` 仅比对绑定清单的长度和 Ra 读数。[可选 SOLIDWORKS 实例](examples/sw/manufacture/README.md)固定为 MR-240 A。它重开原生关联尺寸、双向偏差、BOM 和气泡，导出 PDF 并与派生图复核。原生粗糙度和焊接要求采用技术注释，SVG 自行绘制符号。图纸仅供评审，未指定通用公差和焊接工艺，禁止据此投产。
 
 ## 0.23.0 多目标设计优化
 

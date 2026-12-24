@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "drawing": "MR-240",
+  "revision": "A",
+  "material": "S235JR",
+  "length_mm": 240,
+  "width_mm": 80,
+  "thickness_mm": 12,
+  "lower_mm": -0.1,
+  "upper_mm": 0.2,
+  "ra_um": 1.6,
+  "ribs": {
+    "offset_mm": 50,
+    "thickness_mm": 8,
+    "height_mm": 40,
+    "leg_mm": 4
+  }
+}

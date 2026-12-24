@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.24.0 候选版 · 工程图与制造自动化 / Candidate · Drawing and fabrication automation
+
+- [底板及双横板焊件](examples/manufacture/README.md)支持参数化加工图和焊接图、BOM、焊缝及检验表、整包复算和长度与 Ra 读数比对。
+- [Optional native fixture](examples/sw/manufacture/README.md) checks linked dimensions, length deviations, BOM properties, instance counts, balloons and reopened PDF exports. The portable drawing set includes detail views, roughness and weld symbols. Review only.
+
 ## v0.23.0 候选版 · 多目标设计优化 / Candidate · Multi-objective design optimization
 
 - 新增[悬臂截面优化](examples/optimize/README.md)，按用途比较尺寸、质量和刚度。工程模式计入分项成本，课设模式在可行方案中优先选最简实现，独立于价格。离线报告保留 Pareto 前沿与淘汰原因。

@@ -293,7 +293,7 @@ namespace MechRunbook.Native {
         const int UserColumn=0,PartNumberColumn=201,ItemNumberColumn=202,QuantityColumn=203,PropertyColumn=204;
         const string LeadColumn="MR_Lead_mm";
         static bool AxisPropertyColumn(int type){return type==UserColumn || type==PropertyColumn;}
-        void AxisBill(IModelDoc2 d,IView side,IView section){
+        void AxisBill(IModelDoc2 d,IView side,IView section,string propertyName=LeadColumn){
             Active(d,true);d.ClearSelection2(true);
             string root=sw.GetExecutablePath();
             if(!Directory.Exists(root))root=Path.GetDirectoryName(root);
@@ -314,23 +314,23 @@ namespace MechRunbook.Native {
             int custom=Array.FindIndex(cols,AxisPropertyColumn);
             if(custom==-1){
                 custom=t.ColumnCount;
-                Need(t.InsertColumn2(4,0,LeadColumn,0),"cannot add BOM property");
+                Need(t.InsertColumn2(4,0,propertyName,0),"cannot add BOM property");
             }
             // IBomTableAnnotation.SetColumnCustomProperty binds a user-defined
             // column directly. Changing it to type 204 first is rejected by
             // some templates. Verify the binding and the evaluated cells.
             var available=Items((object)bom.GetAllCustomProperties()).Cast<string>().ToArray();
             trace("axis_bom_property_request",new{custom,previous=bom.GetColumnCustomProperty(custom),
-                available=available.Contains(LeadColumn),count=available.Length});
-            bool assigned=bom.SetColumnCustomProperty(custom,LeadColumn);
+                available=available.Contains(propertyName),count=available.Length});
+            bool assigned=bom.SetColumnCustomProperty(custom,propertyName);
             trace("axis_bom_property",new{assigned,custom,type=t.GetColumnType2(custom,false),property=bom.GetColumnCustomProperty(custom)});
-            Need(assigned && bom.GetColumnCustomProperty(custom)==LeadColumn,"BOM lead property link failed");
+            Need(assigned && bom.GetColumnCustomProperty(custom)==propertyName,"BOM custom property link failed");
             var tf=t.GetTextFormat();
             tf.CharHeight=.003;
             t.SetTextFormat(false,tf);
             for(int i=0;i<t.ColumnCount;i++){
                 int type=t.GetColumnType2(i,false);
-                string title=type==ItemNumberColumn?"序号":type==PartNumberColumn?"零件代号":type==QuantityColumn?"数量":"导程 / mm";
+                string title=type==ItemNumberColumn?"序号":type==PartNumberColumn?"零件代号":type==QuantityColumn?"数量":propertyName==LeadColumn?"导程 / mm":"材料";
                 t.SetColumnTitle2(i,title,false);
                 t.SetColumnWidth(i,type==PartNumberColumn?.047:i==custom?.026:.015,0);
             }
@@ -342,7 +342,7 @@ namespace MechRunbook.Native {
             trace("axis_bom_bound",new{feature,property=bom.GetColumnCustomProperty(custom),
                 values=Enumerable.Range(0,t.RowCount).Select(i=>t.get_DisplayedText2(i,custom,false)).ToArray()});
             AxisBalloons(d,side,feature,3);
-            AxisBalloons(d,section,feature,4);
+            if(section!=null)AxisBalloons(d,section,feature,4);
         }
         void AxisBalloons(IModelDoc2 d,IView v,string feature,int layout){
             Active(d,true);d.ClearSelection2(true);

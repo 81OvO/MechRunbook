@@ -27,6 +27,7 @@ def tools(*, registry=None):
         "tool": "tools", "status": "OK", "version": __version__, "schema": 1,
         "tools": {
             "tools": "tools",
+            "manufacture": "manufacture build INPUT --out NEW_DIR -> plate drawings, weld schedule and BOM",
             "optimize": "optimize solve INPUT [--out NEW_DIR] -> engineering or course cantilever design search",
             "fea": "fea solve INPUT [--out NEW_DIR] -> cantilever stress, deflection, modes and buckling",
             "sizing": "sizing select INPUT [--out NEW_DIR] -> motor, screw, bearing and reducer combinations",

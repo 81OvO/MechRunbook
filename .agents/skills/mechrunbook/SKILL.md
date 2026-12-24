@@ -9,6 +9,7 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
+| 制作底板或双横板焊件评审图，核对尺寸与 Ra | 先读[制造图](../../../examples/manufacture/README.md)，运行 `manufacture build INPUT --out DIR`、`manufacture verify DIR`，再按清单摘要用 `manufacture inspect DIR MEASUREMENTS`。核对图号、单位、版次和重复件。原生 MR-240 A 另见[受控例](../../../examples/sw/manufacture/README.md)，仅经授权实测。禁止制造放行。 |
 | 迭代悬臂截面尺寸，比较质量、刚度与实现方式 | 用 `optimize tools` 查看[两种用途](../../../examples/optimize/README.md)，选 `engineering` 或 `course` 后运行 `optimize solve INPUT --out DIR` 和 `optimize verify DIR`。工程需核查分项成本来源，课设按最简可行方案选择，不用价格。无解时列出未满足的约束。 |
 | 计算悬臂梁应力、位移、振型或屈曲 | 用 `fea tools` 了解[矩形梁示例](../../../examples/fea/README.md)，用 `fea solve` 求解和导出，按 `fea verify` 复算 |
 | 建立、核对或变型伺服丝杠模组 | 按[伺服轴](../../../examples/sw/axis/README.md)分别调用原生模式或离线 audit.py。检查退出与实际引用，再用[同机构联仿](../../../examples/adams/axis/README.md)核对惯量及反馈 |

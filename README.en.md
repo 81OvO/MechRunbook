@@ -4,7 +4,18 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.24.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.25.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Autonomous mechanical design agent
+
+[Start from a cantilever brief](examples/agent/README.md). The agent converts unit-bearing clauses, ranks supplied flat bars and runs the beam finite element solver. A failed check triggers another screen using the violated criteria. The example corrects 20 × 12 to 24 × 12 mm while keeping the 1.5 mm deflection and 85 MPa bending stress limits.
+
+~~~sh
+python -B -m mechrunbook agent run examples/agent/brief.json --out review
+python -B -m mechrunbook agent verify review
+~~~
+
+Open `review/report.html` and each attempt in `studies/`. Engineering includes material and process costs. Coursework excludes pricing and chooses the fewest operations that meet the requirements. Only verified designs receive a STEP solid, detail sheet and BOM. Missing data, exhausted stock and a spent attempt budget are distinct stops. This deterministic offline agent accepts structured fields or controlled bilingual clauses for uniform solid steel cantilevers. Review only.
 
 ## Drawing and fabrication automation
 

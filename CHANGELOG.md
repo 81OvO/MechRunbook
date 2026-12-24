@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.25.0 候选版 · 自主机械设计 Agent / Candidate · Autonomous mechanical design agent
+
+- 新增[离线设计 Agent](examples/agent/README.md)，拆解任务书，按用途决策，通过梁有限元反馈修正实心悬臂梁截面。可复核所有迭代、失败项和停止原因。
+- The design agent maps clauses to fixed requirements, selects a section, evaluates and corrects it. Successful runs include nominal STEP geometry, a drawing and BOM. All runs include a replayable decision log.
+
 ## v0.24.0 候选版 · 工程图与制造自动化 / Candidate · Drawing and fabrication automation
 
 - [底板及双横板焊件](examples/manufacture/README.md)支持参数化加工图和焊接图、BOM、焊缝及检验表、整包复算和长度与 Ra 读数比对。

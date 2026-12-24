@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "mode": "engineering",
+  "drawing": "MR-252",
+  "revision": "A",
+  "stock": [
+    {
+      "width_mm": 18,
+      "thickness_mm": 12,
+      "blank_width_mm": 18
+    },
+    {
+      "width_mm": 20,
+      "thickness_mm": 12,
+      "blank_width_mm": 21
+    },
+    {
+      "width_mm": 22,
+      "thickness_mm": 12,
+      "blank_width_mm": 23
+    },
+    {
+      "width_mm": 24,
+      "thickness_mm": 12,
+      "blank_width_mm": 24
+    },
+    {
+      "width_mm": 20,
+      "thickness_mm": 14,
+      "blank_width_mm": 21
+    }
+  ],
+  "prices": {
+    "source": "DEMO-STEEL-A",
+    "stock_fen_per_kg": 2000,
+    "cut_fen": 100,
+    "trim_fen": 50,
+    "finish_fen": 80
+  },
+  "max_attempts": 4,
+  "requirements": [
+    "悬臂长度 = 0.3 m",
+    "端部载荷质量 = 10 kg",
+    "侧向力 = 0.1 kN",
+    "轴向压力 = 1 kN",
+    "端部挠度 ≤ 1.5 mm",
+    "正应力 ≤ 85 MPa",
+    "梁质量 ≤ 750 g",
+    "空梁基频 ≥ 100 Hz",
+    "屈曲系数 ≥ 5",
+    "长度下偏差 = -100 μm",
+    "长度上偏差 = +0.2 mm",
+    "底面粗糙度 ≤ 1.6 μm"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "mode": "engineering",
+  "drawing": "MR-250",
+  "revision": "A",
+  "task": {
+    "span_mm": 300,
+    "payload_kg": 10,
+    "side_N": 10,
+    "compression_N": 1000
+  },
+  "limits": {
+    "max_deflection_mm": 1.5,
+    "max_stress_MPa": 85,
+    "max_mass_kg": 0.75,
+    "min_frequency_Hz": 100,
+    "min_buckling_factor": 5
+  },
+  "finish": {
+    "lower_mm": -0.1,
+    "upper_mm": 0.2,
+    "ra_um": 1.6
+  },
+  "stock": [
+    {
+      "width_mm": 18,
+      "thickness_mm": 12,
+      "blank_width_mm": 18
+    },
+    {
+      "width_mm": 20,
+      "thickness_mm": 12,
+      "blank_width_mm": 21
+    },
+    {
+      "width_mm": 22,
+      "thickness_mm": 12,
+      "blank_width_mm": 23
+    },
+    {
+      "width_mm": 24,
+      "thickness_mm": 12,
+      "blank_width_mm": 24
+    },
+    {
+      "width_mm": 20,
+      "thickness_mm": 14,
+      "blank_width_mm": 21
+    }
+  ],
+  "prices": {
+    "source": "DEMO-STEEL-A",
+    "stock_fen_per_kg": 2000,
+    "cut_fen": 100,
+    "trim_fen": 50,
+    "finish_fen": 80
+  },
+  "max_attempts": 4
+}

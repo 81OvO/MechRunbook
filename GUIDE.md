@@ -2,6 +2,17 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.25.0 自主机械设计 Agent
+
+从[带单位的悬臂梁任务书](examples/agent/README.md)生成评审包。Agent 逐条拆解要求，比较给定扁钢，按工况调用梁有限元复核。如果失败，它按超限项重筛，更换截面并再验。示例在保持 1.5 mm 挠度和 85 MPa 弯曲正应力上限的条件下从 20 × 12 改为 24 × 12 mm。
+
+~~~sh
+python -B -m mechrunbook agent run examples/agent/brief.json --out review
+python -B -m mechrunbook agent verify review
+~~~
+
+查看 `review/report.html` 和逐轮的 `studies/`。工程模式计入材料和工序成本，课设在满足功能后选最少工序，完全排除价格。通过后才输出 STEP 实体、加工图和 BOM。缺条件、复验次数耗尽、给定规格内无可用解分别停止。离线确定性规则仅覆盖规定字段或受控中英文条款及等截面实心钢悬臂。结果仅供评审，未核实实物或制造工艺。
+
 ## 0.24.0 工程图与制造自动化
 
 以[双横板焊件](examples/manufacture/README.md)为例，一份参数文件生成底板和横板加工图、装配图、BOM、焊缝明细和检验表。沿气泡 2 可追到两个相同实例。底板成品长度为 239.9 至 240.2 mm，下表面 Ra 上限为 1.6 μm。四道角焊缝总长 320 mm。

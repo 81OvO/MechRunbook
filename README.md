@@ -4,7 +4,18 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.24.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.25.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 0.25.0 自主机械设计 Agent
+
+从[带单位的悬臂梁任务书](examples/agent/README.md)生成评审包。Agent 逐条拆解要求，比较给定扁钢，按工况调用梁有限元复核。如果失败，它按超限项重筛，更换截面并再验。示例在保持 1.5 mm 挠度和 85 MPa 弯曲正应力上限的条件下从 20 × 12 改为 24 × 12 mm。
+
+~~~sh
+python -B -m mechrunbook agent run examples/agent/brief.json --out review
+python -B -m mechrunbook agent verify review
+~~~
+
+查看 `review/report.html` 和逐轮的 `studies/`。工程模式计入材料和工序成本，课设在满足功能后选最少工序，完全排除价格。通过后才输出 STEP 实体、加工图和 BOM。缺条件、复验次数耗尽、给定规格内无可用解分别停止。离线确定性规则仅覆盖规定字段或受控中英文条款及等截面实心钢悬臂。结果仅供评审，未核实实物或制造工艺。
 
 ## 0.24.0 工程图与制造自动化
 

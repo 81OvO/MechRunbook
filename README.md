@@ -4,7 +4,21 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.22.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.23.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 0.23.0 多目标设计优化
+
+给定同一根[悬臂梁的功能要求](examples/optimize/README.md)，分别按工程和课设两种用途选截面。工程模式计入分项成本，示例使用假设单价。课设模式先满足约束，再优先选结构和工序最简单的实现，价格不参与任何决策。
+
+~~~sh
+python -B -m mechrunbook optimize tools
+python -B -m mechrunbook optimize solve examples/optimize/engineering.json --out beam-engineering
+python -B -m mechrunbook optimize solve examples/optimize/course.json --out beam-course
+python -B -m mechrunbook optimize verify beam-engineering
+python -B -m mechrunbook optimize verify beam-course
+~~~
+
+打开各目录的 `report.html`，对照截面尺寸、质量和刚度，查看 Pareto 前沿和逐项淘汰原因。结果只覆盖给定的离散候选，适用范围见[方法与假设](examples/optimize/METHOD.md)。
 
 ## 0.22.0 有限元仿真自动化
 

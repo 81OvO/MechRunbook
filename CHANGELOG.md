@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.23.0 候选版 · 多目标设计优化 / Candidate · Multi-objective design optimization
+
+- 新增[悬臂截面优化](examples/optimize/README.md)，按用途比较尺寸、质量和刚度。工程模式计入分项成本，课设模式在可行方案中优先选最简实现，独立于价格。离线报告保留 Pareto 前沿与淘汰原因。
+- Added discrete cantilever section optimization, including constraint checks, Pareto comparisons and an offline report. Engineering incorporates itemized costs. Coursework prioritizes simplicity among feasible solutions, independently of prices.
+
 ## v0.22.0 候选版 · 有限元仿真自动化 / Candidate · Automated finite element analysis
 
 - [可选 Simulation 算例 / Optional Simulation benchmark](examples/sw/simulation/README.md)独立建模、建网、静力、频率和屈曲。限定合成样件，保留宿主异常与退出码。 Builds a synthetic solid and extracts static and eigenvalue results, retaining all host errors and exit codes.

@@ -1,6 +1,6 @@
 ---
 name: mechrunbook
-description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持矩形悬臂梁有限元分析、水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
+description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持工程与课设的多目标截面优化、矩形悬臂梁有限元分析、水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
 ---
 
 # 按工程问题选择工具
@@ -9,6 +9,7 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
+| 迭代悬臂截面尺寸，比较质量、刚度与实现方式 | 用 `optimize tools` 查看[两种用途](../../../examples/optimize/README.md)，选 `engineering` 或 `course` 后运行 `optimize solve INPUT --out DIR` 和 `optimize verify DIR`。工程需核查分项成本来源，课设按最简可行方案选择，不用价格。无解时列出未满足的约束。 |
 | 计算悬臂梁应力、位移、振型或屈曲 | 用 `fea tools` 了解[矩形梁示例](../../../examples/fea/README.md)，用 `fea solve` 求解和导出，按 `fea verify` 复算 |
 | 建立、核对或变型伺服丝杠模组 | 按[伺服轴](../../../examples/sw/axis/README.md)分别调用原生模式或离线 audit.py。检查退出与实际引用，再用[同机构联仿](../../../examples/adams/axis/README.md)核对惯量及反馈 |
 | 检查完整装配交付包 | 读[目录检查](../../../examples/sw/package/README.md)。按声明图运行 sw package-index 或 sw package-check。不要将文件一致性当作真实引用重开证明 |

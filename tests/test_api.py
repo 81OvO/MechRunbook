@@ -26,7 +26,7 @@ class CompositionTests(unittest.TestCase):
 
     def test_discovery(self):
         desc = api.tools()
-        self.assertEqual(set(desc["tools"]), {"tools", "solve", "check", "report", "run", "compare", "sw", "adams", "sizing", "fea"})
+        self.assertEqual(set(desc["tools"]), {"tools", "solve", "check", "report", "run", "compare", "sw", "adams", "sizing", "fea", "optimize"})
         sc = desc["mechanisms"]["slider_crank"]
         self.assertEqual(sc["defaults"], {"bias": [0.0, "mm"]})
         self.assertEqual(sc["criteria"]["max_abs_error"]["parameter"], "tolerance")

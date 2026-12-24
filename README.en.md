@@ -4,7 +4,21 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.22.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.23.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Multi-objective section design
+
+[Compare two uses of the same cantilever](examples/optimize/README.md). Engineering studies include itemized costs with illustrative rates. Coursework studies prioritize the simplest feasible construction and never use prices, even to break ties.
+
+~~~sh
+python -B -m mechrunbook optimize tools
+python -B -m mechrunbook optimize solve examples/optimize/engineering.json --out beam-engineering
+python -B -m mechrunbook optimize solve examples/optimize/course.json --out beam-course
+python -B -m mechrunbook optimize verify beam-engineering
+python -B -m mechrunbook optimize verify beam-course
+~~~
+
+Open each `report.html` to compare dimensions, mass and stiffness, explore the Pareto set and inspect rejected sections. Results apply only to the supplied discrete candidates. See [method and assumptions](examples/optimize/METHOD.md).
 
 ## Automated finite element analysis
 

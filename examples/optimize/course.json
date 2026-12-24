@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "mode": "course",
+  "length_mm": 300,
+  "material": {
+    "E_MPa": 210000,
+    "density_kg_m3": 7800
+  },
+  "force_y_N": -100,
+  "compression_N": 1000,
+  "grid": {
+    "widths_mm": [
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ],
+    "heights_mm": [
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26
+    ],
+    "walls_mm": [
+      1,
+      2,
+      3
+    ]
+  },
+  "limits": {
+    "max_mass_kg": 0.8,
+    "max_stress_MPa": 120,
+    "max_deflection_mm": 1.5,
+    "min_stiffness_N_mm": 75,
+    "min_frequency_Hz": 110,
+    "min_buckling_factor": 12
+  }
+}

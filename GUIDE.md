@@ -2,6 +2,20 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.23.0 多目标设计优化
+
+给定同一根[悬臂梁的功能要求](examples/optimize/README.md)，分别按工程和课设两种用途选截面。工程模式计入分项成本，示例使用假设单价。课设模式先满足约束，再优先选结构和工序最简单的实现，价格不参与任何决策。
+
+~~~sh
+python -B -m mechrunbook optimize tools
+python -B -m mechrunbook optimize solve examples/optimize/engineering.json --out beam-engineering
+python -B -m mechrunbook optimize solve examples/optimize/course.json --out beam-course
+python -B -m mechrunbook optimize verify beam-engineering
+python -B -m mechrunbook optimize verify beam-course
+~~~
+
+打开各目录的 `report.html`，对照截面尺寸、质量和刚度，查看 Pareto 前沿和逐项淘汰原因。结果只覆盖给定的离散候选，适用范围见[方法与假设](examples/optimize/METHOD.md)。
+
 ## 0.22.0 有限元仿真自动化
 
 用[矩形悬臂梁](examples/fea/README.md)计算名义弯应力、位移、固有频率及线性屈曲。静力、空载模态和轴向压缩分开计算。打开 `beam-study/report.html` 查看位移曲线、双向振型、失稳形态和网格加密校验。独立求解器只用 Python 标准库，适用范围见[方法与边界](examples/fea/METHOD.md)。

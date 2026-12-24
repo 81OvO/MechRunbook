@@ -4,7 +4,18 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.21.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.22.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 0.22.0 有限元仿真自动化
+
+[SOLIDWORKS Simulation 受控算例](examples/sw/simulation/README.md)可用实体四面体网格另算同一几何，需本机授权及独立桌面。宿主历史退出异常仍未解决，真实运行前请先阅读限制。
+
+用[矩形悬臂梁](examples/fea/README.md)计算名义弯应力、位移、固有频率及线性屈曲。静力、空载模态和轴向压缩分开计算。打开 `beam-study/report.html` 查看位移曲线、双向振型、失稳形态和网格加密校验。独立求解器只用 Python 标准库，适用范围见[方法与边界](examples/fea/METHOD.md)。
+
+~~~sh
+python -m mechrunbook fea solve examples/fea/cantilever.json --out beam-study
+python -m mechrunbook fea verify beam-study
+~~~
 
 ## 0.21.0 工程计算与自动选型
 

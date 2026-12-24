@@ -4,7 +4,18 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.21.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.22.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Automated finite element analysis
+
+The separate [SOLIDWORKS Simulation benchmark](examples/sw/simulation/README.md) uses solid tetrahedra on the same part. It requires a licensed Windows installation and an isolated desktop. Review the unresolved shutdown risk before any live run.
+
+[Analyse a rectangular cantilever](examples/fea/README.md) for bending stress, displacement, free vibration and linear buckling. Open `beam-study/report.html` for nodal curves, mode shapes and mesh refinement checks. This independent beam solver uses only the Python standard library. See [method and limitations](examples/fea/METHOD.md).
+
+~~~sh
+python -m mechrunbook fea solve examples/fea/cantilever.json --out beam-study
+python -m mechrunbook fea verify beam-study
+~~~
 
 ## Engineering calculations and component selection
 

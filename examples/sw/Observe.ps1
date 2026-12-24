@@ -9,7 +9,7 @@ $end=[DateTimeOffset]::Now
 if ($end -le $begin -or ($end-$begin).TotalHours -gt 2) { throw 'Invalid observation interval' }
 $rows=[ordered]@{}
 $hits=@()
-$pattern='(SLDWORKS|SwLab|ExampleLab|MateLab|swvbaserver|SwCefSubProc)\.exe|SOLIDWORKS\s+' + $ReleaseYear + '(?![0-9])'
+$pattern='(SLDWORKS|SwLab|ExampleLab|MateLab|swvbaserver|SwCefSubProc|cwanalysisproc|cwmeshproc|cwbcbfmesh|[dhn]?star)\.exe|SOLIDWORKS\s+' + $ReleaseYear + '(?![0-9])'
 foreach($name in 'Application','System') {
     if(-not (Get-WinEvent -ListLog $name).IsEnabled) { throw "Disabled log $name" }
     $oldest=(Get-WinEvent -LogName $name -Oldest -MaxEvents 1).TimeCreated
@@ -26,6 +26,6 @@ foreach($name in 'Application','System') {
     }
     $rows[$name]=[ordered]@{ids=@($ids);examined=$events.Count;oldest=$oldest.ToString('o')}
 }
-$processes=@(Get-Process -Name SLDWORKS -ErrorAction SilentlyContinue | ForEach-Object {$_.Id})
+$processes=@(Get-Process -Name SLDWORKS,cwanalysisproc,cwmeshproc,cwbcbfmesh,star,dstar,hstar,nstar -ErrorAction SilentlyContinue | ForEach-Object {$_.Id})
 [ordered]@{year=$ReleaseYear;from=$begin.ToString('o');through=$end.ToString('o');channels=$rows;hits=$hits;cad_pids=$processes} |
     ConvertTo-Json -Depth 8 -Compress

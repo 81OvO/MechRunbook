@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "model": "cantilever_rect_z",
+  "boundary": "clamped_z0",
+  "length_mm": 300,
+  "width_x_mm": 20,
+  "height_y_mm": 10,
+  "material": {"E_MPa": 210000, "nu": 0.3, "density_kg_m3": 7800},
+  "tip_force_N": {"x": 0, "y": -100},
+  "compression_N": 1000,
+  "elements": 16
+}

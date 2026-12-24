@@ -27,6 +27,7 @@ def tools(*, registry=None):
         "tool": "tools", "status": "OK", "version": __version__, "schema": 1,
         "tools": {
             "tools": "tools",
+            "fea": "fea solve INPUT [--out NEW_DIR] -> cantilever stress, deflection, modes and buckling",
             "sizing": "sizing select INPUT [--out NEW_DIR] -> motor, screw, bearing and reducer combinations",
             "sw": "sw tools -> instance and geometry search, automatic joint planning and repair, native mate readback, native face mates, planar linkage poses and previews, movable assembly planning, hand-drag checks, preparation, controlled execution and audit",
             "adams": "adams tools -> planar mechanism models, Adams Solver runs, measured traces and Controls port checks",

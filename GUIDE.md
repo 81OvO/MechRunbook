@@ -2,6 +2,15 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.22.0 有限元仿真自动化
+
+用[矩形悬臂梁](examples/fea/README.md)计算名义弯应力、位移、固有频率及线性屈曲。静力、空载模态和轴向压缩分开计算。打开 `beam-study/report.html` 查看位移曲线、双向振型、失稳形态和网格加密校验。独立求解器只用 Python 标准库，适用范围见[方法与边界](examples/fea/METHOD.md)。
+
+~~~sh
+python -m mechrunbook fea solve examples/fea/cantilever.json --out beam-study
+python -m mechrunbook fea verify beam-study
+~~~
+
 ## 0.21.0 工程计算与自动选型
 
 [水平进给轴](examples/sizing/README.md)同时筛选电机、丝杠、轴承和减速器。输入往复工况和演示目录，查看每组的速度、转矩、惯量、稳定性、寿命、裕量和淘汰理由。用新目录保存结果，打开 study/report.html，或直接调用 Python 接口。示例数据仅供初筛。

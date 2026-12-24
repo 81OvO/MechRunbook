@@ -1,6 +1,6 @@
 ---
 name: mechrunbook
-description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
+description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持矩形悬臂梁有限元分析、水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
 ---
 
 # 按工程问题选择工具
@@ -9,6 +9,7 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
+| 计算悬臂梁应力、位移、振型或屈曲 | 用 `fea tools` 了解[矩形梁示例](../../../examples/fea/README.md)，用 `fea solve` 求解和导出，按 `fea verify` 复算 |
 | 建立、核对或变型伺服丝杠模组 | 按[伺服轴](../../../examples/sw/axis/README.md)分别调用原生模式或离线 audit.py。检查退出与实际引用，再用[同机构联仿](../../../examples/adams/axis/README.md)核对惯量及反馈 |
 | 检查完整装配交付包 | 读[目录检查](../../../examples/sw/package/README.md)。按声明图运行 sw package-index 或 sw package-check。不要将文件一致性当作真实引用重开证明 |
 | 试验子装配、丝杠或轴承座图样 | 读[受控原生示例](../../../examples/sw/advanced/README.md)、[运动计划](../../../examples/sw/motion/plan.md)或[离线图样](../../../examples/sw/carrier/README.md)。三者输入独立 |
@@ -68,6 +69,10 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 `PREPARED` 和 `VALIDATED` 只表示离线工件准备或校验完成。`available` 仅反映检测到的安装文件。判断原生结果须另有隔离环境、实机授权、实际测量和退出证据。包围盒通过的结论仅覆盖给定平移采样。
 
 `sw validate` 校验作业，`sw audit` 复核原生回执，`sw isolation-test` 只测试非 CAD 进程。实际运行需满足[专属执行条件](../../../native/README.md)。原生实测曾在完成零件保存重开后退出异常。未经明确授权不得启动，发现已有会话或异常立即停止，禁止重试。单独记录计算、测量、保存重开、文档清空、退出、事件和设置。退出码 3 表示未核验，1 也可能是实体干涉。不得将组件完成或退出码 0 当成工程放行。
+
+## 独立梁有限元
+
+先核对[模型与单位](../../../examples/fea/METHOD.md)。仅适用于 +Z 等截面矩形悬臂梁，Z = 0 固支。用 `fea solve INPUT --out NEW_DIR` 导出并用 `fea verify NEW_DIR` 复算。分别报告端部横力下的挠度与名义弯应力、空载振型、独立轴压下的失稳形态和屈曲系数。说明方向、网格误差和 `warnings`。`SOLVED` 只表示数值校验通过。真实宿主、局部应力与实物承载能力需分别取证。
 
 ## 水平轴工程计算和组合选型
 

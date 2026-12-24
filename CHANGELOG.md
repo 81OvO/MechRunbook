@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.22.0 候选版 · 有限元仿真自动化 / Candidate · Automated finite element analysis
+
+- [可选 Simulation 算例 / Optional Simulation benchmark](examples/sw/simulation/README.md)独立建模、建网、静力、频率和屈曲。限定合成样件，保留宿主异常与退出码。 Builds a synthetic solid and extracts static and eigenvalue results, retaining all host errors and exit codes.
+
+- 新增[矩形悬臂梁](examples/fea/README.md)有限元求解。双向弯曲覆盖应力、位移、自由振动和线性屈曲，附网格加密、解析校验、形态图与七件复算。
+- Added an independent rectangular cantilever solver for bending stress, deflection, free vibration and linear buckling in both planes. Includes mesh refinement, analytical checks, shape plots and replay of all seven files.
+
 ## v0.21.0 候选版 · 工程计算与自动选型 / Candidate · Engineering calculations and selection
 
 - [联动选型](examples/sizing/README.md)支持梯形与三角速度曲线、正反功率流、分段载荷、四类部件校核和组合排序，保留无解与输入错误的区别。新增可复算的 JSON、CSV 和离线 HTML 报告。

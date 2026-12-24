@@ -48,7 +48,8 @@ def registered(year):
 change = runpy.run_path(str(HERE.parent / "retrofit/change_set.py"))
 five = runpy.run_path(str(HERE.parent / "fivebar/package.py"))
 forms = runpy.run_path(str(HERE.parent / "forms/package.py"))
-AXIS_MODES = forms["MODES"] + five["MODES"] + change["MODES"] + ("probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
+SIMULATION = ("simulation-probe", "simulation-solve")
+AXIS_MODES = SIMULATION + forms["MODES"] + five["MODES"] + change["MODES"] + ("probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
 
 
 def sealed_package(a, args):
@@ -153,6 +154,11 @@ def stage_pair(parents, folder, hashes):
 
 
 def axis_args(a, parents=None):
+    if a.axis in SIMULATION:
+        need(a.controlled_local and all(getattr(a, k, None) is None for k in
+             ("source", "lead_mm", "intake", "manifest", "change_set", "expect_sha256", "drawings_from")),
+             "Simulation requires an isolated, synthetic, controlled run")
+        return ["--axis", a.axis], {}
     if a.axis in forms["MODES"]:
         return forms["approval"](a)
     if a.axis in five["MODES"]:
@@ -215,7 +221,18 @@ def run(a):
     need(not pre["cad_pids"] and not pre["hits"] and not registered(year), "existing host, incident or add-in mapping")
     prefs = monitor["snapshot"](year)
     hashes = [digest(p) for p in [tool, *paths]]
+    sim_inputs = []
+    if a.axis in SIMULATION:
+        location = paths[0].parent
+        interop = "SolidWorks.Interop.cosworks.dll"
+        sim_inputs = [tool.parent / interop, location / "api/redist" / interop,
+                      *(location / "Simulation" / n for n in ("cosworks.dll", "star.exe", "cwanalysisproc.exe", "cwmeshproc.exe"))]
+        need(all(p.resolve(strict=True) == p and p.is_file() for p in sim_inputs), "missing Simulation installation")
+        sim_hashes = {str(p): digest(p) for p in sim_inputs}
+        need(sim_hashes[str(sim_inputs[0])] == sim_hashes[str(sim_inputs[1])], "Simulation API mismatch")
     out.mkdir()
+    if sim_inputs:
+        save(out / "simulation-inputs.json", sim_hashes)
     if a.change_set:
         project["isolate"](a, out, source_hashes)
     if parents:
@@ -243,6 +260,8 @@ def run(a):
                       same_settings=prefs == after, unregistered=not registered(year),
                       unchanged=hashes == [digest(p) for p in [tool, *paths]],
                       no_session=not (lab / "session/session.json").exists())
+        if sim_inputs:
+            checks["simulation_inputs"] = sim_hashes == {str(p): digest(p) for p in sim_inputs}
         if parents:
             checks.update(paired_checks(parents, out/"paired-input", source_hashes))
         elif a.change_set:
@@ -278,6 +297,16 @@ def run(a):
         if a.axis == "retrofit-verify":
             need(evidence["sha256"] == {k: source_hashes[k] for k in change["FULL"]},
                  "read-only migration changed content")
+    if a.axis in SIMULATION:
+        sim = evidence["simulation"]
+        need(sim["api"] and sim["studies"] == (3 if a.axis == "simulation-solve" else 0)
+             and sim["solved"] is (a.axis == "simulation-solve"), "unexpected Simulation scope")
+        if sim["solved"]:
+            db = lab / "analysis"
+            need({p.relative_to(db).as_posix(): digest(p) for p in db.rglob("*") if p.is_file()}
+                 == evidence["analysis_sha256"], "Simulation files changed")
+            for name in ("static", "frequency", "buckling"):
+                need(read(db / (name + ".json"))["status"] == "PASS", "missing result")
     save(out / "checked.json", dict(native_examples_verified=True, engineering_release=False, manual_drag_verified=False,
                                     evidence_sha256=digest(lab / "results.json")))
     return 0

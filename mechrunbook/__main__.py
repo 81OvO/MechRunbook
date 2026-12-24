@@ -11,6 +11,7 @@ from . import api, artifacts
 from .sw import cli as sw_cli
 from .adams import cli as adams_cli
 from .sizing import cli as sizing_cli
+from .fea import cli as fea_cli
 
 
 class Parser(argparse.ArgumentParser):
@@ -32,6 +33,7 @@ def parse():
     sw_cli.register(commands)
     adams_cli.register(commands)
     sizing_cli.register(commands)
+    fea_cli.register(commands)
     return parser.parse_args()
 
 
@@ -41,6 +43,8 @@ def dispatch(args):
         return sw_cli.dispatch(args)
     if tool == "adams":
         return adams_cli.dispatch(args)
+    if tool == "fea":
+        return fea_cli.dispatch(args)
     if tool == "sizing":
         return sizing_cli.dispatch(args)
     if tool == "tools":
@@ -76,7 +80,7 @@ def main():
             subprocess.SubprocessError) as exc:
         result = {"tool": sys.argv[1] if len(sys.argv) > 1 else None, "status": "ERROR",
                   "error": {"type": type(exc).__name__, "message": str(exc)}}
-        if result["tool"] in ("sw","adams","sizing"):
+        if result["tool"] in ("sw","adams","sizing","fea"):
             op = sys.argv[2] if len(sys.argv) > 2 else None
             group = result["tool"]
             result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)

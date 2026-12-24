@@ -2,6 +2,10 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.25.1 行程余量与工程校核
+
+用 `verification clearance INPUT` 检查[两端余量](examples/verification/clearance.md)。需要核对伺服轴时，用[原始装配证据](examples/sw/axis/stroke.md)确定几何和限位。名义上没有体积穿透仍可能发生接触。公差、变形、超调与设计净空按端分别给出，不得将未知值按零代入。判定不自动更改行程。另可用 `verification run INPUT` 评估[光滑圆轴、工艺与疲劳](examples/verification/README.md)，用 `verification sweep INPUT` 逐段检查平面圆盘的最近间隔。
+
 ## 0.25.0 自主机械设计 Agent
 
 从[带单位的悬臂梁任务书](examples/agent/README.md)生成评审包。Agent 逐条拆解要求，比较给定扁钢，按工况调用梁有限元复核。如果失败，它按超限项重筛，更换截面并再验。示例在保持 1.5 mm 挠度和 85 MPa 弯曲正应力上限的条件下从 20 × 12 改为 24 × 12 mm。

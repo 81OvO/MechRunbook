@@ -4,7 +4,20 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.25.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.25.1 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Check the clearance at both travel limits
+
+The [axial stop check](examples/verification/clearance.md) accepts tolerance loss, relative deflection, braking overshoot and required clearance at each end. At the original ±65 mm limits, the first example has 6 mm nominal clearance at the lower end and contact at the upper end. Noncontact fails with `FAIL` and exit code 1. Unknown losses stay unset. The second example uses separate synthetic inputs and returns `PASS`.
+
+~~~sh
+python -B -m mechrunbook verification clearance examples/verification/clearance-missing.json
+python -B -m mechrunbook verification clearance examples/verification/clearance.json
+~~~
+
+The [native assembly example](examples/sw/axis/POSITION.md) edits lead, exercises automated bidirectional viewport motion, saves away from zero and reopens in another directory. Use [strict geometry and mate readbacks](examples/sw/axis/stroke.md) directly for the clearance check. Native observations cover specific development samples. Manual dragging is unverified. Host shutdown can still fail intermittently. Failed sessions cannot receive strict receipts.
+
+Use `python -B -m mechrunbook verification tools` to find the [shaft, fatigue and swept disk checks](examples/verification/README.md). Run `python -B -S examples/verification/batch.py` for 164 shaft and motion cases including expected rejections. For design review only.
 
 ## Autonomous mechanical design agent
 

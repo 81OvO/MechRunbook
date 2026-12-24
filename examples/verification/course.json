@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "model": "smooth_round_shaft",
+  "mode": "course",
+  "length_mm": 130,
+  "material": {
+    "source": "DEMO-B-no-certificate",
+    "E_MPa": 120000,
+    "nu": 0.31,
+    "yield_MPa": 300,
+    "ultimate_MPa": 450,
+    "sn": [
+      [10000, 240],
+      [1000000, 100],
+      [10000000, 60]
+    ]
+  },
+  "limits": {
+    "min_d_mm": 14,
+    "max_d_mm": 30,
+    "max_ra_um": 1.6,
+    "max_bend_mm": 0.75,
+    "max_twist_deg": 1,
+    "yield_factor": 1.5,
+    "max_damage": 0.5
+  },
+  "process": {
+    "source": "DEMO-turning",
+    "min_half_band_mm": 0.015,
+    "min_ra_um": 0.8,
+    "max_length_mm": 500,
+    "max_blank_mm": 32
+  },
+  "candidates": [
+    {
+      "id": "R16",
+      "d_mm": 16,
+      "half_band_mm": 0.05,
+      "blank_mm": 18,
+      "ra_um": 1.6,
+      "operations": 1
+    },
+    {
+      "id": "R20",
+      "d_mm": 20,
+      "half_band_mm": 0.05,
+      "blank_mm": 22,
+      "ra_um": 1.6,
+      "operations": 3
+    },
+    {
+      "id": "R24",
+      "d_mm": 24,
+      "half_band_mm": 0.05,
+      "blank_mm": 25,
+      "ra_um": 0.8,
+      "operations": 2
+    },
+    {
+      "id": "R26",
+      "d_mm": 26,
+      "half_band_mm": 0.05,
+      "blank_mm": 28,
+      "ra_um": 1.6,
+      "operations": 1
+    }
+  ],
+  "blocks": [
+    {
+      "cycles": 150000,
+      "a": {
+        "tension_N": 2500,
+        "Mx_Nmm": 0,
+        "My_Nmm": -50000,
+        "T_Nmm": -10000
+      },
+      "b": {
+        "tension_N": 500,
+        "Mx_Nmm": 15000,
+        "My_Nmm": 20000,
+        "T_Nmm": 40000
+      }
+    }
+  ],
+  "motion": {
+    "time_ms": [
+      0,
+      250,
+      500,
+      625
+    ],
+    "clearance_mm": 0.75,
+    "radius_allowance_mm": 0.55,
+    "xy_mm": [
+      [30, 0],
+      [30, -50],
+      [30, 0],
+      [90, 0]
+    ],
+    "obstacles": [
+      {
+        "id": "guide",
+        "radius_mm": 7,
+        "xy_mm": [
+          [9, 0],
+          [9, -50],
+          [9, 0],
+          [9, 0]
+        ]
+      }
+    ]
+  }
+}

@@ -18,11 +18,27 @@ namespace MechRunbook.Native {
         IComponent2 Insert(IModelDoc2 d,string file,double x,double y,double z,bool ground){
             Active(d,true);
             var title=d.GetTitle();
-            var model=Open(file);
-            guard();
-            int e=0;
-            object active=sw.ActivateDoc3(title,false,2,ref e);
-            Need(e==0 && ReferenceEquals(active,d),"cannot reactivate "+title);
+            // OpenDoc6 on an already loaded component can return warning 128.
+            // Accept only the exact sealed, read-only object in this assembly.
+            var matches=Items((object)((IAssemblyDoc)d).GetComponents(false)).Cast<IComponent2>()
+                .Where(item=>Eq(Path.GetFileName(item.GetPathName()),file)).ToArray();
+            IModelDoc2 model;
+            if(matches.Length==0){
+                model=Open(file);
+                guard();
+                int e=0;
+                object active=sw.ActivateDoc3(title,false,2,ref e);
+                Need(e==0 && ReferenceEquals(active,d),"cannot reactivate "+title);
+            }else{
+                Job.Regular(At(file),false);
+                model=matches[0].GetModelDoc2() as IModelDoc2;
+                Need(model!=null && Owned(model) && Eq(model.GetPathName(),At(file)) &&
+                     model.GetType()==Kind(file) && model.IsOpenedReadOnly() && !model.IsOpenedViewOnly() &&
+                     artifacts[file]==Job.Sha(At(file)) && matches.All(item=>!item.IsSuppressed() &&
+                        Eq(item.GetPathName(),At(file)) && ReferenceEquals(item.GetModelDoc2(),model)),
+                     "unverified loaded component "+file);
+                trace("reuse_component",new{file,sha256=artifacts[file],instances=matches.Length});
+            }
             Active(d,true);
             var assembly=(IAssemblyDoc)d;
             d.ClearSelection2(true);

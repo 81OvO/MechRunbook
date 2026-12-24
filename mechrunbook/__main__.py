@@ -14,6 +14,7 @@ from .sizing import cli as sizing_cli
 from .fea import cli as fea_cli
 from .manufacture import cli as manufacture_cli
 from .agent import cli as agent_cli
+from .verification import cli as verification_cli
 from .optimize import cli as optimize_cli
 
 
@@ -39,6 +40,7 @@ def parse():
     fea_cli.register(commands)
     manufacture_cli.register(commands)
     agent_cli.register(commands)
+    verification_cli.register(commands)
     optimize_cli.register(commands)
     return parser.parse_args()
 
@@ -51,6 +53,8 @@ def dispatch(args):
         return adams_cli.dispatch(args)
     if tool == "manufacture":
         return manufacture_cli.dispatch(args)
+    if tool == "verification":
+        return verification_cli.dispatch(args)
     if tool == "agent":
         return agent_cli.dispatch(args)
     if tool == "optimize":
@@ -92,7 +96,7 @@ def main():
             subprocess.SubprocessError) as exc:
         result = {"tool": sys.argv[1] if len(sys.argv) > 1 else None, "status": "ERROR",
                   "error": {"type": type(exc).__name__, "message": str(exc)}}
-        if result["tool"] in ("sw","adams","sizing","fea","manufacture","agent","optimize"):
+        if result["tool"] in ("sw","adams","sizing","fea","manufacture","agent","verification","optimize"):
             op = sys.argv[2] if len(sys.argv) > 2 else None
             group = result["tool"]
             result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)

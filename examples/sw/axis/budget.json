@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "lower": {
+    "tolerance_mm": null,
+    "deflection_mm": null,
+    "overshoot_mm": null,
+    "required_gap_mm": null
+  },
+  "upper": {
+    "tolerance_mm": null,
+    "deflection_mm": null,
+    "overshoot_mm": null,
+    "required_gap_mm": null
+  }
+}

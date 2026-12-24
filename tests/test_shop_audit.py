@@ -37,6 +37,28 @@ def synthetic_bill():
 
 
 class ShopReview(unittest.TestCase):
+    def test_repeat_formats_and_reuse_order(self):
+        rib, base, top = (review[k] for k in ("RIB","BASE","TOP"))
+        data = {top:synthetic_bill()["instances"], "sha256":{rib:"a"*64}}
+        check = review["check_placement"]
+        def put(file,x,z):
+            return dict(stage="insert",details=dict(file=file,x=x,y=0,z=z,ground=True))
+        first = [put(base,0,0), put(rib,46,12)]
+        old = dict(stage="axis_repeat", details={k:data[top][-1][k] for k in ("file","instance","pose")})
+        reuse = dict(stage="reuse_component",details=dict(file=rib,sha256="a"*64,instances=1))
+        last = put(rib,186,12)
+        self.assertEqual(check(first+[old],data), "axis_repeat")
+        self.assertEqual(check(first+[reuse,last],data), "reuse_component insert")
+        for suffix in ([], [last], [old,reuse,last], [reuse], [last,reuse], [reuse,reuse,last],
+                       [reuse,put(rib,46,12)], [reuse,put(base,186,12)]):
+            with self.subTest(suffix=suffix), self.assertRaises(ValueError):
+                check(first+suffix,data)
+        for change in ({"sha256":"b"*64}, {"instances":True}, {"instances":2}, {"file":base}):
+            bad = deepcopy(reuse)
+            bad["details"].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check(first+[bad,last],data)
+
     def test_fixture_rejects_external_inputs(self):
         args = runner["axis_args"]
         opts = dict(controlled_local=True, axis="manufacture")

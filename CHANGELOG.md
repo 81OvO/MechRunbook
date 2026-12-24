@@ -2,6 +2,16 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.25.1 预发行版 · 行程余量与工程校核 / Pre-release · End clearance and design checks
+
+- [行程余量](examples/verification/clearance.md)逐端扣除公差、相对变形及超调，再检查非接触和最小净空。缺失值不按零处理。[装配复算](examples/sw/axis/stroke.md)可锁定来自原始证据的几何和行程。
+- The [axial check](examples/verification/clearance.md) deducts closing losses at each stop and checks noncontact and required clearance. Missing values stay unknown. [Assembly replay](examples/sw/axis/stroke.md) binds the check to recorded geometry and limits.
+
+- 将重复插入限制为本轮已核实的组件，分离建模与退出阶段，增加 COM 释放后检查。退出仍有间歇失败。原始失败不得签发收据。
+- 新增原生导程编辑、私有视口正反向拖动、非零位置保存、二次异目录复核、名义轴系行程分析及可复算的圆轴和圆盘检查。
+- Verify a loaded component before reuse. Separate model lifetime from teardown and check the process after COM release. Intermittent exit failures remain open and cannot obtain a strict receipt.
+- Add a native pitch edit with private viewport motion, nonzero position persistence, a second relocated readback, nominal stroke analysis, combined shaft loads, fatigue and swept disk checks.
+
 ## v0.25.0 候选版 · 自主机械设计 Agent / Candidate · Autonomous mechanical design agent
 
 - 新增[离线设计 Agent](examples/agent/README.md)，拆解任务书，按用途决策，通过梁有限元反馈修正实心悬臂梁截面。可复核所有迭代、失败项和停止原因。

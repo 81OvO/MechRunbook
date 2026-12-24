@@ -102,6 +102,34 @@ def check_sheet(info, index, folder):
              and on_sheet(d["position"]), "dimension or tolerance readback")
 
 
+def check_placement(events, data):
+    """Require exactly one complete, ordered trace format for the second rib."""
+    legacy = any(e["stage"] == "axis_repeat" for e in events)
+    actions = [e for e in events if e["stage"] in {"insert", "reuse_component", "axis_repeat"}]
+    expected = [dict(file=BASE,x=0,y=0,z=0,ground=True), dict(file=RIB,x=46,y=0,z=12,ground=True)]
+    stages = ["insert", "insert"]
+    if legacy:
+        stages.append("axis_repeat")
+        last = data[TOP][-1]
+        expected.append(dict(file=RIB, instance=last["instance"], pose=last["pose"]))
+    else:
+        stages.extend(["reuse_component", "insert"])
+        expected.extend([dict(file=RIB, sha256=data["sha256"][RIB], instances=1),
+                         dict(file=RIB,x=186,y=0,z=12,ground=True)])
+    need([e["stage"] for e in actions] == stages, "missing, mixed or out-of-order placement")
+    for event, target in zip(actions, expected, strict=True):
+        row = event["details"]
+        if event["stage"] == "axis_repeat":
+            need(row["file"] == target["file"] and row["instance"] == target["instance"]
+                 and vector(row["pose"], target["pose"]), "repeat pose or instance")
+        elif event["stage"] == "insert":
+            need(row == target and row["ground"] is True and
+                 all(type(row[k]) in (int, float) for k in ("x","y","z")), "fixed placement")
+        else:
+            need(row == target and type(row["instances"]) is int, "reused rib identity or count")
+    return "axis_repeat" if legacy else "reuse_component insert"
+
+
 class Session:
     NO_LEAD = True
 
@@ -135,12 +163,6 @@ class Session:
             check_part(p, design["bom"][i])
         need(parts[1] == data[BASE] and parts[3] == data[RIB]
              and parts[7:] == [v["part"] for v in data[TOP]+bill["instances"]], "part evidence")
-        repeat, = select("axis_repeat")
-        last = data[TOP][-1]
-        need(repeat["file"] == RIB and repeat["instance"] == last["instance"]
-             and vector(repeat["pose"], last["pose"]) and select("insert") == [
-                 dict(file=BASE,x=0,y=0,z=0,ground=True),dict(file=RIB,x=46,y=0,z=12,ground=True)],
-             "placement evidence")
         expected = [("MR_Stock","S235JR"),("MR_Revision","A")]*2
         for sheet,label in zip(SHEETS,LABELS):
             expected.extend([("MR_DrawingNo", Path(sheet).stem), ("MR_DrawingName", label)])
@@ -212,9 +234,10 @@ def audit(root, drawings, functional=False):
     if report["strict_receipt"]:
         receipt = read(root/"checked.json")
         need(receipt["engineering_release"] is receipt["manual_drag_verified"] is False, "release flags")
+    placement = check_placement(events, data)
     flow = ("ready new_doc save close_doc open close_doc new_doc save close_doc open close_doc "
             "new_doc open save close_doc close_doc open shop_sheet axis_publish close_doc "
-            "new_doc open open axis_repeat save close_doc close_doc close_doc open close_doc "
+            f"new_doc open insert open insert {placement} save close_doc close_doc close_doc open close_doc "
             "new_doc open save close_doc close_doc open shop_sheet shop_row shop_row shop_balloon shop_balloon "
             "axis_publish close_doc modules_pre_shutdown").split()
     need([e["stage"] for e in events if e["stage"] in flow] == flow, "document lifecycle")

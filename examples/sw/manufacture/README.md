@@ -18,6 +18,10 @@ The controlled fixture creates two part files, one assembly with three fixed occ
 
 The material is an illustrative property label. Both 8 × 80 × 40 mm ribs are centered 50 mm from their respective ends. Finish and weld requirements are native sheet notes. Weld solids, procedure qualification, strength, shrinkage, tolerance stack and production approval remain outside the example.
 
+第二块肋板使用同一份已打开的零件。复核器核对已有实例数为 1、文件摘要、三次固定插入的位置及重开后的实例。旧记录要求原始重复实例名称和位姿。缺失、混合或乱序的记录均拒收。
+
+The second rib reuses the loaded part. Check one prior occurrence, the file digest, all three fixed placements and the reopened occurrences. Legacy traces require the original repeated occurrence name and pose. Missing, mixed or reordered traces fail.
+
 ## 构建和隔离演练 · Build and rehearse
 
 在已获许可的 Windows 交互会话中使用可信本地安装及空白模板。准备匹配的 SOLIDWORKS interop、.NET Framework 4.x、Python 3.12、标准 BOM 模板，以及含所需标题栏字段的空白 A3 图纸模板。先核实环境和输入摘要。仅使用普通权限和全新短路径。以下演练不启动 SOLIDWORKS。

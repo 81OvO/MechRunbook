@@ -23,7 +23,7 @@ namespace MechRunbook.Native {
     readonly bool dry;
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window,out int pid);
     readonly string folder,app,axisMode,axisSource;
-    readonly double axisLead;
+    readonly double axisLead,positionMm;
     bool FiveMode { get {return axisMode!=null && axisMode.StartsWith("five-",StringComparison.Ordinal);} }
     bool FormMode { get {return axisMode!=null && axisMode.StartsWith("form-",StringComparison.Ordinal);} }
     bool ShopMode {get{return axisMode=="manufacture";}}
@@ -54,14 +54,21 @@ namespace MechRunbook.Native {
         dry=args[0]=="--dry-run";
         var values=new Dictionary<string,string>();
         var allowed=dry?new[]{"--out"}:
-            new[]{"--app","--part","--assembly","--drawing","--out","--axis","--lead-mm","--source"};
+            new[]{"--app","--part","--assembly","--drawing","--out","--axis","--lead-mm","--source","--position-mm"};
         for(int i=1;i<args.Length;i+=2) {
             Job.Need(allowed.Contains(args[i]) && !String.IsNullOrWhiteSpace(args[i+1]),"unknown option");
             values.Add(args[i],args[i+1]);
         }
         folder=Canonical(values["--out"]);
-        if(values.TryGetValue("--axis",out axisMode)){
-            Job.Need(new[]{"probe","build","variant","verify","draw","update","inspect-drawings",
+        values.TryGetValue("--axis",out axisMode);
+        Job.Need((axisMode=="position-check")==values.ContainsKey("--position-mm"),"position argument mismatch");
+        if(axisMode=="position-check"){
+            Job.Need(double.TryParse(values["--position-mm"],NumberStyles.Float,CultureInfo.InvariantCulture,out positionMm)
+                && Job.Finite(positionMm) && Math.Abs(positionMm)>.1 && Math.Abs(positionMm)<65,"invalid expected travel");
+            state["expected_position_mm"]=positionMm;
+        }
+        if(axisMode!=null){
+            Job.Need(new[]{"position","position-check","probe","build","variant","verify","draw","update","inspect-drawings",
                 "retrofit","retrofit-verify","retrofit-draw","five-build","five-draw","five-verify","form-build","form-draw","form-verify","manufacture"
 #if SIMULATION
                 ,"simulation-probe","simulation-solve"
@@ -287,6 +294,67 @@ namespace MechRunbook.Native {
         Trace("modules_"+phase,new{count=names.Length});
         return snapshot;
     }
+    // No model, feature or solver RCW should stay rooted by the caller
+    // while the application is idle or shutting down.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    void RunDocuments(ISldWorks sw,Action guard,Action empty,Process child) {
+        var models=new ExampleModels(sw,delegate{guard();StopCheck();},guard,Trace,At("models"),templates);
+        try{
+            if(axisMode==null)models.Run();
+            else {
+                models.Results.Add("operation",axisMode);
+                models.Results.Add("requested_lead_mm_rev",ReportLead);
+#if SIMULATION
+                if(SimulationMode)models.RunSimulation(axisMode,child,app);
+                else
+#endif
+                if(ShopMode)models.RunManufacture();
+                else if(axisMode=="position" || axisMode=="position-check")
+                    models.RunPosition(axisSource,axisLead,axisMode=="position",positionMm);
+                else if(FormMode)models.RunFormProject(axisMode,axisSource);
+                else if(FiveMode)models.RunFiveProject(axisMode,axisSource);
+                else if(axisMode.StartsWith("retrofit",StringComparison.Ordinal))
+                    models.RunRetrofit(axisMode,axisLead,axisSource);
+                else if(axisMode=="draw" || axisMode=="update" || axisMode=="inspect-drawings")
+                    models.RunAxisDrawings(axisMode,axisLead,axisSource);
+                else {
+                    models.RunAxis(axisMode,axisLead,axisSource);
+                }
+            }
+            state["save_reopen_verified"]=true;
+            Write(At("results.json"),models.Results);
+        } catch(Exception ex) {FirstError(ex);throw;}
+        finally {
+            try{models.CloseOwned();empty();state["documents_closed"]=true;}
+            catch(Exception close){state["document_cleanup_error"]=Err(close);throw;}
+        }
+    }
+    static void DrainAutomation(){
+        for(int pass=0;pass<2;pass++){
+            GC.Collect();GC.WaitForPendingFinalizers();
+        }
+    }
+    // Observe only after the final COM release. A busy process at the
+    // deadline still receives its one normal close request after verification.
+    // Never turn a missed observation into a successful receipt.
+    void ObserveIdle(Process child){
+        var watch=Stopwatch.StartNew();
+        var previous=child.TotalProcessorTime;
+        int quiet=0, samples=0;
+        while(watch.ElapsedMilliseconds<12000) {
+            Thread.Sleep(250);
+            Job.Need(ExitWatch.Running(child),"early exit during release");
+            child.Refresh();
+            var cpu=child.TotalProcessorTime;
+            quiet=(cpu-previous).TotalMilliseconds<=32?quiet+1:0;
+            previous=cpu;
+            ++samples;
+            if(watch.ElapsedMilliseconds>=3000 && quiet>=4)break;
+        }
+        state["release_idle_ms"]=watch.Elapsed.TotalMilliseconds;
+        state["release_samples"]=samples;
+        state["release_quiet"]=quiet>=4;
+    }
     void Native(LabIsolation isolation,Process child,DateTime start) {
         ISldWorks sw=null;
         Trace("registration");
@@ -339,34 +407,7 @@ namespace MechRunbook.Native {
             Settle(child,false);empty();StopCheck();
             NoAddin(child,"startup");
             Signal("ready",new{mode=axisMode??"drive_and_drawing",lead_mm_rev=ReportLead});
-            var models=new ExampleModels(sw,delegate{guard();StopCheck();},guard,Trace,At("models"),templates);
-            try{
-                if(axisMode==null)models.Run();
-                else {
-                    models.Results.Add("operation",axisMode);
-                    models.Results.Add("requested_lead_mm_rev",ReportLead);
-#if SIMULATION
-                    if(SimulationMode)models.RunSimulation(axisMode,child,app);
-                    else
-#endif
-                    if(ShopMode)models.RunManufacture();
-                    else if(FormMode)models.RunFormProject(axisMode,axisSource);
-                    else if(FiveMode)models.RunFiveProject(axisMode,axisSource);
-                    else if(axisMode.StartsWith("retrofit",StringComparison.Ordinal))
-                        models.RunRetrofit(axisMode,axisLead,axisSource);
-                    else if(axisMode=="draw" || axisMode=="update" || axisMode=="inspect-drawings")
-                        models.RunAxisDrawings(axisMode,axisLead,axisSource);
-                    else {
-                        models.RunAxis(axisMode,axisLead,axisSource);
-                    }
-                }
-                state["save_reopen_verified"]=true;
-                Write(At("results.json"),models.Results);
-            } catch(Exception ex) {FirstError(ex);throw;}
-            finally {
-                try{models.CloseOwned();empty();state["documents_closed"]=true;}
-                catch(Exception close){state["document_cleanup_error"]=Err(close);throw;}
-            }
+            RunDocuments(sw,guard,empty,child);
             state["component_complete"]=true;
         } catch(Exception ex) {
             FirstError(ex);error=ex;
@@ -376,6 +417,10 @@ namespace MechRunbook.Native {
         try {
             empty();
             VerifyInputs();
+            DrainAutomation();
+            empty();
+            state["document_scope_drained"]=true;
+            Trace("document_scope_drained",new{documents=0});
             NoAddin(child,"pre_shutdown");
         } catch(Exception ex) {
             state["cleanup_error"]=Err(ex);Trace("cleanup_failure",Err(ex));if(error==null)error=ex;
@@ -390,12 +435,13 @@ namespace MechRunbook.Native {
         var closeTimer=new Stopwatch();
         {
             GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();GC.WaitForPendingFinalizers();
-            Drop(sw);sw=null;
+            int remaining=Marshal.ReleaseComObject(sw);sw=null;
+            state["application_rcw_remaining"]=remaining;
             GC.Collect();GC.WaitForPendingFinalizers();
             Exclusive(child.Id);isolation.VerifyWindow(child,frame);
             Job.Need(ExitWatch.Running(child) && child.StartTime.ToUniversalTime()==start &&
                 GetWindowThreadProcessId(frame,out windowPid)==tid && windowPid==child.Id,"shutdown identity changed");
-            Thread.Sleep(3000);
+            ObserveIdle(child);
             Exclusive(child.Id);isolation.VerifyWindow(child,frame);
             Job.Need(ExitWatch.Running(child) && child.StartTime.ToUniversalTime()==start &&
                 GetWindowThreadProcessId(frame,out windowPid)==tid && windowPid==child.Id,"shutdown identity changed");
@@ -417,8 +463,10 @@ namespace MechRunbook.Native {
         Job.Need((int)state["sw_exit_code"]==0,"nonzero application exit");Exclusive(0);
         VerifyInputs();
 
-        state["bytes_unchanged"]=true;
         if(error!=null)throw error;
+        Job.Need((int)state["application_rcw_remaining"]==0 && (bool)state["document_scope_drained"],"incomplete COM cleanup");
+        Job.Need((bool)state["release_quiet"],"no quiet interval after COM release");
+        state["bytes_unchanged"]=true;
     }
     int Worker(string job) {
         int status=2;
@@ -512,7 +560,7 @@ namespace MechRunbook.Native {
                 foreach(string field in new[]{"sw_visible","startup_settle_ms","exit_api_called","exit_api_error","window_thread_id","close_posted","session_removed","failed_stage","operation_error","cleanup_error","component_complete",
                     "rot_passes","rot_matches","rot_objects","registration_retries","startup_polls","registration_ms","preclose_settle_ms","session_before_close",
                     "pre_close_ms","close_call_ms","close_to_exit_ms","shutdown_ms","dry_exit_wait_ms","dry_timeout_probe",
-                    "bytes_unchanged","documents_closed","plan_checked","save_reopen_verified",
+                    "release_idle_ms","release_samples","release_quiet","expected_position_mm","application_rcw_remaining","document_scope_drained","bytes_unchanged","documents_closed","plan_checked","save_reopen_verified",
                     "document_cleanup_error","restore_error","shutdown_error"})
                     if(record.ContainsKey(field))state[field]=record[field];
             }

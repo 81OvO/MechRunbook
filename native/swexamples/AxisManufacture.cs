@@ -217,11 +217,7 @@ namespace MechRunbook.Native {
             var d=Create(2);
             Insert(d,ShopBase,0,0,0,true);
             Insert(d,ShopRib,46,0,12,true);
-            var second=AxisRepeat(d,ShopRib,186,12);
-            d.ClearSelection2(true);
-            Need(second.Select4(false,null,false),"cannot select repeated rib");
-            ((IAssemblyDoc)d).FixComponent();
-            d.ClearSelection2(true);
+            Insert(d,ShopRib,186,0,12,true);
             Rebuild(d);ShopInstances(d);
             Save(d,ShopTop);Seal(ShopTop);
             Results.Add(ShopTop,ShopInstances(Open(ShopTop)));CloseOwned();

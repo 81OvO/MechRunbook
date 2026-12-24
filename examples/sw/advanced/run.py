@@ -50,7 +50,7 @@ five = runpy.run_path(str(HERE.parent / "fivebar/package.py"))
 forms = runpy.run_path(str(HERE.parent / "forms/package.py"))
 SIMULATION = ("simulation-probe", "simulation-solve")
 FIXTURES = ("manufacture",) + SIMULATION
-AXIS_MODES = FIXTURES + forms["MODES"] + five["MODES"] + change["MODES"] + ("probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
+AXIS_MODES = FIXTURES + forms["MODES"] + five["MODES"] + change["MODES"] + ("position", "position-check", "probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
 
 
 def sealed_package(a, args):
@@ -188,23 +188,65 @@ def axis_args(a, parents=None):
         return args, {}
     parent = a.source.absolute()
     audit = axis_audit()
-    receipt, evidence = checked_parent(parent, audit)
+    if a.axis == "position-check":
+        position = runpy.run_path(str(HERE.parent / "axis/position.py"))
+        receipt, evidence = checked_parent(parent, {**audit, "audit": position["audit"]})
+        need(receipt["operation"] == "position", "expected checked positioned axis")
+        args += ["--position-mm", str(evidence["position"]["travel_mm"])]
+    else:
+        receipt, evidence = checked_parent(parent, audit)
+    if a.axis == "position":
+        need(receipt["operation"] in ("build", "variant"), "expected centred model-only axis")
+    if a.axis in ("position", "position-check"):
+        w = read(parent / "lab/worker.json")
+        need(digest(parent / "lab/worker.json") == receipt["evidence_sha256"]["lab/worker.json"],
+             "upstream identity changed")
+        receipt.update(host_pid=w["sw_pid"], job=w["job"])
+        if a.axis == "position-check":
+            receipt.update(travel_mm=evidence["position"]["travel_mm"])
+        if parents is not None:
+            parents.update(position=receipt)
     folder = parent / "lab/models"
     hashes = receipt["files"]
     need(not a.out.resolve().is_relative_to(parent), "separate output directory required")
     names = set(hashes)
     models, drawings = audit["MODELS"], audit["DRAWINGS"]
     complete = audit["COMPLETE"]
-    allowed = {"draw": [models], "update": [models | drawings], "variant": [models, complete],
+    allowed = {"position": [models], "position-check": [models], "draw": [models], "update": [models | drawings], "variant": [models, complete],
                "verify": [models, complete], "inspect-drawings": [complete]}
-    need(names in allowed[a.axis] and ((a.axis == "variant") != (a.lead_mm == receipt["lead_mm"])),
+    need(names in allowed[a.axis] and ((a.axis in ("position", "variant")) != (a.lead_mm == receipt["lead_mm"])),
          "source inventory or lead does not match operation")
     return args + ["--source", str(folder)], hashes
+
+
+def close_audit(out, s, w):
+    """Reject process, event and COM lifecycle mismatches before issuing any receipt."""
+    audit = axis_audit()
+    events = [audit["decode"](line) for line in (out / "lab/events.jsonl").read_bytes().splitlines()]
+    before, after = [read(out / (name + ".json")) for name in ("before", "after")]
+    audit["functional_exit"](out, s, w, before, after, events, False)
+    stages = [e["stage"] for e in events]
+    need(stages.count("document_scope_drained") == 1 and
+         max(i for i, stage in enumerate(stages) if stage == "close_doc") <
+         stages.index("document_scope_drained") < stages.index("modules_pre_shutdown") and
+         events[stages.index("document_scope_drained")]["details"] == {"documents": 0},
+         "missing document scope cleanup")
+    for doc in (s, w):
+        need(doc["sw_pid"] == after["pid"] == s["owner"]["pid"] and doc["job"] == s["owner"]["job"]
+             and doc["sw_exit_utc"] == w["sw_exit_utc"] and doc["sw_exit_hex"] == "0x00000000"
+             and doc["sw_exit_confirmed"] is doc["document_scope_drained"] is doc["release_quiet"] is True
+             and doc["application_rcw_remaining"] == 0 and doc["release_idle_ms"] >= 3000
+             and doc["release_samples"] >= 4 and doc["bytes_unchanged"] is True
+             and doc["load_mode"] == "none" and not doc.get("error"), "incomplete exit measurements")
+    need(all(s[k] == w[k] for k in ("release_idle_ms", "release_samples"))
+         and before["preferences"] == after["preferences"] and all(after["checks"].values()),
+         "inconsistent exit or settings")
 
 
 def run(a):
     parents = {}
     extra, source_hashes = axis_args(a, parents)
+    position_parent = parents.pop("position", None)
     project = forms if a.axis in forms["MODES"] else five if a.axis in five["MODES"] else change
     tool = a.tool.resolve(strict=True)
     out = a.out.absolute()
@@ -241,7 +283,7 @@ def run(a):
     save(out / "before.json", dict(application=meta, preferences=prefs, hashes=hashes, observed=pre, registered=False, axis=a.axis,
                                    lead_mm=a.lead_mm, source_sha256=source_hashes, intake_sha256=a.expect_sha256 if a.intake else None,
                                    change_sha256=a.expect_sha256 if a.change_set else None,
-                                   paired_parents=parents))
+                                   paired_parents=parents, **({"position_parent": position_parent} if position_parent else {})))
     lab = out / "lab"
     args = [tool, "--controlled-local", "--out", lab]
     for key, p in zip(params, paths):
@@ -272,6 +314,12 @@ def run(a):
             if a.intake:
                 checks["index_unchanged"] = digest(a.manifest) == a.expect_sha256
             checks["source_unchanged"] = source_hashes == {p.name: digest(p) for p in folder.iterdir()}
+        if position_parent:
+            try:
+                now = parent_snapshot(Path(position_parent["run"]), axis_audit())
+                checks["position_parent_unchanged"] = all(position_parent[k] == v for k, v in now.items())
+            except (OSError, ValueError, RuntimeError):
+                checks["position_parent_unchanged"] = False
         save(out / "after.json", dict(logs=events, checks=checks, preferences=after, pid=pid))
         print(checks)
     s = read(lab / "supervisor.json")
@@ -281,14 +329,22 @@ def run(a):
          s["job_empty"] and s["sw_exit_code"] == w["sw_exit_code"] == 0 and w["documents_closed"]
          and w["save_reopen_verified"] and s["template_sha256"] == w["template_sha256"] == hashes[2:],
          "inspect native, shutdown and incident evidence before any further operation")
+    close_audit(out, s, w)
     evidence = read(lab / "results.json")
     need(evidence["sha256"] == {p.name: digest(p) for p in (lab / "models").iterdir()}, "output changed")
     if a.axis:
         need(evidence["operation"] == a.axis and evidence["requested_lead_mm_rev"] == a.lead_mm
              and s["axis_mode"] == w["axis_mode"] == a.axis and s["lead_mm_rev"] == w["lead_mm_rev"] == a.lead_mm,
              "operation mismatch")
-        if a.axis in ("verify", "inspect-drawings"):
+        if a.axis in ("verify", "inspect-drawings", "position-check"):
             need(evidence["sha256"] == source_hashes, "read-only relocation changed content")
+    if a.axis in ("position", "position-check"):
+        need(evidence["sha256"].keys() == axis_audit()["MODELS"] and
+             evidence["position"]["edited"] is (a.axis == "position") and
+             abs(evidence["position"]["travel_mm"]) > 0.1, "incomplete position check")
+        if a.axis == "position":
+            changed = {k for k in source_hashes if source_hashes[k] != evidence["sha256"][k]}
+            need(changed == {"ServoAxis.SLDASM", "BallScrew.SLDPRT"}, "unexpected edit scope")
     if a.axis == "manufacture":
         required = {"MR-240-01.SLDPRT", "MR-240-02.SLDPRT", "MR-240-00.SLDASM"}
         required.update("MR-240-" + item + ext for item in ("00", "01") for ext in (".SLDDRW", ".pdf"))

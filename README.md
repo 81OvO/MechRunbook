@@ -4,7 +4,20 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.25.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.25.1 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 检查行程两端是否留有间隙
+
+[直线运动件与两挡面](examples/verification/clearance.md)可分别输入公差、相对变形、制动超调和最小净空。下例保留原始 ±65 mm 行程，负端名义间距为 6 mm，正端恰好接触。要求非接触时，命令按预期返回 `FAIL` 和退出码 1。未知损失保留为空。第二个算例使用另一套合成输入，返回 `PASS`。
+
+~~~sh
+python -B -m mechrunbook verification clearance examples/verification/clearance-missing.json
+python -B -m mechrunbook verification clearance examples/verification/clearance.json
+~~~
+
+[原生装配示例](examples/sw/axis/POSITION.md)支持导程编辑、自动视口正反向联动、非零位保存与异目录重开。可将[严格读回的几何和配合](examples/sw/axis/stroke.md)直接用于余量检查。原生实测覆盖开发过程中的指定样本，手动拖动未经验证。宿主仍有间歇退出异常，异常记录不得签发严格收据。
+
+用 `python -B -m mechrunbook verification tools` 查阅[圆轴组合载荷、疲劳和圆盘连续间隙校核](examples/verification/README.md)。用 `python -B -S examples/verification/batch.py` 重算 164 个轴和轨迹输入，含预期拒绝。结果仅供设计复核。
 
 ## 0.25.0 自主机械设计 Agent
 

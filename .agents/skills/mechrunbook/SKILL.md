@@ -9,6 +9,7 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
+| 检查直线行程余量、运动干涉或圆轴疲劳 | 参见[两端余量](../../../examples/verification/clearance.md)和[工程校核](../../../examples/verification/README.md)。用 `verification clearance INPUT` 保留行程并报告接触和缺参。用 `verification sweep INPUT` 检查同步分段直线圆盘轨迹，用 `verification run INPUT` 校核光滑圆轴。 |
 | 从任务书自动选实心悬臂截面，失败后迭代 | 先读[设计域和证据](../../../examples/agent/README.md)。用 `agent run INPUT --out DIR`，以初次摘要调用 `agent verify DIR --expect-sha256 HASH`。只有 VERIFIED 才有 STEP、图纸和 BOM。检查原始限值和各轮反馈，区分缺项、预算和候选用尽。 |
 | 制作底板或双横板焊件评审图，核对尺寸与 Ra | 先读[制造图](../../../examples/manufacture/README.md)，运行 `manufacture build INPUT --out DIR`、`manufacture verify DIR`，再按清单摘要用 `manufacture inspect DIR MEASUREMENTS`。核对图号、单位、版次和重复件。原生 MR-240 A 另见[受控例](../../../examples/sw/manufacture/README.md)，仅经授权实测。禁止制造放行。 |
 | 迭代悬臂截面尺寸，比较质量、刚度与实现方式 | 用 `optimize tools` 查看[两种用途](../../../examples/optimize/README.md)，选 `engineering` 或 `course` 后运行 `optimize solve INPUT --out DIR` 和 `optimize verify DIR`。工程需核查分项成本来源，课设按最简可行方案选择，不用价格。无解时列出未满足的约束。 |

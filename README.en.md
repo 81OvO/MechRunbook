@@ -4,7 +4,20 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.25.1 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.26.0 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Trace a load change through the drive selection
+
+Use [machine](examples/machine/graph.md) to link parameters, calculations, candidates, [nested assemblies](examples/machine/scene.md) and limits. The engineer or external agent supplies the design and decides what to change. The tools evaluate dependencies and report failed checks with replayable evidence. No model key is required.
+
+~~~sh
+python -B -m mechrunbook machine tools
+python -B -m mechrunbook machine run examples/machine/graph.json --out first
+python -B -m mechrunbook machine verify first
+~~~
+
+Use `--previous first` to verify the prior run and compare changes to adjustable inputs. Start a separate baseline for changes to limits or the model. The 3D files and sampled frames support review only. They do not establish continuous clearance, actual load capacity or production safety.
+
 
 ## Check the clearance at both travel limits
 

@@ -27,6 +27,7 @@ def tools(*, registry=None):
         "tool": "tools", "status": "OK", "version": __version__, "schema": 1,
         "tools": {
             "tools": "tools",
+            "machine": "machine tools -> parameter graphs, assemblies, checks, revisions and delivery replay",
             "manufacture": "manufacture build INPUT --out NEW_DIR -> plate drawings, weld schedule and BOM",
             "verification": "verification tools -> combined shaft loads, fatigue, swept disks and axial stop clearance",
             "agent": "agent run INPUT --out NEW_DIR -> design, validate, revise and deliver a cantilever",

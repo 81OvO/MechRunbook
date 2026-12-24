@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "mode": "course",
+  "assumptions": [
+    "Synthetic kinematic model in mm and degrees. Only discrete poses are checked.",
+    "Contact between nominal faces is allowed. All masses and densities are illustrative."
+  ],
+  "requirements": {"stroke_mm": 50, "moving_limit_kg": 0.08},
+  "inputs": {"pin_kg": 0.003},
+  "nodes": {
+    "layout": {
+      "op": "scene",
+      "args": {
+        "parts": {
+          "plate": {"shape": "box", "size_mm": [100, 60, 8], "density_kg_m3": 2700, "material": "Al"},
+          "hub": {"shape": "cylinder", "radius_mm": 15, "height_mm": 12, "density_kg_m3": 7850, "material": "Steel"},
+          "pin": {"shape": "cylinder", "radius_mm": 3, "height_mm": 8, "mass_kg": "$inputs.pin_kg", "material": "Steel"}
+        },
+        "nodes": [
+          {"id": "base", "part": "plate", "xyz_mm": [0, 0, -4]},
+          {"id": "carriage", "joint": {"kind": "linear", "axis": "x", "limits": [-30, 30]}},
+          {"id": "head", "parent": "carriage", "part": "hub", "xyz_mm": [0, 0, 6],
+           "joint": {"kind": "rotary", "axis": "z", "limits": [-90, 90]}},
+          {"id": "left", "parent": "head", "part": "pin", "xyz_mm": [-10, 0, 10]},
+          {"id": "right", "parent": "head", "part": "pin", "xyz_mm": [10, 0, 10]}
+        ],
+        "frames": [
+          {"t_s": 0, "q": {"carriage": -25, "head": 0}},
+          {"t_s": 1, "q": {"carriage": 0, "head": 90}},
+          {"t_s": 2, "q": {"carriage": 25, "head": 0}}
+        ],
+        "clearance_mm": 0
+      }
+    }
+  },
+  "checks": {
+    "reach": {"actual": "$layout.joints.carriage.travel", "cmp": ">=", "limit": "$requirements.stroke_mm", "unit": "mm"},
+    "load": {"actual": "$layout.subtree_kg.carriage", "cmp": "<=", "limit": "$requirements.moving_limit_kg", "unit": "kg"}
+  }
+}

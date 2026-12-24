@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "mode": "course",
+  "assumptions": [
+    "Illustrative elastic beam. Point force at the tip. Ignore payload eccentricity and self-weight.",
+    "Support omitted. The scene is a static layout, not a deformed finite element mesh."
+  ],
+  "requirements": {"payload_kg": 4, "length_mm": 300, "max_tip_mm": 0.6, "max_stress_MPa": 80},
+  "inputs": {"depth_mm": 12},
+  "nodes": {
+    "beam": {
+      "op": "fea",
+      "args": {
+        "schema": 1, "model": "cantilever_rect_z", "boundary": "clamped_z0",
+        "length_mm": "$requirements.length_mm", "width_x_mm": 20, "height_y_mm": "$inputs.depth_mm",
+        "material": {"E_MPa": 210000, "nu": 0.3, "density_kg_m3": 7800},
+        "tip_force_N": {"x": 0, "y": "=-$load.force_N"},
+        "compression_N": 10, "elements": 16
+      }
+    },
+    "load": {"op": "calc", "args": {"force_N": "=9.80665 * $requirements.payload_kg"}},
+    "fixture": {
+      "op": "select",
+      "args": {
+        "need": {"N": "$load.force_N", "moment_Nm": "=$load.force_N * $requirements.length_mm / 1000"},
+        "candidates": [
+          {"id": "P1", "capacity": {"N": 50, "moment_Nm": 10}, "complexity": 1},
+          {"id": "P2", "capacity": {"N": 70, "moment_Nm": 20}, "complexity": 2}
+        ]
+      }
+    },
+    "view": {
+      "op": "scene",
+      "args": {
+        "parts": {
+          "bar": {"shape": "box", "size_mm": [20, "$inputs.depth_mm", "$requirements.length_mm"],
+                  "material": "Steel", "density_kg_m3": 7800},
+          "mass": {"shape": "box", "size_mm": [40, 40, 40], "material": "Test mass",
+                   "mass_kg": "$requirements.payload_kg"}
+        },
+        "nodes": [
+          {"id": "arm", "part": "bar", "xyz_mm": [0, 0, "=$requirements.length_mm/2"]},
+          {"id": "tip", "part": "mass", "parent": "arm", "xyz_mm": [0, 0, "=$requirements.length_mm/2+20"]}
+        ],
+        "frames": [{"t_s": 0, "q": {}}]
+      }
+    }
+  },
+  "checks": {
+    "flexure": {"actual": "$beam.summary.deflection_mm", "cmp": "<=", "limit": "$requirements.max_tip_mm", "unit": "mm"},
+    "stress": {"actual": "$beam.summary.max_abs_stress_MPa", "cmp": "<=", "limit": "$requirements.max_stress_MPa", "unit": "MPa"},
+    "consistent": {"actual": "=abs($view.mass_kg-$beam.summary.mass_kg-$requirements.payload_kg)", "cmp": "<=", "limit": 1e-9, "unit": "kg"}
+  }
+}

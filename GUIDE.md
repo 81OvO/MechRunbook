@@ -2,6 +2,12 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.26.0 整机执行与复算
+
+从[执行图](examples/machine/graph.md)明确固定要求、可调输入和计算依据。用[刚体场景](examples/machine/scene.md)声明零件、实例、安装坐标系、运动副和时刻。子树质量可直接驱动其他节点。检查负载、刚度、速度、位置、空间干涉与驱动能力时写明坐标方向和单位。工程模式对可行候选核查报价，缺据时保留缺口。课设模式只比较可行性和实现复杂度。根据数值反馈修订后，逐项核对上轮与本轮的变化。硬要求、依据或架构调整都要保留旧版本并说明原因。
+
+Treat a project-specific calculation as a separate, reviewed input. Verify it with independent examples before use. Record the source digest, domain, units and results alongside the project. Never load scripts from a job file. Review reusable extensions separately before general release.
+
 ## 0.25.1 行程余量与工程校核
 
 用 `verification clearance INPUT` 检查[两端余量](examples/verification/clearance.md)。需要核对伺服轴时，用[原始装配证据](examples/sw/axis/stroke.md)确定几何和限位。名义上没有体积穿透仍可能发生接触。公差、变形、超调与设计净空按端分别给出，不得将未知值按零代入。判定不自动更改行程。另可用 `verification run INPUT` 评估[光滑圆轴、工艺与疲劳](examples/verification/README.md)，用 `verification sweep INPUT` 逐段检查平面圆盘的最近间隔。

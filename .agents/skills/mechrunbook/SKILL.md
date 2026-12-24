@@ -1,6 +1,6 @@
 ---
 name: mechrunbook
-description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持工程与课设的多目标截面优化、矩形悬臂梁有限元分析、水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
+description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持整机依赖图、多层刚体装配和复验、工程与课设的多目标截面优化、矩形悬臂梁有限元分析、水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
 ---
 
 # 按工程问题选择工具
@@ -9,6 +9,7 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
+| 组合多级装配、跨模块计算、修正设计与复验 | 读[执行图](../../../examples/machine/graph.md)与[场景](../../../examples/machine/scene.md)。用 `machine tools` 发现操作，`machine run INPUT --out DIR` 后检查每个条件的值、单位、依据和失败原因。用 `--previous DIR` 在新目录复算，`machine verify DIR` 核对整包。禁止暗改硬要求。项目脚本独立验证、隔离留档，通用化另审。 |
 | 检查直线行程余量、运动干涉或圆轴疲劳 | 参见[两端余量](../../../examples/verification/clearance.md)和[工程校核](../../../examples/verification/README.md)。用 `verification clearance INPUT` 保留行程并报告接触和缺参。用 `verification sweep INPUT` 检查同步分段直线圆盘轨迹，用 `verification run INPUT` 校核光滑圆轴。 |
 | 从任务书自动选实心悬臂截面，失败后迭代 | 先读[设计域和证据](../../../examples/agent/README.md)。用 `agent run INPUT --out DIR`，以初次摘要调用 `agent verify DIR --expect-sha256 HASH`。只有 VERIFIED 才有 STEP、图纸和 BOM。检查原始限值和各轮反馈，区分缺项、预算和候选用尽。 |
 | 制作底板或双横板焊件评审图，核对尺寸与 Ra | 先读[制造图](../../../examples/manufacture/README.md)，运行 `manufacture build INPUT --out DIR`、`manufacture verify DIR`，再按清单摘要用 `manufacture inspect DIR MEASUREMENTS`。核对图号、单位、版次和重复件。原生 MR-240 A 另见[受控例](../../../examples/sw/manufacture/README.md)，仅经授权实测。禁止制造放行。 |

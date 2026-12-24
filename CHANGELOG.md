@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.26.0 预发行版 · 整机设计执行 / Pre-release · Machine design execution
+
+- 新增 [machine](examples/machine/graph.md) 及 Python 接口。按数据依赖组合选型、校核、有限元和[多层装配](examples/machine/scene.md)，可重放前轮、定位失败并比较调整结果。工程与课设分开处理。
+- Connect selection, checks, FEA and nested assemblies in a replayable graph. Inspect joint samples, part instances, mass roll-ups, drawings and bills of materials. Sampled interference screening does not certify continuous motion. Design decisions stay with the caller.
+
 ## v0.25.1 预发行版 · 行程余量与工程校核 / Pre-release · End clearance and design checks
 
 - [行程余量](examples/verification/clearance.md)逐端扣除公差、相对变形及超调，再检查非接触和最小净空。缺失值不按零处理。[装配复算](examples/sw/axis/stroke.md)可锁定来自原始证据的几何和行程。

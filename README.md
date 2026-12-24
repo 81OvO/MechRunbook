@@ -4,7 +4,20 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.25.1 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.26.0 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 从载荷变化追到驱动选型
+
+用 [machine](examples/machine/graph.md) 连接参数、计算、候选、[多层装配](examples/machine/scene.md)和约束。外部工程师或 Agent 定义问题并决定如何修改设计。工具执行依赖图，返回失败位置、数值与复算证据。无需模型密钥。
+
+~~~sh
+python -B -m mechrunbook machine tools
+python -B -m mechrunbook machine run examples/machine/graph.json --out first
+python -B -m mechrunbook machine verify first
+~~~
+
+只调整可变输入时，用 `--previous first` 复验上轮并比较受影响项。硬限值或模型需要修改时另建基线。三维文件和采样帧用于设计评审，不能证明连续无碰撞、实际承载能力或生产安全。
+
 
 ## 检查行程两端是否留有间隙
 

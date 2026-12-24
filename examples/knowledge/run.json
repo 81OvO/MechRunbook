@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "mode": "course",
+  "as_of": "2026-06-15",
+  "bindings": {
+    "loadRating": {
+      "fact": "capacity",
+      "unit": "N",
+      "scope": [
+        "bench",
+        "fixture"
+      ],
+      "cards": [
+        "L"
+      ],
+      "edition": "A",
+      "reason": "Same nominal fixture under a static bench load."
+    },
+    "factor": {
+      "fact": "reserve",
+      "unit": "1",
+      "scope": [
+        "fixture"
+      ],
+      "cards": [
+        "S"
+      ],
+      "edition": "A",
+      "reason": "Illustrative reserve for this fixture only."
+    }
+  },
+  "machine": {
+    "schema": 1,
+    "mode": "course",
+    "requirements": {
+      "design_N": 140
+    },
+    "inputs": {},
+    "nodes": {
+      "rated": {
+        "op": "calc",
+        "args": {
+          "required_N": "=$inputs.factor*$requirements.design_N"
+        }
+      },
+      "pick": {
+        "op": "select",
+        "args": {
+          "need": {
+            "N": "$rated.required_N"
+          },
+          "candidates": [
+            {
+              "id": "basic",
+              "complexity": 1,
+              "capacity": {
+                "N": "$inputs.loadRating"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "checks": {
+      "reserve": {
+        "actual": "=$pick.selected.capacity.N-$rated.required_N",
+        "cmp": ">=",
+        "limit": 0,
+        "unit": "N"
+      }
+    }
+  }
+}

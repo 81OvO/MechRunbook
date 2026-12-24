@@ -4,7 +4,21 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.26.0 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.27.0 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 将工程依据连到计算
+
+把有权使用的目录、标准版本、手册数据和项目记录整理为[本地资料卡](examples/knowledge/README.md)。指定版本、范围、单位和用途后，将可核对的输入带入整机计算。下面的[经验复用](examples/knowledge/experience.md)示例只迁移方法，新项目重新提供几何与预算。
+
+~~~sh
+python -B -m mechrunbook knowledge tools
+python -B -m mechrunbook knowledge search examples/knowledge/search.json --library examples/knowledge
+python -B -m mechrunbook knowledge run examples/knowledge/run.json --library examples/knowledge --out study
+python -B -m mechrunbook knowledge verify study --library examples/knowledge
+python -B -m mechrunbook knowledge experience examples/knowledge/experience.json
+~~~
+
+由外部 Agent 或工程师查阅原文、判断适用性和处理矛盾。工具不自动联网，不需要额外模型服务。资料摘要可以发现文件改动，不能证明原文真实、标准现行或方案合规。示例均为合成数据。
 
 ## 从载荷变化追到驱动选型
 

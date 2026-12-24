@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "moving_mm": [28, 64],
+  "stops_mm": [0, 90],
+  "travel_mm": [-20, 22],
+  "lower": {"tolerance_mm": 0.2, "deflection_mm": 0.5, "overshoot_mm": 0.8, "required_gap_mm": 3},
+  "upper": {"tolerance_mm": 0.4, "deflection_mm": 0.3, "overshoot_mm": 1.5, "required_gap_mm": 1.6}
+}

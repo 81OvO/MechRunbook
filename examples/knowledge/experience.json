@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "mode": "course",
+  "operation": "reuse",
+  "records": [
+    {
+      "id": "face-gap",
+      "project": "DemoA",
+      "method": "axial_stops",
+      "conditions": {"motion": "translation", "geometry": "fixed_stops", "criterion": "noncontact", "unit": "mm"},
+      "basis": "assumed",
+      "source": {
+        "file": "experience-case.json",
+        "sha256": "2fdc10d1a6e679bacb3220049e9f5ccc6c422381ffb711ffbee7ca2446cdcc7e",
+        "pointer": ""
+      }
+    }
+  ],
+  "id": "face-gap",
+  "target": {
+    "project": "DemoB",
+    "basis": "assumed",
+    "conditions": {"motion": "translation", "geometry": "fixed_stops", "criterion": "noncontact", "unit": "mm"},
+    "source": {
+      "file": "experience-target.json",
+      "sha256": "62abe5927b48a72a26a4fc28256a912be9d27856fdbcdfab7603f57b72d0581d",
+      "pointer": ""
+    }
+  }
+}

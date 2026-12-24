@@ -2,6 +2,14 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.27.0 工程资料与项目经验
+
+由使用者或外部 Agent 在授权范围内检索原始资料，读懂版次、条件、单位和限制。将必要事实写入[项目资料目录](examples/knowledge/README.md)，保留位置、来源和核验时间。区分人工转录和原始记录。明确版次和基准日，运行 `knowledge search` 后指定要比较的来源。用 `knowledge resolve` 复核量值和冲突，按引用将事实带入 `knowledge run`。审核用途和输入对应关系，再用同一资料目录和独立留存的清单摘要执行 `knowledge verify`。更新来源时另存新目录，保留旧版。
+
+历史失败可转为[方法复用请求](examples/knowledge/experience.md)。例如复算直线件的止挡余量时，应先决定新装配是否也是平移、固定挡面和非接触要求。新成员、端点、公差、挠度、超调和间隙均按新项目给出。缺少真实条件须明确说明，不能借用旧项目值。
+
+For a new study, identify the actual stock, manufacturing route, duty and environment. Compare all applicable records. A single fatigue strength without cycle count or stress ratio cannot validate a lifetime. Record assumptions separately and retain failed cases. Treat supplier availability and prices as dated observations.
+
 ## 0.26.0 整机执行与复算
 
 从[执行图](examples/machine/graph.md)明确固定要求、可调输入和计算依据。用[刚体场景](examples/machine/scene.md)声明零件、实例、安装坐标系、运动副和时刻。子树质量可直接驱动其他节点。检查负载、刚度、速度、位置、空间干涉与驱动能力时写明坐标方向和单位。工程模式对可行候选核查报价，缺据时保留缺口。课设模式只比较可行性和实现复杂度。根据数值反馈修订后，逐项核对上轮与本轮的变化。硬要求、依据或架构调整都要保留旧版本并说明原因。

@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "id": "L",
+      "kind": "catalog",
+      "title": "Synthetic fixture capacity",
+      "source": "Constructed example L",
+      "edition": "A",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "scope": [
+        "fixture",
+        "bench"
+      ],
+      "file": "synthetic.md",
+      "sha256": "c5690d9796272ec37b08929923a3894e8c7d461f0fd90be313b38d7f4555bca2",
+      "basis": "original",
+      "facts": {
+        "capacity": {
+          "value": 0.24,
+          "unit": "kN",
+          "locator": "Line 5",
+          "evidence": "Bench load capacity = 0.24 kN"
+        }
+      }
+    },
+    {
+      "id": "S",
+      "kind": "handbook",
+      "title": "Synthetic fixture reserve",
+      "source": "Constructed example S",
+      "edition": "A",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "scope": [
+        "fixture",
+        "bench"
+      ],
+      "file": "synthetic.md",
+      "sha256": "c5690d9796272ec37b08929923a3894e8c7d461f0fd90be313b38d7f4555bca2",
+      "basis": "original",
+      "facts": {
+        "reserve": {
+          "value": 1.5,
+          "unit": "1",
+          "locator": "Line 6",
+          "evidence": "Design reserve factor = 1.5 1"
+        }
+      }
+    },
+    {
+      "id": "E",
+      "kind": "material",
+      "title": "Synthetic fixture modulus",
+      "source": "Constructed example E",
+      "edition": "A",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "scope": [
+        "fixture",
+        "bench"
+      ],
+      "file": "synthetic.md",
+      "sha256": "c5690d9796272ec37b08929923a3894e8c7d461f0fd90be313b38d7f4555bca2",
+      "basis": "original",
+      "facts": {
+        "modulus": {
+          "value": 210,
+          "unit": "GPa",
+          "locator": "Line 7",
+          "evidence": "Elastic modulus = 210 GPa"
+        }
+      }
+    },
+    {
+      "id": "Q",
+      "kind": "offer",
+      "title": "Synthetic fixture quote",
+      "source": "Constructed example Q",
+      "edition": "A",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "scope": [
+        "fixture",
+        "bench"
+      ],
+      "file": "offer.md",
+      "sha256": "bd72f0448a22862e0b86e8723197ca2d99a69a289fbb3adc2857f0068d4a3538",
+      "basis": "original",
+      "facts": {
+        "fixture": {
+          "value": 75,
+          "unit": "CNY",
+          "locator": "Line 5",
+          "evidence": "Q = 75 CNY"
+        }
+      },
+      "currency": "CNY",
+      "terms": "Synthetic example, one unit, assumed all-in including freight and tax",
+      "availability": "Illustrative one-unit availability"
+    }
+  ]
+}

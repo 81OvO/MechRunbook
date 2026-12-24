@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "mode": "engineering",
+  "as_of": "2026-06-15",
+  "bindings": {
+    "loadRating": {
+      "fact": "capacity",
+      "unit": "N",
+      "scope": [
+        "bench",
+        "fixture"
+      ],
+      "cards": [
+        "L"
+      ],
+      "edition": "A",
+      "reason": "Same nominal fixture under a static bench load."
+    },
+    "factor": {
+      "fact": "reserve",
+      "unit": "1",
+      "scope": [
+        "fixture"
+      ],
+      "cards": [
+        "S"
+      ],
+      "edition": "A",
+      "reason": "Illustrative reserve for this fixture only."
+    },
+    "unitOffer": {
+      "fact": "fixture",
+      "scope": [
+        "fixture",
+        "bench"
+      ],
+      "cards": [
+        "Q"
+      ],
+      "edition": "A",
+      "reason": "Synthetic single fixture terms.",
+      "unit": "CNY",
+      "quote": true
+    }
+  },
+  "machine": {
+    "schema": 1,
+    "mode": "engineering",
+    "requirements": {
+      "design_N": 140
+    },
+    "inputs": {},
+    "nodes": {
+      "rated": {
+        "op": "calc",
+        "args": {
+          "required_N": "=$inputs.factor*$requirements.design_N"
+        }
+      },
+      "pick": {
+        "op": "select",
+        "args": {
+          "need": {
+            "N": "$rated.required_N"
+          },
+          "candidates": [
+            {
+              "id": "Q",
+              "complexity": 1,
+              "capacity": {
+                "N": "$inputs.loadRating"
+              },
+              "quote": "$inputs.unitOffer"
+            }
+          ]
+        }
+      }
+    },
+    "checks": {
+      "reserve": {
+        "actual": "=$pick.selected.capacity.N-$rated.required_N",
+        "cmp": ">=",
+        "limit": 0,
+        "unit": "N"
+      }
+    }
+  }
+}

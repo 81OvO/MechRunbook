@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.27.0 预发行版 · 工程依据与经验复用 / Pre-release · Engineering evidence and method reuse
+
+- [资料检索](examples/knowledge/README.md)按版次、适用范围和日期核验，报告缺项、冲突、单位与证据变更。计算图保留输入引用、用途和可复算输出。支持[项目经验](examples/knowledge/experience.md)的记录、检索与重新计算。
+- Search local evidence, reconcile units and check scope, dates, editions and source integrity. Review per-input citations and reproduce linked calculations. Re-evaluate prior methods against new project data. Course examples omit commercial data.
+
 ## v0.26.0 预发行版 · 整机设计执行 / Pre-release · Machine design execution
 
 - 新增 [machine](examples/machine/graph.md) 及 Python 接口。按数据依赖组合选型、校核、有限元和[多层装配](examples/machine/scene.md)，可重放前轮、定位失败并比较调整结果。工程与课设分开处理。

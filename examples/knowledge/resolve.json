@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "mode": "course",
+  "as_of": "2026-06-15",
+  "bindings": {
+    "loadRating": {
+      "fact": "capacity",
+      "unit": "N",
+      "scope": [
+        "bench",
+        "fixture"
+      ],
+      "cards": [
+        "L"
+      ],
+      "edition": "A",
+      "reason": "Same nominal fixture under a static bench load."
+    },
+    "factor": {
+      "fact": "reserve",
+      "unit": "1",
+      "scope": [
+        "fixture"
+      ],
+      "cards": [
+        "S"
+      ],
+      "edition": "A",
+      "reason": "Illustrative reserve for this fixture only."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "moving_mm": [10, 32],
+  "stops_mm": [0, 40],
+  "travel_mm": [-8, 8]
+}

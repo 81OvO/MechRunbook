@@ -4,7 +4,21 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.26.0 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.27.0 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Link engineering sources to calculations
+
+Use [local source cards](examples/knowledge/README.md) for permitted catalog data, editions, handbook values and project evidence. Pin scope, edition, unit and purpose before binding values to a calculation. [Reuse a method](examples/knowledge/experience.md) by supplying the new project’s dimensions and allowances.
+
+~~~sh
+python -B -m mechrunbook knowledge tools
+python -B -m mechrunbook knowledge search examples/knowledge/search.json --library examples/knowledge
+python -B -m mechrunbook knowledge run examples/knowledge/run.json --library examples/knowledge --out study
+python -B -m mechrunbook knowledge verify study --library examples/knowledge
+python -B -m mechrunbook knowledge experience examples/knowledge/experience.json
+~~~
+
+The engineer or external agent reads the source and decides applicability. This local workflow needs no model service and does not fetch URLs. A matching digest checks file identity. It cannot establish provenance, current standard status or compliance. Examples use synthetic data.
 
 ## Trace a load change through the drive selection
 

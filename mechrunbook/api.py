@@ -28,6 +28,7 @@ def tools(*, registry=None):
         "tools": {
             "tools": "tools",
             "assembly": "assembly tools -> coupled motion, DOF, interference and insertion order",
+            "design": "design tools -> single-source calculations, parts, sheets and assembly replay",
             "solid": "solid tools -> parametric B-rep modeling, STEP exchange and verification",
             "drawing": "drawing tools -> projected views and dimensions for solid review",
             "knowledge": "knowledge tools -> source records, unit checks, citations, machine binding and experience",

@@ -4,7 +4,17 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.29.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.30.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 从计算输入核对到装配成品
+
+用 [design](examples/design/README.md) 将整机计算、选型结果和尺寸引用连接到可动装配。同一份零件定义生成 STEP、审查图和 BOM。验证时从根输入重建，检查文件集合、数量、包络和原始失败。
+
+~~~sh
+python -B -m mechrunbook design tools
+python -B -m mechrunbook design run examples/design/review.json --out review
+python -B -m mechrunbook design verify review
+~~~
 
 ## 验证运动和安装顺序
 

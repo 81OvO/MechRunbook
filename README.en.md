@@ -4,7 +4,17 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.29.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.30.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## From engineering calculations to a checked assembly
+
+Use [design](examples/design/README.md) to bind calculations and selections to a driven assembly. Build part STEP files, review sheets and a BOM from the same geometry. Rebuild the package from its root request, retaining original failures.
+
+~~~sh
+python -B -m mechrunbook design tools
+python -B -m mechrunbook design run examples/design/review.json --out review
+python -B -m mechrunbook design verify review
+~~~
 
 ## Check motion and installation order
 

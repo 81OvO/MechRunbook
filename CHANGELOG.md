@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.30.0 预发行版 / Pre-release · 整机综合验收 / Integrated design review
+
+- 用 [design](examples/design/README.md) 将整机计算、选型结果和尺寸引用连接到可动装配。同一份零件定义生成 STEP、审查图和 BOM。验证时从根输入重建，检查文件集合、数量、包络和原始失败。
+- Use [design](examples/design/README.md) to bind calculations and selections to a driven assembly. Build part STEP files, review sheets and a BOM from the same geometry. Rebuild the package from its root request, retaining original failures.
+
 ## v0.29.0 预发行版 / Pre-release · 自主装配与验证 / Assembly planning and verification
 
 - 用 [assembly](examples/assembly/README.md) 把多件参数实体装到坐标树上。声明运动副、耦合关系和装入方向，求设计自由度和可行顺序，逐帧区分接触、净距与穿透。保留可重放驱动、首帧 STEP 和按实例统计的 BOM。

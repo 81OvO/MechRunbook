@@ -2,6 +2,12 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.30.0 整机综合验收 / Integrated design review
+
+由外部设计者制定任务书与方案。以[复合输入](examples/design/README.md)把计算图、可动装配和图签联系起来。用 `$inputs`、`$requirements` 或节点结果传递工程量，逐项复核单位、符号、适用域。审查装配的实际质量、运动关系、装入路径、实体和每种零件的图纸。只有所有已声明的要求及装配检查通过时才有 PASS。缺失需求、实际传动、可靠性和安全等未声明条件由工程师另审。
+
+The external designer determines scope, physics, trade-offs and corrections. Keep unsuccessful runs and the original brief. Compare the requirements digest as well as the checks and assumptions. The same digest alone cannot establish unchanged intent. Review every threshold and the coverage of each physical interface. A passing replay makes no production or safety claim.
+
 ## 0.29.0 自主装配与验证 / Assembly planning and verification
 
 从[装配样例](examples/assembly/README.md)写出父子坐标、局部实体和设计自由度。可动件用移动副或转动副，机构关系由调用者给出方向、单位和比值。查看[求解说明](docs/assembly-motion.md)与[间隙检查](docs/assembly-collision.md)。核对每个预期接触的物理原因。未声明装入路径的节点不能据此证明可安装，抽样检查可能错过帧间碰撞。保留原失败输入，修正后在新目录复算。

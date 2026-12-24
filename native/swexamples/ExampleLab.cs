@@ -22,7 +22,8 @@ namespace MechRunbook.Native {
     readonly string kind="none",exitKind="wm";
     readonly bool dry;
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window,out int pid);
-    readonly string folder,app;
+    readonly string folder,app,axisMode,axisSource;
+    readonly double axisLead;
     readonly string[] templates;
     readonly string[] hashes;
     readonly SwRelease release;
@@ -48,12 +49,27 @@ namespace MechRunbook.Native {
         dry=args[0]=="--dry-run";
         var values=new Dictionary<string,string>();
         var allowed=dry?new[]{"--out"}:
-            new[]{"--app","--part","--assembly","--drawing","--out"};
+            new[]{"--app","--part","--assembly","--drawing","--out","--axis","--lead-mm","--source"};
         for(int i=1;i<args.Length;i+=2) {
             Job.Need(allowed.Contains(args[i]) && !String.IsNullOrWhiteSpace(args[i+1]),"unknown option");
             values.Add(args[i],args[i+1]);
         }
         folder=Canonical(values["--out"]);
+        if(values.TryGetValue("--axis",out axisMode)){
+            Job.Need(new[]{"probe","build","variant","verify","draw","update","inspect-drawings"}.Contains(axisMode),
+                "unknown axis operation");
+            Job.Need(double.TryParse(values["--lead-mm"],NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out axisLead)
+                && Job.Finite(axisLead) && axisLead>=0.5 && axisLead<=20,"lead must be within 0.5 to 20 mm/rev");
+            bool input=axisMode!="probe" && axisMode!="build";
+            Job.Need(input==values.ContainsKey("--source"),"axis input folder mismatch");
+            if(input){
+                axisSource=Canonical(values["--source"]);
+                Job.Regular(axisSource,true);
+                Job.Need(!folder.StartsWith(axisSource+"\\",StringComparison.OrdinalIgnoreCase),"source and destination must be separate");
+            }
+            state["axis_mode"]=axisMode;
+            state["lead_mm_rev"]=axisLead;
+        } else Job.Need(!values.ContainsKey("--lead-mm") && !values.ContainsKey("--source"),"unexpected axis arguments");
         if(!dry){
             templates=new[]{Canonical(values["--part"]),Canonical(values["--assembly"]),Canonical(values["--drawing"])};
             var extensions=new[]{".prtdot",".asmdot",".drwdot"};
@@ -96,7 +112,7 @@ namespace MechRunbook.Native {
             "MechRunbook session or module unexpectedly present");
     }
     static string Now(){return DateTime.UtcNow.ToString("o");}
-    static object Err(Exception ex){return new{type=ex.GetType().Name,message=ex.Message,hresult=ex.HResult};}
+    static object Err(Exception ex){return new{type=ex.GetType().Name,message=ex.Message,hresult=ex.HResult,stack=ex.StackTrace};}
     static void Write(string path,object data) {
         string tmp=path+"."+Guid.NewGuid().ToString("N");
         using(var f=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
@@ -311,10 +327,19 @@ namespace MechRunbook.Native {
         try {
             Settle(child,false);empty();StopCheck();
             NoAddin(child,"startup");
-            Signal("ready",new{mode="drive_and_drawing"});
+            Signal("ready",new{mode=axisMode??"drive_and_drawing",lead_mm_rev=axisLead});
             var models=new ExampleModels(sw,delegate{guard();StopCheck();},guard,Trace,At("models"),templates);
             try{
-                models.Run();
+                if(axisMode==null)models.Run();
+                else {
+                    models.Results.Add("operation",axisMode);
+                    models.Results.Add("requested_lead_mm_rev",axisLead);
+                    if(axisMode=="draw" || axisMode=="update" || axisMode=="inspect-drawings")
+                        models.RunAxisDrawings(axisMode,axisLead,axisSource);
+                    else {
+                        models.RunAxis(axisMode,axisLead,axisSource);
+                    }
+                }
                 state["save_reopen_verified"]=true;
                 Write(At("results.json"),models.Results);
             } catch(Exception ex) {FirstError(ex);throw;}
@@ -424,7 +449,7 @@ namespace MechRunbook.Native {
                     }
                     double elapsed=watch.Elapsed.TotalSeconds;
                     if(File.Exists(At("abort.go")) && abort==null)abort=elapsed;
-                    if(elapsed>480 || (abort.HasValue && elapsed-abort.Value>75) ||
+                    if(elapsed>(axisMode==null?480:900) || (abort.HasValue && elapsed-abort.Value>75) ||
                        (elapsed>165 && !File.Exists(At("ready.json")) && !File.Exists(At("abort.go"))))
                         throw new TimeoutException("hard deadline for private Job");
                 }

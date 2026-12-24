@@ -77,11 +77,12 @@ namespace MechRunbook.Native {
             for(int count=0;sw.GetDocumentCount()>0;count++){
                 cleanup();
                 var docs=Items((object)sw.GetDocuments()).Cast<IModelDoc2>().ToArray();
-                Need(count<12 && !sw.CommandInProgress && docs.Length>0 && docs.Length==sw.GetDocumentCount() &&
+                Need(count<64 && !sw.CommandInProgress && docs.Length>0 && docs.Length==sw.GetDocumentCount() &&
                     docs.All(Owned),"foreign document, busy session or close stalled");
                 // Close the newest parent before its children. SOLIDWORKS may
                 // automatically release hidden references with the parent.
                 var current=docs.OrderByDescending(d=>d.GetType())
+                    .ThenByDescending(d=>Eq(Path.GetFileName(d.GetPathName()),"ServoAxis.SLDASM"))
                     .ThenByDescending(d=>Eq(Path.GetFileName(d.GetPathName()),Drive) || created.Contains(d)).First();
                 var title=current.GetTitle();
                 Need(!String.IsNullOrWhiteSpace(title) && docs.Count(d=>Eq(d.GetTitle(),title))==1,"ambiguous title");

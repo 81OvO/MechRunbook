@@ -9,6 +9,7 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
+| 建立、核对或变型伺服丝杠模组 | 按[伺服轴](../../../examples/sw/axis/README.md)分别调用原生模式或离线 audit.py。检查退出与实际引用，再用[同机构联仿](../../../examples/adams/axis/README.md)核对惯量及反馈 |
 | 检查完整装配交付包 | 读[目录检查](../../../examples/sw/package/README.md)。按声明图运行 sw package-index 或 sw package-check。不要将文件一致性当作真实引用重开证明 |
 | 试验子装配、丝杠或轴承座图样 | 读[受控原生示例](../../../examples/sw/advanced/README.md)、[运动计划](../../../examples/sw/motion/plan.md)或[离线图样](../../../examples/sw/carrier/README.md)。三者输入独立 |
 | 验证机电抗扰能力 | 读[闭环与断控对照](../../../examples/adams/servo/README.md)，核对力方向、反馈延迟和两组时序，复核 CSV 与 REQ |

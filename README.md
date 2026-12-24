@@ -4,9 +4,15 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.16.0 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.17.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
 
-## 相比 v0.15.0 的新增功能
+## 伺服丝杠模组
+
+- [建立原生机构和工程图](examples/sw/axis/README.md)。可分别验证导程写入、转动输入、防转螺母和平台跟随、行程端点、装配副本变型及整包实际引用。
+- [从该机构建立联仿](examples/adams/axis/README.md)。用重开读数折算平动质量和绕轴惯量，对比伺服闭环和断控结果，按两个采样周期复算。
+- 机构使用简化几何。仅在受控环境运行厂商软件，退出异常的轮次必须保留并判失败。工程图用于设计核对，材料、公差和承载能力待定。
+
+## v0.16.0 已有功能
 
 | 任务 | 入口与范围 |
 | --- | --- |
@@ -15,7 +21,7 @@
 | 设计双轴承座 | [参数化参考图](examples/sw/carrier/README.md)支持调整尺寸与孔位。原生样例的多特征零件与关联图使用固定尺寸。材料、公差及工艺需另审。 |
 | 验证闭环抗扰 | [Adams Controls 与 Simulink 伺服滑台](examples/adams/servo/README.md)提供闭环与断控对照、逐点复算及损坏数据测试。 |
 
-本版还为 [AEI 小车示例](examples/adams/controls/README.md)增加了可选的输入边沿细分。原生装配在专属视口中通过程序拖动验证了反向半速传动和 1 mm/转螺旋副。人工手拖、跨机重开和任意导程仍需另验。工程图仅供参考，伺服结果只覆盖软件联仿。
+v0.16.0 还为 [AEI 小车示例](examples/adams/controls/README.md)增加了可选的输入边沿细分。原生装配在专属视口中通过程序拖动验证了反向半速传动和 1 mm/转螺旋副。人工手拖、跨机重开和任意导程仍需另验。工程图仅供参考，伺服结果只覆盖软件联仿。
 
 ## 第一次运行
 

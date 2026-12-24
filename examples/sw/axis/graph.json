@@ -1,0 +1,34 @@
+{
+  "assemblies": {
+    "AxisFrame.SLDASM": {
+      "BasePlate-1": "BasePlate.SLDPRT",
+      "DriveBearing-1": "DriveBearing.SLDPRT",
+      "EndBearing-1": "EndBearing.SLDPRT",
+      "GuideRail-1": "GuideRail.SLDPRT",
+      "GuideRail-2": "GuideRail.SLDPRT",
+      "ServoMotor-1": "ServoMotor.SLDPRT"
+    },
+    "ServoAxis.SLDASM": {
+      "AxisFrame-1": "AxisFrame.SLDASM",
+      "BallNut-1": "BallNut.SLDPRT",
+      "BallScrew-1": "BallScrew.SLDPRT",
+      "Coupling-1": "Coupling.SLDPRT",
+      "MotorShaft-1": "MotorShaft.SLDPRT",
+      "Slider-1": "Slider.SLDPRT",
+      "Slider-2": "Slider.SLDPRT",
+      "Table-1": "Table.SLDPRT"
+    }
+  },
+  "drawings": {
+    "BallScrew.SLDDRW": [
+      "BallScrew.SLDPRT"
+    ],
+    "ServoAxis.SLDDRW": [
+      "ServoAxis.SLDASM"
+    ]
+  },
+  "roots": [
+    "ServoAxis.SLDASM"
+  ],
+  "schema": 1
+}

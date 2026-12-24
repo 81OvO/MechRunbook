@@ -2,6 +2,10 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.17.0 伺服轴
+
+按需要选择[丝杠建模、受控运行或只读复核](examples/sw/axis/README.md)，也可传入已核准的机构数据，单独[生成 Adams 输入或复算闭环记录](examples/adams/axis/README.md)。生成图纸、改导程及迁移重开各自使用新目录，保留上游模型。源码不附专有软件、二进制、现场工程或验收数据。
+
 ## 0.16.0 预发行版 · 多层装配、关联图纸和机电闭环
 
 - **复杂装配**　[原生样例](examples/sw/advanced/README.md)分层建立支架和传动件。按[目录检查说明](examples/sw/package/README.md)列出直接子实例和图纸引用，交付前用 sw package-index 建索引，接收后用 sw package-check 复核。字节一致后仍需另址重开，检查实际解析路径、配合、放手保持和重建结果。

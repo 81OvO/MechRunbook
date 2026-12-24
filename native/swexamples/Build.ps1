@@ -14,5 +14,6 @@ $iso=[IO.File]::ReadAllText((Join-Path $native 'LabIsolation.cs')).Replace('    
 $iso=$iso.Replace('!process.HasExited','ExitWatch.Running(process)').Replace('!owned.HasExited','ExitWatch.Running(owned)')
 if($iso.Contains('.HasExited')){throw 'Unexpected isolation exit checks'}
 [IO.File]::WriteAllText((Join-Path $dest 'LabIsolation.local.cs'),$iso,[Text.UTF8Encoding]::new($false))
-& $compiler @flags "/out:$dest\ExampleLab.exe" "/link:$($dll.FullName)" "$native\Job.cs" "$native\SwRelease.cs" "$dest\LabIsolation.local.cs" "$PSScriptRoot\ExampleLab.cs" "$native\addin\lab\ExitWatch.cs" "$PSScriptRoot\ExampleModels.cs" "$PSScriptRoot\Transmission.cs" "$PSScriptRoot\Drawing.cs"
+$axisSources=@(Get-ChildItem -LiteralPath $PSScriptRoot -File -Filter 'Axis*.cs' | Sort-Object Name | ForEach-Object { $_.FullName })
+& $compiler @flags "/out:$dest\ExampleLab.exe" "/link:$($dll.FullName)" "$native\Job.cs" "$native\SwRelease.cs" "$dest\LabIsolation.local.cs" "$PSScriptRoot\ExampleLab.cs" "$native\addin\lab\ExitWatch.cs" "$PSScriptRoot\ExampleModels.cs" "$PSScriptRoot\Transmission.cs" "$PSScriptRoot\Drawing.cs" @axisSources
 if($LASTEXITCODE -ne 0){throw 'Host compilation failed'}

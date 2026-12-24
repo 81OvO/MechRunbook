@@ -4,16 +4,22 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.16.0 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.17.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
 
-## New since v0.15.0
+## Servo screw axis
+
+- [Build or check a native axis](examples/sw/axis/README.md) with a rotating spindle, nonrotating nut, table, two rails, travel limits, native drawings and an editable lead. Each operation has its own entry point.
+- [Build the reduced plant and verify co-simulation](examples/adams/axis/README.md) from the reopened mechanism. Compare closed-loop and disabled control at two sample intervals.
+- Use a supervised, isolated installation. Preserve failed shutdowns as failures. Simplified geometry and reference drawings require engineering review before manufacturing.
+
+## Earlier examples in v0.16.0
 
 - [Index and check a nested delivery](examples/sw/package/README.md) against a declared assembly graph, file sizes and hashes. CAD editing retains its existing flat-assembly guard.
 - [Build a controlled native example](examples/sw/advanced/README.md) or [plan a signed lead screw](examples/sw/motion/plan.md) for offline pose checks. The native example and offline plan have separate inputs.
 - [Vary the bearing carrier dimensions](examples/sw/carrier/README.md) for an offline reference drawing. The native multi-feature part and associated drawing use fixed example dimensions.
 - [Test motor feedback and disturbance recovery](examples/adams/servo/README.md) in Adams Controls and Simulink. Software co-simulation only.
 
-This version also adds optional input transition refinement to the [AEI cart example](examples/adams/controls/README.md). Programmatic viewport drags verified counter-rotation at half speed and a 1 mm/rev screw mate in the synthetic models. Manual dragging, relocation to another machine and other leads need separate checks. Drawings are for reference only.
+The earlier version also added optional input transition refinement to the [AEI cart example](examples/adams/controls/README.md). Programmatic viewport drags verified counter-rotation at half speed and a 1 mm/rev screw mate in the synthetic models. Manual dragging, relocation to another machine and other leads need separate checks. Drawings are for reference only.
 
 ## Try it offline
 

@@ -9,7 +9,7 @@ $end=[DateTimeOffset]::Now
 if ($end -le $begin -or ($end-$begin).TotalHours -gt 2) { throw 'Invalid observation interval' }
 $rows=[ordered]@{}
 $hits=@()
-$pattern='(SLDWORKS|SwLab|MateLab|swvbaserver|SwCefSubProc)\.exe|SOLIDWORKS\s+' + $ReleaseYear + '(?![0-9])'
+$pattern='(SLDWORKS|SwLab|ExampleLab|MateLab|swvbaserver|SwCefSubProc)\.exe|SOLIDWORKS\s+' + $ReleaseYear + '(?![0-9])'
 foreach($name in 'Application','System') {
     if(-not (Get-WinEvent -ListLog $name).IsEnabled) { throw "Disabled log $name" }
     $oldest=(Get-WinEvent -LogName $name -Oldest -MaxEvents 1).TimeCreated

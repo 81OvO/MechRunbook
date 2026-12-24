@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import time
 
@@ -44,7 +45,150 @@ def registered(year):
     return False
 
 
+AXIS_MODES = ("probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
+
+
+def sealed_package(a, args):
+    """Read-only acceptance for a separately reviewed and pinned synthetic folder."""
+    need(a.axis in ("verify", "inspect-drawings") and a.source is None and not getattr(a, "drawings_from", None)
+         and a.intake and a.manifest and a.expect_sha256,
+         "intake requires read-only inspection, folder, manifest and trusted manifest SHA-256")
+    folder = a.intake.absolute()
+    manifest = a.manifest.absolute()
+    need(manifest.resolve(strict=True) == manifest and manifest.is_file() and not manifest.is_symlink()
+         and manifest.stat().st_size < 8192, "invalid index")
+    raw = manifest.read_bytes()
+    need(hashlib.sha256(raw).hexdigest() == a.expect_sha256, "index mismatch")
+    need(folder.is_dir() and folder.resolve(strict=True) == folder and not folder.is_symlink()
+         and not a.out.resolve().is_relative_to(folder), "separate local reviewed folder required")
+    audit = axis_audit()
+    files = audit["decode"](raw)
+    need(isinstance(files, dict) and set(files) == {"schema", "files"} and type(files["schema"]) is int
+         and files["schema"] == 1 and isinstance(files["files"], dict) and files["files"].keys() == audit["COMPLETE"],
+         "expected the complete synthetic drawing set")
+    need(audit["inventory"](folder) == files["files"], "input content mismatch")
+    return args + ["--source", str(folder)], files["files"]
+
+
+def axis_audit():
+    return runpy.run_path(str(HERE.parent / "axis/audit.py"))
+
+
+def parent_snapshot(parent, audit):
+    records = ("before.json", "after.json", "checked.json", "lab/supervisor.json", "lab/worker.json",
+               "lab/events.jsonl", "lab/results.json")
+    need(parent.is_dir() and parent.resolve() == parent and not parent.is_symlink(), "invalid upstream directory")
+    hashes = {}
+    for name in records:
+        p = parent/name
+        need(p.is_file() and p.resolve() == p and not p.is_symlink(), "invalid upstream evidence path")
+        hashes[name] = digest(p)
+    return dict(run=str(parent), evidence_sha256=hashes, files=audit["inventory"](parent/"lab/models"))
+
+
+def checked_parent(parent, audit):
+    receipt = parent_snapshot(parent, audit)
+    summary = audit["audit"](parent)
+    data = audit["decode"]((parent/"lab/results.json").read_bytes())
+    need(data["sha256"] == receipt["files"] and summary["operation"] == data["operation"] and
+         summary["requested_mm_rev"] == data["requested_lead_mm_rev"] and
+         receipt == parent_snapshot(parent, audit), "upstream changed during audit")
+    receipt.update(operation=summary["operation"], lead_mm=summary["requested_mm_rev"])
+    return receipt, data
+
+
+def paired_source(a, parents):
+    """Validate both parents before creating any directory or starting a host."""
+    audit = axis_audit()
+    roots = [p.absolute() for p in (a.source, a.drawings_from)]
+    out = a.out.absolute()
+    need(not out.exists() and out.resolve() == out and all(not out.is_relative_to(p) for p in roots)
+         and not roots[0].is_relative_to(roots[1]) and not roots[1].is_relative_to(roots[0]),
+         "separate upstream runs and fresh output required")
+    variant, current = checked_parent(roots[0], audit)
+    drawings, original = checked_parent(roots[1], audit)
+    need(variant["operation"] == "variant" and set(variant["files"]) == audit["MODELS"]
+         and drawings["operation"] in audit["DRAW_MODES"] and set(drawings["files"]) == audit["COMPLETE"]
+         and "axis_drawings_" + audit["DRAW_MODES"][drawings["operation"]] in original,
+         "expected a model-only variant and a complete drawing run")
+    edit = current["incremental_edit"]
+    need(a.lead_mm == variant["lead_mm"] == edit["lead_mm_rev"] and
+         drawings["lead_mm"] == edit["previous_lead_mm_rev"] != a.lead_mm and
+         edit["before"] == {k: drawings["files"][k] for k in audit["MODELS"]},
+         "drawings must refer to the exact models and pitch preceding this variant")
+    parents.update(variant=variant, drawings=drawings)
+    return {**variant["files"], **{k: drawings["files"][k] for k in audit["DRAWINGS"]}}
+
+
+def paired_checks(parents, folder, hashes):
+    audit = axis_audit()
+    checks = {}
+    for role, parent in parents.items():
+        try:
+            now = parent_snapshot(Path(parent["run"]), audit)
+            unchanged = all(parent[k] == value for k, value in now.items())
+        except (OSError, ValueError, RuntimeError):
+            unchanged = False
+        checks[role+"_parent_unchanged"] = unchanged
+    try:
+        checks["source_unchanged"] = audit["inventory"](folder) == hashes
+    except (OSError, ValueError, RuntimeError):
+        checks["source_unchanged"] = False
+    return checks
+
+
+def stage_pair(parents, folder, hashes):
+    folder.mkdir()
+    for name in sorted(hashes):
+        parent = parents["drawings" if name.endswith(".SLDDRW") else "variant"]
+        src = Path(parent["run"])/"lab/models"/name
+        need(src.is_file() and src.resolve() == src and not src.is_symlink() and digest(src) == hashes[name],
+             "paired source changed before staging")
+        with src.open("rb") as inp, (folder/name).open("xb") as dst:
+            shutil.copyfileobj(inp, dst)
+    need(all(paired_checks(parents, folder, hashes).values()), "paired input or upstream changed")
+
+
+def axis_args(a, parents=None):
+    intake = any(getattr(a, key, None) is not None for key in ("intake", "manifest", "expect_sha256"))
+    paired = getattr(a, "drawings_from", None) is not None
+    need(not paired or (a.axis == "update" and not intake and a.source is not None),
+         "--drawings-from requires update and a checked --source variant, without intake options")
+    need(not intake or a.axis in ("verify", "inspect-drawings"), "read-only inspection required")
+    if not a.axis:
+        need(a.lead_mm is None and a.source is None, "choose an axis operation")
+        return [], {}
+    import math
+    need(a.controlled_local and a.lead_mm is not None and math.isfinite(a.lead_mm)
+         and 0.5 <= a.lead_mm <= 20, "controlled operation and positive lead (0.5..20 mm/rev) required")
+    args = ["--axis", a.axis, "--lead-mm", str(a.lead_mm)]
+    if intake:
+        return sealed_package(a, args)
+    if paired:
+        hashes = paired_source(a, {} if parents is None else parents)
+        return args + ["--source", str(a.out.absolute()/"paired-input")], hashes
+    need((a.source is not None) == (a.axis not in ("probe", "build")), "source run mismatch")
+    if a.source is None:
+        return args, {}
+    parent = a.source.absolute()
+    audit = axis_audit()
+    receipt, evidence = checked_parent(parent, audit)
+    folder = parent / "lab/models"
+    hashes = receipt["files"]
+    need(not a.out.resolve().is_relative_to(parent), "separate output directory required")
+    names = set(hashes)
+    models, drawings = audit["MODELS"], audit["DRAWINGS"]
+    complete = audit["COMPLETE"]
+    allowed = {"draw": [models], "update": [models | drawings], "variant": [models, complete],
+               "verify": [models, complete], "inspect-drawings": [complete]}
+    need(names in allowed[a.axis] and ((a.axis == "variant") != (a.lead_mm == receipt["lead_mm"])),
+         "source inventory or lead does not match operation")
+    return args + ["--source", str(folder)], hashes
+
+
 def run(a):
+    parents = {}
+    extra, source_hashes = axis_args(a, parents)
     tool = a.tool.resolve(strict=True)
     out = a.out.absolute()
     need(tool.name.lower() == "examplelab.exe" and not out.exists(), "fresh output and local example build required")
@@ -62,14 +206,19 @@ def run(a):
     prefs = monitor["snapshot"](year)
     hashes = [digest(p) for p in [tool, *paths]]
     out.mkdir()
-    save(out / "before.json", dict(application=meta, preferences=prefs, hashes=hashes, observed=pre, registered=False))
+    if parents:
+        stage_pair(parents, out/"paired-input", source_hashes)
+    save(out / "before.json", dict(application=meta, preferences=prefs, hashes=hashes, observed=pre, registered=False, axis=a.axis,
+                                   lead_mm=a.lead_mm, source_sha256=source_hashes, intake_sha256=a.expect_sha256,
+                                   paired_parents=parents))
     lab = out / "lab"
     args = [tool, "--controlled-local", "--out", lab]
     for key, p in zip(params, paths):
         args.extend(["--" + key, p])
+    args.extend(extra)
     try:
         result = subprocess.run(args, stdin=subprocess.DEVNULL, capture_output=True,
-                                creationflags=subprocess.CREATE_NO_WINDOW, timeout=540)
+                                creationflags=subprocess.CREATE_NO_WINDOW, timeout=960 if a.axis else 540)
         save(out / "execute.json", dict(code=result.returncode, stdout=result.stdout.decode("utf8", "replace"),
                                        stderr=result.stderr.decode("utf8", "replace")))
     finally:
@@ -81,6 +230,13 @@ def run(a):
                       same_settings=prefs == after, unregistered=not registered(year),
                       unchanged=hashes == [digest(p) for p in [tool, *paths]],
                       no_session=not (lab / "session/session.json").exists())
+        if parents:
+            checks.update(paired_checks(parents, out/"paired-input", source_hashes))
+        elif source_hashes:
+            folder = a.intake.absolute() if a.intake else a.source.resolve() / "lab/models"
+            if a.intake:
+                checks["index_unchanged"] = digest(a.manifest) == a.expect_sha256
+            checks["source_unchanged"] = source_hashes == {p.name: digest(p) for p in folder.iterdir()}
         save(out / "after.json", dict(logs=events, checks=checks, preferences=after, pid=pid))
         print(checks)
     s = read(lab / "supervisor.json")
@@ -92,6 +248,12 @@ def run(a):
          "inspect native, shutdown and incident evidence before any further operation")
     evidence = read(lab / "results.json")
     need(evidence["sha256"] == {p.name: digest(p) for p in (lab / "models").iterdir()}, "output changed")
+    if a.axis:
+        need(evidence["operation"] == a.axis and evidence["requested_lead_mm_rev"] == a.lead_mm
+             and s["axis_mode"] == w["axis_mode"] == a.axis and s["lead_mm_rev"] == w["lead_mm_rev"] == a.lead_mm,
+             "operation mismatch")
+        if a.axis in ("verify", "inspect-drawings"):
+            need(evidence["sha256"] == source_hashes, "read-only relocation changed content")
     save(out / "checked.json", dict(native_examples_verified=True, engineering_release=False, manual_drag_verified=False,
                                     evidence_sha256=digest(lab / "results.json")))
     return 0
@@ -104,6 +266,13 @@ def main():
     p.add_argument("--out", required=True, type=Path)
     for key in ("app", "part", "assembly", "drawing"):
         p.add_argument("--" + key, type=Path)
+    p.add_argument("--axis", choices=AXIS_MODES)
+    p.add_argument("--lead-mm", type=float)
+    p.add_argument("--source", type=Path, help="trusted checked run directory, never an arbitrary model folder")
+    p.add_argument("--drawings-from", type=Path, help="update only: checked complete run preceding the model-only variant")
+    p.add_argument("--intake", type=Path, help="trusted complete synthetic folder, read-only inspection only")
+    p.add_argument("--manifest", type=Path, help="reviewed intake hashes")
+    p.add_argument("--expect-sha256", help="pinned digest of the reviewed intake manifest")
     args = p.parse_args()
     if args.controlled_local and not all((args.app, args.part, args.assembly, args.drawing)):
         p.error("supply a trusted executable and the three trusted blank templates")

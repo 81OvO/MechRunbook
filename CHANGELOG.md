@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.17.0 候选版 · 伺服丝杠模组 / Candidate · Servo screw axis
+
+- 增加原生模组、非默认导程写入与重开读数、视口实测、限位、关联图纸、清单核对和增量变型。旧传动样例仍可单独运行。
+- 增加同一模型的惯量折算、Adams 受力模型、Simulink 离散反馈与两步长复算。保留退出、数值和工程放行的独立判断。
+- Added a native servo assembly, lead readback and editing, programmatic viewport checks, travel stops, associated drawings and package verification.
+- Added a reduced Adams plant derived from the same assembly, discrete Simulink feedback and two-step-size numerical checks. Process exit, numerical checks and engineering approval remain separate.
+
 ## v0.16.0 预发行版 · 多层装配与机电闭环 / Pre-release · Nested assemblies and motor feedback
 
 - 增加多层装配交付索引、丝杠导程与行程检查、原生零件及装配实验、关联工程图和可调双轴承座参考图。

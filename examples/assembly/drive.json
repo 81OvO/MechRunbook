@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "parts": {
+    "Deck": {
+      "solid": {
+        "schema": 1,
+        "parameters": {},
+        "features": [
+          {
+            "id": "prism",
+            "op": "box",
+            "origin": [
+              -40.0,
+              -12.0,
+              0
+            ],
+            "size": [
+              80,
+              24,
+              6
+            ]
+          }
+        ],
+        "result": "prism"
+      },
+      "density_kg_m3": 2700
+    },
+    "Wheel": {
+      "solid": {
+        "schema": 1,
+        "parameters": {},
+        "features": [
+          {
+            "id": "rim",
+            "op": "cylinder",
+            "radius": 5,
+            "height": 7
+          }
+        ],
+        "result": "rim"
+      },
+      "density_kg_m3": 7800
+    },
+    "Block": {
+      "solid": {
+        "schema": 1,
+        "parameters": {},
+        "features": [
+          {
+            "id": "prism",
+            "op": "box",
+            "origin": [
+              -6.0,
+              -6.0,
+              0
+            ],
+            "size": [
+              12,
+              12,
+              7
+            ]
+          }
+        ],
+        "result": "prism"
+      },
+      "density_kg_m3": 2700
+    }
+  },
+  "nodes": [
+    {
+      "id": "deck",
+      "part": "Deck",
+      "parent": null,
+      "xyz": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "wheel",
+      "part": "Wheel",
+      "parent": "deck",
+      "xyz": [
+        -20,
+        0,
+        6
+      ],
+      "joint": {
+        "type": "turn",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limits": [
+          0,
+          180
+        ]
+      }
+    },
+    {
+      "id": "block",
+      "part": "Block",
+      "parent": "deck",
+      "xyz": [
+        10,
+        0,
+        6
+      ],
+      "joint": {
+        "type": "slide",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "limits": [
+          -20,
+          20
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "terms": {
+        "block": 1,
+        "wheel": -0.1
+      },
+      "rhs": 0
+    }
+  ],
+  "drives": {
+    "wheel": [
+      0,
+      45,
+      90,
+      135,
+      180
+    ]
+  },
+  "expected_dof": 1,
+  "sequence": {
+    "after": {
+      "block": [
+        "deck"
+      ],
+      "wheel": [
+        "deck"
+      ]
+    },
+    "approach": {
+      "block": [
+        0,
+        0,
+        20
+      ],
+      "wheel": [
+        0,
+        0,
+        20
+      ]
+    },
+    "steps": 4
+  },
+  "contacts": [
+    [
+      "deck",
+      "block"
+    ],
+    [
+      "wheel",
+      "deck"
+    ]
+  ],
+  "clearance_mm": 0.5
+}

@@ -4,7 +4,17 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.28.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.29.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Check motion and installation order
+
+Connect parametric solids with [assembly](examples/assembly/README.md). Solve joint relations and degrees of freedom, plan insertion order and inspect sampled gaps, contacts and volumetric interference. Keep editable drives, the first STEP pose and a quantity roll-up.
+
+~~~sh
+python -B -m mechrunbook assembly tools
+python -B -m mechrunbook assembly run examples/assembly/drive.json --out motion
+python -B -m mechrunbook assembly verify motion
+~~~
 
 ## From a sketch to a review sheet
 

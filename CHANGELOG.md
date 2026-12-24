@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.29.0 预发行版 / Pre-release · 自主装配与验证 / Assembly planning and verification
+
+- 用 [assembly](examples/assembly/README.md) 把多件参数实体装到坐标树上。声明运动副、耦合关系和装入方向，求设计自由度和可行顺序，逐帧区分接触、净距与穿透。保留可重放驱动、首帧 STEP 和按实例统计的 BOM。
+- Connect parametric solids with [assembly](examples/assembly/README.md). Solve joint relations and degrees of freedom, plan insertion order and inspect sampled gaps, contacts and volumetric interference. Keep editable drives, the first STEP pose and a quantity roll-up.
+
 ## v0.28.0 预发行版 · 参数实体与审查图 / Pre-release · Parametric solids and review drawings
 
 - 用 [solid](docs/solid.md) 组合任意工作平面上的轮廓、旋转体与布尔特征，修改参数后重建、回读并核验 STEP。用 [drawing](examples/drawing/README.md) 从同一输入生成投影图，分开标示几何量与设计注记。

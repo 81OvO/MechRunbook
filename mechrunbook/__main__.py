@@ -16,6 +16,7 @@ from .manufacture import cli as manufacture_cli
 from .agent import cli as agent_cli
 from .verification import cli as verification_cli
 from .machine import cli as machine_cli
+from .assembly import cli as assembly_cli
 from .solid import cli as solid_cli
 from .drawing import cli as drawing_cli
 from .knowledge import cli as knowledge_cli
@@ -46,6 +47,7 @@ def parse():
     agent_cli.register(commands)
     verification_cli.register(commands)
     machine_cli.register(commands)
+    assembly_cli.register(commands)
     solid_cli.register(commands)
     drawing_cli.register(commands)
     knowledge_cli.register(commands)
@@ -65,6 +67,8 @@ def dispatch(args):
         return verification_cli.dispatch(args)
     if tool == "machine":
         return machine_cli.dispatch(args)
+    if tool == "assembly":
+        return assembly_cli.dispatch(args)
     if tool == "solid":
         return solid_cli.dispatch(args)
     if tool == "drawing":
@@ -112,7 +116,7 @@ def main():
             subprocess.SubprocessError) as exc:
         result = {"tool": sys.argv[1] if len(sys.argv) > 1 else None, "status": "ERROR",
                   "error": {"type": type(exc).__name__, "message": str(exc)}}
-        if result["tool"] in ("sw","adams","sizing","fea","manufacture","agent","verification","machine","knowledge","solid","drawing","optimize"):
+        if result["tool"] in ("sw","adams","sizing","fea","manufacture","agent","verification","machine","knowledge","assembly","solid","drawing","optimize"):
             op = sys.argv[2] if len(sys.argv) > 2 else None
             group = result["tool"]
             result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)

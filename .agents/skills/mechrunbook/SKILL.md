@@ -1,6 +1,6 @@
 ---
 name: mechrunbook
-description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持参数化实体、STEP 回读、多视图审查、工程资料检索引用、经验复用、整机依赖图、多层刚体装配和复验、工程与课设的多目标截面优化、矩形悬臂梁有限元分析、水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
+description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持自主装配与验证、参数化实体、STEP 回读、多视图审查、工程资料检索引用、经验复用、整机依赖图、多层刚体装配和复验、工程与课设的多目标截面优化、矩形悬臂梁有限元分析、水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
 ---
 
 # 按工程问题选择工具
@@ -9,6 +9,7 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
+| 安排装入顺序、核对耦合运动与干涉 | 读[装配说明](../../../examples/assembly/README.md)，运行 `assembly run INPUT --out DIR` 和 `assembly verify DIR`。先核对设计自由度、约束秩和行程，再看接触、装入阻挡和未检查路径。抽样遗漏风险另行说明。 |
 | 自由建模、改尺寸或出零件审查图 | 用 [solid](../../../docs/solid.md) 定义基准、轮廓和特征，用 `solid build INPUT --out DIR` 和 `solid verify DIR` 核对实体与 STEP。用同版输入按[图纸说明](../../../examples/drawing/README.md)运行 `drawing render INPUT --out DIR`、`drawing verify DIR`。检查隐藏轮廓和实际尺寸，分开记录设计注记。需要可选 OCP。 |
 | 按工程来源选型、复算或迁移经验 | 读[资料卡](../../../examples/knowledge/README.md)和[经验](../../../examples/knowledge/experience.md)。先查来源和适用边界，再用 `knowledge search` 检索，`resolve` 比较同条件事实，`run` 关联引用和计算，`verify` 重读资料复算。用 `experience` 迁移方法，新项目单独提供输入。人工转录、原始资料、推算和假设分别标注。课设排除报价，工程查报价口径、时效和供货状态。 |
 | 组合多级装配、跨模块计算、修正设计与复验 | 读[执行图](../../../examples/machine/graph.md)与[场景](../../../examples/machine/scene.md)。用 `machine tools` 发现操作，`machine run INPUT --out DIR` 后检查每个条件的值、单位、依据和失败原因。用 `--previous DIR` 在新目录复算，`machine verify DIR` 核对整包。禁止暗改硬要求。项目脚本独立验证、隔离留档，通用化另审。 |

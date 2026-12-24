@@ -27,6 +27,7 @@ def tools(*, registry=None):
         "tool": "tools", "status": "OK", "version": __version__, "schema": 1,
         "tools": {
             "tools": "tools",
+            "assembly": "assembly tools -> coupled motion, DOF, interference and insertion order",
             "solid": "solid tools -> parametric B-rep modeling, STEP exchange and verification",
             "drawing": "drawing tools -> projected views and dimensions for solid review",
             "knowledge": "knowledge tools -> source records, unit checks, citations, machine binding and experience",

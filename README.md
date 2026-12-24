@@ -4,7 +4,17 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.28.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.29.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 验证运动和安装顺序
+
+用 [assembly](examples/assembly/README.md) 把多件参数实体装到坐标树上。声明运动副、耦合关系和装入方向，求设计自由度和可行顺序，逐帧区分接触、净距与穿透。保留可重放驱动、首帧 STEP 和按实例统计的 BOM。
+
+~~~sh
+python -B -m mechrunbook assembly tools
+python -B -m mechrunbook assembly run examples/assembly/drive.json --out motion
+python -B -m mechrunbook assembly verify motion
+~~~
 
 ## 从轮廓到零件审查图
 

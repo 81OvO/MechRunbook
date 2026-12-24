@@ -72,7 +72,7 @@ namespace MechRunbook.Native {
                 var driver=Find(doc,BS);
                 var follower=Find(doc,BN);
                 var followers=full?Items((object)((IAssemblyDoc)doc).GetComponents(true)).Cast<IComponent2>()
-                    .Where(x=>new[]{CP,MS,TB,SL}.Contains(Path.GetFileName(x.GetPathName()))).ToArray():new IComponent2[0];
+                    .Where(x=>new[]{CP,retrofit==null?MS:DriveRotor,TB,SL}.Contains(Path.GetFileName(x.GetPathName()))).ToArray():new IComponent2[0];
                 Need(!full || followers.Length==5,"missing driven components");
                 var initial=Pose(driver);
                 var output=Pose(follower);

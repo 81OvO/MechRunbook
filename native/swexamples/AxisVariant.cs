@@ -8,7 +8,7 @@ namespace MechRunbook.Native {
     internal sealed partial class ExampleModels {
         IModelDoc2 AxisEditableCopy(string file){
             guard();VerifyBytes();
-            Need(sw.GetDocumentCount()==0 && (file==AX || file==BS) && artifacts.ContainsKey(file),
+            Need(sw.GetDocumentCount()==0 && (file==AX || file==BS || file==BP || file==AF || file==CP) && artifacts.ContainsKey(file),
                 "expected idle session and copied axis model");
             int e=0,w=0;
             var d=(IModelDoc2)sw.OpenDoc6(At(file),Kind(file),1|64,"",ref e,ref w);
@@ -32,7 +32,7 @@ namespace MechRunbook.Native {
             Need(ok && e==0 && w==0 && !d.GetSaveFlag(),"save edited "+file);
             artifacts.Remove(file);
             Seal(file);
-            Need(original!=artifacts[file],"no file change after lead edit");
+            Need(original!=artifacts[file],"no file change after editing "+file);
         }
         void AxisVariant(double lead){
             var before=new Dictionary<string,string>(artifacts);

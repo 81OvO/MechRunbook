@@ -56,7 +56,8 @@ namespace MechRunbook.Native {
         }
         folder=Canonical(values["--out"]);
         if(values.TryGetValue("--axis",out axisMode)){
-            Job.Need(new[]{"probe","build","variant","verify","draw","update","inspect-drawings"}.Contains(axisMode),
+            Job.Need(new[]{"probe","build","variant","verify","draw","update","inspect-drawings",
+                "retrofit","retrofit-verify","retrofit-draw"}.Contains(axisMode),
                 "unknown axis operation");
             Job.Need(double.TryParse(values["--lead-mm"],NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out axisLead)
                 && Job.Finite(axisLead) && axisLead>=0.5 && axisLead<=20,"lead must be within 0.5 to 20 mm/rev");
@@ -334,7 +335,9 @@ namespace MechRunbook.Native {
                 else {
                     models.Results.Add("operation",axisMode);
                     models.Results.Add("requested_lead_mm_rev",axisLead);
-                    if(axisMode=="draw" || axisMode=="update" || axisMode=="inspect-drawings")
+                    if(axisMode.StartsWith("retrofit",StringComparison.Ordinal))
+                        models.RunRetrofit(axisMode,axisLead,axisSource);
+                    else if(axisMode=="draw" || axisMode=="update" || axisMode=="inspect-drawings")
                         models.RunAxisDrawings(axisMode,axisLead,axisSource);
                     else {
                         models.RunAxis(axisMode,axisLead,axisSource);

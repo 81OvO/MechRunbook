@@ -217,9 +217,12 @@ def motion(rows, lead):
                 max_error_mm=max(errors), max_nut_rotation_deg=max(leaks))
 
 
-def train(entries, theta, dx):
+def train(entries, theta, dx, rotor=None):
     locations = {"Table-1": (0, 83), "Slider-1": (-42, 89), "Slider-2": (42, 89),
                  "MotorShaft-1": (0, -86), "Coupling-1": (0, -24)}
+    if rotor is not None:
+        del locations["MotorShaft-1"]
+        locations[rotor[0]] = (0, rotor[1])
     need(len(entries) == len(locations) and {p["id"] for p in entries} == locations.keys(), "incomplete drive train")
     for entry in entries:
         angle, x, y, z = pose(entry["pose"])
@@ -258,7 +261,7 @@ def stop_commands(sample, sign, hit, last):
     return start
 
 
-def stops(rows, lead, hits=None, initial=None):
+def stops(rows, lead, hits=None, initial=None, rotor=None):
     need(.5 <= fnum(lead) <= 20 and {fnum(r["direction"]) for r in rows} == {-1, 1} and
          rows == sorted(rows, key=lambda r: -r["direction"]), "missing stop direction or invalid lead")
     if hits is not None:
@@ -277,7 +280,7 @@ def stops(rows, lead, hits=None, initial=None):
                  and close(phase, r["phase_error_deg"], 1e-6) and abs(phase) < .01
                  and (dx-last)*sign >= -.001, "back-drive mismatch")
             last = dx
-            train(r["train"], theta, dx)
+            train(r["train"], theta, dx, rotor)
             residual = max(residual, abs(phase))
         need(all(close(s["travel_mm"], 65*sign, .001) for s in sample[-3:])
              and close(sample[-2]["travel_mm"], sample[-1]["travel_mm"], .001), "limit retention")
@@ -479,7 +482,7 @@ def session(root, intake=None, manifest=None, expect_sha256=None):
     return _session(root, intake, manifest, expect_sha256, False)[:3]
 
 
-def _session(root, intake, manifest, expect_sha256, functional):
+def _session(root, intake, manifest, expect_sha256, functional, *, package=None):
     lab = root / "lab"
     read = lambda p: decode(p.read_bytes())
     supervisor, worker = [read(lab / (k + ".json")) for k in ("supervisor", "worker")]
@@ -515,7 +518,8 @@ def _session(root, intake, manifest, expect_sha256, functional):
          "unchanged", "no_session")) and all(x is True for x in checks.values())
          and before["preferences"] == after["preferences"] and before["registered"] is False
          and not after["logs"]["hits"] and not after["logs"]["cad_pids"], "postflight")
-    need(data["sha256"] == inventory(lab/"models"), "model files changed")
+    observed = inventory(lab/"models") if package is None else package.output(operation, lab/"models")
+    need(data["sha256"] == observed, "model files changed")
     events = [decode(l) for l in (lab/"events.jsonl").read_bytes().splitlines()]
     select = lambda stage: [e["details"] for e in events if e["stage"] == stage]
     need(all(v["frame"] == worker["frame"] and v["frameThread"] == worker["window_thread_id"]
@@ -526,25 +530,28 @@ def _session(root, intake, manifest, expect_sha256, functional):
          and select("exit_observed")[0]["removed"] is True, "incomplete trace or mismatched owner")
     check_pair(before, checks, lead)
     check_intake(operation, before, checks, intake, manifest, expect_sha256)
-    check_source(data, before, checks, select)
+    if package is None:
+        check_source(data, before, checks, select)
+    else:
+        package.inputs(root, data, before, checks, select)
     report = functional_exit(root, supervisor, worker, before, after, events, warning) if functional else None
     return data, events, supervisor["sw_pid"], report
 
 
-def title_block(notes, part, lead):
+def title_block(notes, part, lead, changed=False):
     codes = [n["text"] for n in notes if n["source"] == '$PRP:"MR_DrawingNo"']
     names = [n["text"] for n in notes if n["source"] == '$PRP:"MR_DrawingName"']
     scales = [n["text"].replace(" ", "") for n in notes
               if re.fullmatch(r'\$PRP:"SW-[^"]*\(Sheet Scale\)"', n["source"] or "")]
     linked = [n["text"].replace(" ", "") for n in notes
               if (n["source"] or "").replace(" ", "") == '导程$PRPSHEET:"MR_Lead_mm"mm/转']
-    need(set(codes) == {"MR-P01" if part else "MR-A01"} and set(names) == {"滚珠丝杠" if part else "伺服直线模组"}
+    need(set(codes) == {"MR-P01" if part else "MR-A01"} and set(names) == {"滚珠丝杠" if part else ("丝杠直线模组" if changed else "伺服直线模组")}
          and set(scales) == {"1:1" if part else "1:2"} and linked == ["导程"+lead+"mm/转"]
          and any("材料及公差未定，禁止据此加工" in n["text"] for n in notes)
          and not any("图样名称" in n["text"] or "图样代号" in n["text"] for n in notes), "wrong or detached title/lead")
 
 
-def bill_links(bill, views, balloons, folder, lead):
+def bill_links(bill, views, balloons, folder, lead, instances=OCCURRENCES):
     need(bill["name"] and bill["instances"] == 13 and bill["property"] == "MR_Lead_mm" and
          len(bill["rows"]) == 11 and sorted(bill["columns"]) in ([0, 201, 202, 203], [201, 202, 203, 204]), "wrong BOM")
     cols = bill["columns"]
@@ -553,7 +560,7 @@ def bill_links(bill, views, balloons, folder, lead):
     for i, row in enumerate(bill["rows"], 1):
         n, code, cells = row["number"], row["partNumber"], row["cells"]
         file = code + ".SLDPRT"
-        occurrences = [key for key, value in OCCURRENCES.items() if value == file]
+        occurrences = [key for key, value in instances.items() if value == file]
         need(occurrences and row["i"] == i and n == str(i) and file not in numbered.values()
              and len(cells) == 4 and cells[cols.index(202)] == n and cells[cols.index(201)] == code
              and cells[cols.index(203)] == str(len(occurrences)) and row["count"] == len(occurrences)
@@ -569,7 +576,7 @@ def bill_links(bill, views, balloons, folder, lead):
              and original(b["targets"][0]) == folder/numbered[b["number"]], "detached or mislabelled balloon")
 
 
-def sheet_geometry(views, dims, file, folder, custom_view):
+def sheet_geometry(views, dims, file, folder, custom_view, hatch_count=14):
     part = file == PART
     scale = 1 if part else .5
     need(len(views) == len({v["name"] for v in views}) == 4 and custom_view == views[0]["name"]
@@ -577,7 +584,7 @@ def sheet_geometry(views, dims, file, folder, custom_view):
          and all(v["orientation"] and v["cut"] is None for v in views[:3]), "missing or duplicate projections")
     cut = views[-1]["cut"]
     need(cut and cut["label"] == "A" and cut["partial"] is False and cut["auto_hatch"] is True
-         and cut["hatches"] == (1 if part else 14) and len(cut["line"]) == 12, "invalid section")
+         and cut["hatches"] == (1 if part else hatch_count) and len(cut["line"]) == 12, "invalid section")
     line = cut["line"]
     need(all(close(line[i], 0) for i in (0, 2, 3, 5, 6, 8, 9, 11)) and
          line[1] < line[4] < 0 < line[10] < line[7] and line[1] < (-.018 if part else -.050)
@@ -600,13 +607,13 @@ def sheet_geometry(views, dims, file, folder, custom_view):
                      and d["attachments"] == (2 if part and i else 1) for d in group), "missing or detached dimensions")
 
 
-def sheet_trace(block, file, drw, phase, folder, lead):
+def sheet_trace(block, file, drw, phase, folder, lead, change=None):
     # Reconstruct the readback from the trace before comparing it to results.json.
     get = lambda kind: [r["details"] for r in block if r["stage"] == "axis_sheet"+kind]
     header, = get("")
     notes, = get("_notes")
     part = file == PART
-    loaded = [str(folder/name) for name in ({file} if part else MODELS)]
+    loaded = [str(folder/name) for name in ({file} if part else (change["models"] if change else MODELS))]
     loaded.append("" if phase == "create" else str(folder/drw))
     props = header["props"]
     need(header["phase"] == notes["phase"] == phase and header["file"] == notes["file"] == file
@@ -617,9 +624,9 @@ def sheet_trace(block, file, drw, phase, folder, lead):
     value = notes["resolved"]
     need(notes["evaluated"] is True and notes["linked"] is False and notes["raw"] == value and
          close(float(value), lead) and close(notes["leadMm"], lead), "unresolved lead")
-    title_block(notes["notes"], part, value)
+    title_block(notes["notes"], part, value, change is not None)
     views, dims, balloons = get("_view"), get("_dimension"), get("_balloon")
-    sheet_geometry(views, dims, file, folder, header["CustomPropertyView"])
+    sheet_geometry(views, dims, file, folder, header["CustomPropertyView"], change["hatches"] if change else 14)
     tables, cells, rows = get("_bom"), get("_bom_cells"), get("_bom_row")
     bill = None
     if part:
@@ -636,14 +643,14 @@ def sheet_trace(block, file, drw, phase, folder, lead):
              .28 <= x < x+sum(widths) < .415 and .145 < y-sum(heights) < y < .26, "BOM outside reserved area")
         bill = dict(name=table["Name"], position=table["position"], widths=table["widths"], heights=table["heights"],
                     columns=table["cols"], property=table["property"], rows=rows, instances=sum(r["count"] for r in rows))
-        bill_links(bill, views, balloons, folder, value)
+        bill_links(bill, views, balloons, folder, value, change["instances"] if change else OCCURRENCES)
     return dict(phase=phase, file=file, lead_mm=lead, lead_property=value, loaded=header["loaded"], first_angle=True,
                 units="mm", props=props, notes=notes["notes"], views=views, dimensions=dims, bill=bill,
                 balloons=balloons, unballooned=[])
 
 
-def drawings(data, lead, events):
-    mode = DRAW_MODES[data["operation"]]
+def drawings(data, lead, events, change=None):
+    mode = change["mode"] if change else DRAW_MODES[data["operation"]]
     sheets = data["axis_drawings_"+mode]
     select = lambda stage: [e["details"] for e in events if e["stage"] == stage]
     folder = model_folder(select)
@@ -667,14 +674,14 @@ def drawings(data, lead, events):
              sheet["drw"] == drw and sheet["pdf"] == pdf and sheet["sha256"] == data["sha256"][drw]
              and sheet["pdf_sha256"] == data["sha256"][pdf], "wrong drawing references")
         for phase in phases:
-            observed = sheet_trace(blocks.pop(0), name, drw, phase, folder, lead)
+            observed = sheet_trace(blocks.pop(0), name, drw, phase, folder, lead, change)
         need(observed == sheet["audit"], "drawing summary differs from reopened native trace")
     if mode != "verify":
         need(select("axis_publish") == [dict(drawing=s["drw"], source=s["sha256"], pdf=s["pdf"],
              ok=True, e=0, w=0) for s in sheets], "preview not published from sealed drawing")
     hatches = select("axis_section_hatches")
     need([(h["file"], h["phase"]) for h in hatches] == [(n, phase) for n in (PART, AX) for phase in phases]
-         and all(h["types"] == [2]*(1 if h["file"] == PART else 14) for h in hatches),
+         and all(h["types"] == [2]*(1 if h["file"] == PART else (change["hatches"] if change else 14)) for h in hatches),
          "missing native section hatches")
     masses = select("axis_title_mass")
     need([m["file"] for m in masses] == [PART, AX], "missing title masses")

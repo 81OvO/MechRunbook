@@ -10,10 +10,10 @@ namespace MechRunbook.Native {
             return followers.Select(c=>{
                 var file=System.IO.Path.GetFileName(c.GetPathName());
                 var p=Pose(c);
-                bool rotate=file==CP || file==MS;
+                bool rotate=file==CP || file==MS || file==DriveRotor;
                 double leak=Angle(p)-(rotate?theta:0);
                 leak-=360*Math.Round(leak/360);
-                double z=file==CP?-24:file==MS?-86:file==TB?83:89;
+                double z=file==CP?-24:file==MS?-86:file==DriveRotor?retrofit.FaceZ:file==TB?83:89;
                 double travel=1000*p[11]-z;
                 Need(p.All(Job.Finite) && Near(p[8],1,1e-7) && Near(p[12],1,1e-7) &&
                     Near(p[10],0,1e-7) && Near(Math.Abs(p[9]),file==SL?.042:0,1e-7)

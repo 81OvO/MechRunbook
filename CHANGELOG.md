@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.18.0 候选版 · 驱动换型 / Candidate · Drive replacement
+
+- 新增方形孔系、圆止口和单扁轴的几何识别，安装座和联轴器增量适配，配合图差异及失败回滚。可在独立副本更新原生图纸，重开后核实运动、限位和装配引用。
+- 等效轴模型支持换型后的外露轴与联轴器绕实际轴线的惯量。实物转子性能需要另行确认。
+- Added single-solid STEP interface recognition, incremental base and coupling changes, mate graph checks, rollback, linked drawing updates and relocated motion checks.
+- The reduced plant accounts for the offset centres of the exposed shaft and coupling. Internal rotor properties require separate data.
+
 ## v0.17.0 候选版 · 伺服丝杠模组 / Candidate · Servo screw axis
 
 - 增加原生模组、非默认导程写入与重开读数、视口实测、限位、关联图纸、清单核对和增量变型。旧传动样例仍可单独运行。

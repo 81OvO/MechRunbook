@@ -4,13 +4,17 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.17.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.18.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 驱动换型与配合迁移
+
+[从外部 STEP 识别安装接口](examples/sw/retrofit/FIT.md)，再[更新丝杠模组的副本](examples/sw/retrofit/README.md)。分别核对依赖、失败回滚、配合与孔位、双向传动、原图更新、异目录重开和联仿惯量。几何识别需要可选的 Open CASCADE Python 绑定。外部件和厂商程序由使用者自行提供。
 
 ## 伺服丝杠模组
 
 - [建立原生机构和工程图](examples/sw/axis/README.md)。可分别验证导程写入、转动输入、防转螺母和平台跟随、行程端点、装配副本变型及整包实际引用。
 - [从该机构建立联仿](examples/adams/axis/README.md)。用重开读数折算平动质量和绕轴惯量，对比伺服闭环和断控结果，按两个采样周期复算。
-- 机构使用简化几何。仅在受控环境运行厂商软件，退出异常的轮次必须保留并判失败。工程图用于设计核对，材料、公差和承载能力待定。
+- 机构使用简化几何。仅在受控环境运行厂商软件，异常退出保留原始错误，严格入口拒绝接收。符合独立复算条件的末期告警与功能结论分列。工程图用于设计核对，材料、公差和承载能力待定。
 
 ## v0.16.0 已有功能
 

@@ -60,7 +60,8 @@ namespace MechRunbook.Native {
             trace("axis_locate",new{instance=c.Name2,axis,location,radius,count=faces.Length});
             Need(faces.Length==1,"face ambiguity on "+c.Name2);
             var entity=c.GetCorrespondingEntity(faces[0]);
-            Need(entity is IFace2 && ((IComponent2)((IEntity)entity).GetComponent()).Name2==c.Name2,"wrong occurrence");
+            var owner=entity is IFace2?((IEntity)entity).GetComponent() as IComponent2:null;
+            Need(owner!=null && owner.Name2==c.Name2 && Eq(owner.GetPathName(),c.GetPathName()),"wrong occurrence "+c.Name2);
             return entity;
         }
         IFeature AxisNewMate(IModelDoc2 d,object data,string name){

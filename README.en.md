@@ -4,13 +4,17 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.17.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.18.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Drive replacement and mate migration
+
+[Extract the interface from a STEP solid](examples/sw/retrofit/FIT.md) using optional Open CASCADE bindings. [Edit an isolated copy of the screw axis](examples/sw/retrofit/README.md), exercise rollback, check retained and rebuilt mates, update the original drawings, and inspect travel and reflected inertia after relocation. Supply your own licensed parts and software.
 
 ## Servo screw axis
 
 - [Build or check a native axis](examples/sw/axis/README.md) with a rotating spindle, nonrotating nut, table, two rails, travel limits, native drawings and an editable lead. Each operation has its own entry point.
 - [Build the reduced plant and verify co-simulation](examples/adams/axis/README.md) from the reopened mechanism. Compare closed-loop and disabled control at two sample intervals.
-- Use a supervised, isolated installation. Preserve failed shutdowns as failures. Simplified geometry and reference drawings require engineering review before manufacturing.
+- Use a supervised, isolated installation. Strict runs retain shutdown failures. The separate functional audit can qualify a documented late exit warning. Simplified geometry and reference drawings require engineering review before manufacturing.
 
 ## Earlier examples in v0.16.0
 

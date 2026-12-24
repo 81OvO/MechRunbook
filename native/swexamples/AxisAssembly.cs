@@ -187,16 +187,16 @@ namespace MechRunbook.Native {
                 && Near(density,DensityFor(file)) && motion==AxisMotion(file),"part mismatch "+file);
             return row;
         }
-        IComponent2[] AxisInventory(IModelDoc2 d,string phase){
+        IComponent2[] AxisInventory(IModelDoc2 d,string phase,bool adapted=false){
             var asm=(IAssemblyDoc)d;
             var all=Items((object)asm.GetComponents(false)).Cast<IComponent2>().ToArray();
-            var files=AxisParts.Concat(new[]{GR,SL,AF}).OrderBy(s=>s).ToArray();
+            var files=(adapted?ChangedParts:AxisParts).Concat(new[]{GR,SL,AF}).OrderBy(s=>s).ToArray();
             Need(!asm.HasUnloadedComponents() && asm.GetLightWeightComponentCount()==0 && asm.GetComponentCount(true)==8 &&
                 all.Select(c=>Path.GetFileName(c.GetPathName())).OrderBy(s=>s).SequenceEqual(files),"axis inventory");
             foreach(var c in all){
                 var p=(IComponent2)c.GetParent();
                 var file=Path.GetFileName(c.GetPathName());
-                bool child=AxisMotion(file)=="fixed" && file!=AF;
+                bool child=AxisMotion(file)=="fixed" && file!=AF && file!=DriveRotor;
                 var row=new{phase,id=c.Name2,file=c.GetPathName(),parent=p==null?null:p.Name2,pose=Pose(c),
                     model=((IModelDoc2)c.GetModelDoc2()).GetPathName(),suppression=c.GetSuppression2(),
                     fixed_to_parent=c.IsFixed(),config=c.ReferencedConfiguration};
@@ -208,8 +208,8 @@ namespace MechRunbook.Native {
             }
             return all;
         }
-        object[] AxisMates(IModelDoc2 d,bool frame){
-            int[] expected=frame?new[]{16,16,16,16,16}:new[]{0,1,3,5,16,16,16,16,16,17};
+        object[] AxisMates(IModelDoc2 d,bool frame,bool adapted=false){
+            int[] expected=frame?(adapted?new[]{0,1,16,16,16,16}:new[]{16,16,16,16,16}):new[]{0,1,3,5,16,16,16,16,16,17};
             var mates=Mates(d).Select(f=>{
                 Healthy(f);
                 var m=(IMate2)f.GetSpecificFeature2();
@@ -242,17 +242,19 @@ namespace MechRunbook.Native {
         double measuredTheta,measuredTravel;
         void AxisVerify(double lead,bool stops=false){
             var d=Open(AX);
-            var all=AxisInventory(d,"reopened");
-            var parts=all.Where(c=>!Eq(c.GetPathName(),At(AF))).Select(AxisReadPart).ToArray();
+            var all=AxisInventory(d,"reopened",retrofit!=null);
+            var parts=all.Where(c=>!Eq(c.GetPathName(),At(AF))).Select(c=>retrofit==null?AxisReadPart(c):AdaptedPart(c)).ToArray();
             double read=AxisLead(d,"reopened");
             var bounds=AxisLimits(d);
             Need(Near(read,lead,1e-7) && Near(AxisNumber(d,"MR_Lead_mm"),read) &&
                 Near(AxisNumber((IModelDoc2)Find(d,BS).GetModelDoc2(),"MR_Lead_mm"),read),"lead mismatch");
             var mates=AxisMates(d,false);
-            var frameMates=AxisMates((IModelDoc2)Find(d,AF).GetModelDoc2(),true);
+            var frameMates=AxisMates((IModelDoc2)Find(d,AF).GetModelDoc2(),true,retrofit!=null);
+            if(retrofit!=null)CheckRetrofit(d);
             AxisInterference(d,"home");
             AxisDrag(d,read,true,stops);
-            AxisInventory(d,"after_motion");
+            AxisInventory(d,"after_motion",retrofit!=null);
+            if(retrofit!=null)ReadConstraints(d,"after_motion");
             Need(Near(AxisLead(d,"after_motion"),lead,1e-7),"lead changed during motion");
             AxisMates(d,false);
             Results.Add("mechanism",new{assembly=AX,axis="Z",pitch_mate="MR_Lead",lead_mm_rev=read,

@@ -166,7 +166,8 @@ namespace MechRunbook.Native {
             Rebuild(d);
             return d;
         }
-        void Sketch(IModelDoc2 d,string name,Action<ISketchManager> draw,double depth,bool back=false,bool cut=false){
+        void Sketch(IModelDoc2 d,string name,Action<ISketchManager> draw,double depth,bool back=false,bool cut=false,
+            double startMm=0){
             Active(d,true);
             trace("sketch",name);
             var plane=Features(d).First(item=>item.GetTypeName2()=="RefPlane");
@@ -188,7 +189,7 @@ namespace MechRunbook.Native {
             var f=cut?(IFeature)fm.FeatureCut4(true,false,true,1,0,.03,0,false,false,false,false,0,0,
                 false,false,false,false,false,true,true,false,false,false,0,0,false,false):
                 (IFeature)fm.FeatureExtrusion2(true,false,back,0,0,depth*.001,0,false,false,false,false,0,0,
-                false,false,false,false,true,true,true,0,0,false);
+                false,false,false,false,true,true,true,startMm==0?0:3,Math.Abs(startMm)*.001,startMm<0);
             Healthy(f);f.Name=name;
             Need(f.Name==name,"cannot name feature");
             d.ClearSelection2(true);

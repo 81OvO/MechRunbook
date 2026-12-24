@@ -45,7 +45,8 @@ def registered(year):
     return False
 
 
-AXIS_MODES = ("probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
+change = runpy.run_path(str(HERE.parent / "retrofit/change_set.py"))
+AXIS_MODES = change["MODES"] + ("probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
 
 
 def sealed_package(a, args):
@@ -150,6 +151,8 @@ def stage_pair(parents, folder, hashes):
 
 
 def axis_args(a, parents=None):
+    if a.axis in change["MODES"] or getattr(a, "change_set", None) is not None:
+        return change["approval"](a)
     intake = any(getattr(a, key, None) is not None for key in ("intake", "manifest", "expect_sha256"))
     paired = getattr(a, "drawings_from", None) is not None
     need(not paired or (a.axis == "update" and not intake and a.source is not None),
@@ -206,10 +209,13 @@ def run(a):
     prefs = monitor["snapshot"](year)
     hashes = [digest(p) for p in [tool, *paths]]
     out.mkdir()
+    if a.change_set:
+        change["isolate"](a, out, source_hashes)
     if parents:
         stage_pair(parents, out/"paired-input", source_hashes)
     save(out / "before.json", dict(application=meta, preferences=prefs, hashes=hashes, observed=pre, registered=False, axis=a.axis,
-                                   lead_mm=a.lead_mm, source_sha256=source_hashes, intake_sha256=a.expect_sha256,
+                                   lead_mm=a.lead_mm, source_sha256=source_hashes, intake_sha256=a.expect_sha256 if a.intake else None,
+                                   change_sha256=a.expect_sha256 if a.change_set else None,
                                    paired_parents=parents))
     lab = out / "lab"
     args = [tool, "--controlled-local", "--out", lab]
@@ -232,6 +238,8 @@ def run(a):
                       no_session=not (lab / "session/session.json").exists())
         if parents:
             checks.update(paired_checks(parents, out/"paired-input", source_hashes))
+        elif a.change_set:
+            checks.update(change["checks"](a, out, source_hashes))
         elif source_hashes:
             folder = a.intake.absolute() if a.intake else a.source.resolve() / "lab/models"
             if a.intake:
@@ -254,6 +262,11 @@ def run(a):
              "operation mismatch")
         if a.axis in ("verify", "inspect-drawings"):
             need(evidence["sha256"] == source_hashes, "read-only relocation changed content")
+    if a.change_set:
+        need(set(evidence["sha256"]) == change["OUTPUTS"][a.axis], "incomplete change result")
+        if a.axis == "retrofit-verify":
+            need(evidence["sha256"] == {k: source_hashes[k] for k in change["FULL"]},
+                 "read-only migration changed content")
     save(out / "checked.json", dict(native_examples_verified=True, engineering_release=False, manual_drag_verified=False,
                                     evidence_sha256=digest(lab / "results.json")))
     return 0
@@ -271,6 +284,7 @@ def main():
     p.add_argument("--source", type=Path, help="trusted checked run directory, never an arbitrary model folder")
     p.add_argument("--drawings-from", type=Path, help="update only: checked complete run preceding the model-only variant")
     p.add_argument("--intake", type=Path, help="trusted complete synthetic folder, read-only inspection only")
+    p.add_argument("--change-set", type=Path, help="separately approved drive migration package")
     p.add_argument("--manifest", type=Path, help="reviewed intake hashes")
     p.add_argument("--expect-sha256", help="pinned digest of the reviewed intake manifest")
     args = p.parse_args()

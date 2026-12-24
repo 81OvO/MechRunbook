@@ -96,15 +96,20 @@ def crosscheck(record, m):
     for part in parts:
         raw = vector(part, "body_properties_si", 9)
         spans = vector(part, "dimensions_mm", 3)
+        changed_rotor = (record.get("operation") in ("retrofit", "retrofit-draw", "retrofit-verify")
+                         and part["file"].casefold() in ("driverotor.sldprt", "coupling.sldprt"))
+        polar = raw[8] + (raw[5]*(raw[0]**2+raw[1]**2) if changed_rotor else 0.)
         require(math.isclose(number(part, "mass_kg"), raw[5], rel_tol=1e-9)
-                and math.isclose(number(part, "inertia_kg_m2"), raw[8], rel_tol=1e-9)
+                and math.isclose(number(part, "inertia_kg_m2"), polar, rel_tol=1e-9)
                 and math.isclose(number(part, "density_kg_m3") * raw[3], raw[5], rel_tol=1e-8)
                 and math.isclose(number(part, "length_mm"), spans[2], rel_tol=1e-9),
                 "Body properties, dimensions or units disagree")
         if part["motion"] == "rotary":
             pose = vector(part, "pose", 16)
-            require(max(abs(raw[0]), abs(raw[1]), abs(pose[9]), abs(pose[10]), abs(pose[8]-1)) < 1e-7
-                    and part["diameter_mm"] <= min(spans[:2]) + 1e-6,
+            limit = part["diameter_mm"]/2000 if changed_rotor else 1e-7
+            outer = max(spans[:2]) if changed_rotor else min(spans[:2])
+            require(math.hypot(*raw[:2]) < limit and max(abs(pose[9]), abs(pose[10]), abs(pose[8]-1)) < 1e-7
+                    and part["diameter_mm"] <= outer + 1e-6,
                     "Expected concentric Z-axis rotating bodies")
 
 
@@ -146,8 +151,12 @@ def reduce_mechanism(data):
                     "Check SI inertia about the rotation axis and diameter")
     # The example is specific to the axis assembly. Do not silently lose a
     # slider, interchange fixed and moving parts, or double count a subassembly.
+    changed = record.get("operation") in ("retrofit", "retrofit-draw", "retrofit-verify")
+    if changed:
+        require(motion["fixed"].count("drivehousing") == 1 and "servomotor" not in motion["fixed"]
+                and len(parts) == 13, "Expected a replaced drive on the original axis")
     require(Counter(motion["linear"]) == Counter(["ballnut", "table", "slider", "slider"])
-            and Counter(motion["rotary"]) == Counter(["ballscrew", "motorshaft", "coupling"]),
+            and Counter(motion["rotary"]) == Counter(["ballscrew", "driverotor" if changed else "motorshaft", "coupling"]),
             "Wrong moving component inventory")
     crosscheck(record, m)
     mass = math.fsum(p["mass_kg"] for p in parts if p["motion"] == "linear")

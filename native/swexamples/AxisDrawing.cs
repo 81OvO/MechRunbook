@@ -28,6 +28,8 @@ namespace MechRunbook.Native {
                     Need(Items((object)sw.GetDocuments()).Cast<IModelDoc2>().All(Owned) &&
                         Views((IDrawingDoc)d).All(v=>v.ReferencedDocument!=null &&
                             Eq(((IModelDoc2)v.ReferencedDocument).GetPathName(),At(file))),"wrong drawing references");
+                    if(mode=="update" && file==assembly && DrawingParts.Contains("DriveHousing.SLDPRT"))
+                        RebindDriveBill(d);
                     AxisReadSheet(d,file,part,leadMm,mode,issues);
                     Active(d,true);
                     if(mode=="create")Save(d,drw);
@@ -58,6 +60,51 @@ namespace MechRunbook.Native {
             trace("axis_drawing_findings",new{mode,issues});
             Need(issues.Count==0,"drawing audit failed "+String.Join(" | ",issues));
             Results.Add("axis_drawings_"+mode,sheets);
+        }
+        // Preserve the original BOM, views, native dimensions, title links and section.
+        // The old balloon leaders may reference removed occurrences. Reattach as a set.
+        void RebindDriveBill(IModelDoc2 d){
+            Active(d,true);
+            var draw=(IDrawingDoc)d;
+            var views=Views(draw).ToArray();
+            var feature=Features(d).Single(f=>f.GetTypeName2()=="BomFeat").Name;
+            var old=views.SelectMany(v=>Items((object)v.GetNotes()).Cast<INote>())
+                .Where(n=>n.IsBomBalloon()).Select(n=>(IAnnotation)n.GetAnnotation()).ToArray();
+            d.ClearSelection2(true);
+            trace("drive_rebind",new{feature,count=old.Length,detached=old.Count(n=>n.IsDangling())});
+            foreach(var a in old)Need(a.Select3(true,null),"select original balloon");
+            if(old.Length>0){
+                Need(((ISelectionMgr)d.SelectionManager).GetSelectedObjectCount2(-1)==old.Length,"balloons only");
+                Need(((IModelDocExtension)d.Extension).DeleteSelection2(0),"remove stale leaders");
+            }
+            d.ClearSelection2(true);
+            var model=(IModelDoc2)views[0].ReferencedDocument;
+            string side=Items((object)model.GetModelViewNames()).Cast<string>().ElementAt(3);
+            var main=views.Single(v=>v.Type==7 && v.GetOrientationName()==side);
+            var cut=views.Single(v=>v.Type==2);
+            AxisProperty(d,"MR_DrawingName","丝杠直线模组");
+            foreach(var n in Items((object)((IView)draw.GetFirstView()).GetNotes()).Cast<INote>()){
+                var t=n.GetText();
+                if(!String.IsNullOrEmpty(t) && t.StartsWith("MR-A01") && t.Contains("总装图"))
+                    n.SetText("MR-A01    /    滚珠丝杠直线模组      总装图    ·    驱动换型");
+            }
+            Rebuild(d);
+            Note(d,String.Format(CultureInfo.InvariantCulture,
+                "安装孔距    {0:G} × {0:G} mm      定位孔直径    {1:G} mm",retrofit.Pitch,2*retrofit.Register),.042,.071,.0036);
+            Note(d,String.Format(CultureInfo.InvariantCulture,
+                "联轴器    D 形孔大径 {0:G} mm    /    圆孔直径 16 mm",2*retrofit.Bore),.042,.063,.0036);
+            Rebuild(d);
+            AxisBalloons(d,main,feature,3);
+            AxisBalloons(d,cut,feature,4);
+            d.ClearSelection2(true);
+            draw.ActivateView("");
+            foreach(var v in views){
+                trace("drive_view_refresh",new{view=v.GetName2(),stale=v.IsModelOutOfDate(),v.DisableAutoUpdate});
+                Need(!v.DisableAutoUpdate,"unexpected frozen view");
+                v.UpdateViewDisplayGeometry();
+            }
+            d.GraphicsRedraw2();
+            Rebuild(d);
         }
         void AxisPublish(IModelDoc2 d,string drawing,string pdf){
             Active(d);
@@ -343,7 +390,8 @@ namespace MechRunbook.Native {
                 var massNote=notes.Single(n=>n.source=="$PRPSHEET:\"质量\"");
                 var members=assy?Items((object)((IAssemblyDoc)main).GetComponents(false)).Cast<IComponent2>()
                     .Select(c=>(IModelDoc2)c.GetModelDoc2()).Where(m=>m.GetType()==1).ToArray():new[]{main};
-                double total=members.Sum(m=>((double[])Body(m).GetMassProperties(AxisNumber(m,"MR_Density_kg_m3")))[5]);
+                double total=members.Sum(m=>Items((object)((IPartDoc)m).GetBodies2(0,false)).Cast<IBody2>()
+                    .Sum(b=>((double[])b.GetMassProperties(AxisNumber(m,"MR_Density_kg_m3")))[5]));
                 double titleMass=Double.Parse(massNote.text,CultureInfo.InvariantCulture);
                 trace("axis_title_mass",new{file,total,titleMass,instances=members.Length,source=massNote.source});
                 check(members.Length==(assy?13:1) && Near(titleMass,total,.000501),"stale title mass");
@@ -356,7 +404,7 @@ namespace MechRunbook.Native {
             check(Near(props[2]/props[3],assy?.5:1) && scales.Length>0 &&
                 scales.All(n=>n.text.Replace(" ","")==(assy?"1:2":"1:1")),"wrong sheet scale");
             check(!notes.Any(n=>n.text!=null && (n.text.Contains("图样名称") || n.text.Contains("图样代号"))) &&
-                names.Length>0 && names.All(n=>n.text==(assy?"伺服直线模组":"滚珠丝杠")) &&
+                names.Length>0 && names.All(n=>n.text==(assy?(DrawingParts.Contains("DriveHousing.SLDPRT")?"丝杠直线模组":"伺服直线模组"):"滚珠丝杠")) &&
                 codes.Length>0 && codes.All(n=>n.text==(assy?"MR-A01":"MR-P01")),"unresolved title block");
             check(evaluated && resolved==expected && notes.Any(n=>n.source!=null && n.source.Contains("$PRPSHEET:\"MR_Lead_mm\"") &&
                 n.text.Replace(" ","")=="导程"+expected+"mm/转") && notes.Any(n=>n.text.Contains("禁止据此加工")),
@@ -432,7 +480,7 @@ namespace MechRunbook.Native {
                     "invalid BOM balloon");
                 return row;
             })).ToArray();
-            check(balloons.Length==itemNumbers.Count && (!assy || itemNumbers.Count==AxisParts.Length) &&
+            check(balloons.Length==itemNumbers.Count && (!assy || itemNumbers.Count==DrawingParts.Length) &&
                 balloons.Select(b=>b.number).Distinct().Count()==itemNumbers.Count,"expected one native balloon per BOM part number");
             return new{phase,file,lead_mm=leadMm,lead_property=resolved,loaded,first_angle=true,units="mm",props,notes,views,
                 dimensions,bill,balloons,unballooned=itemNumbers.Keys.Except(balloons.Select(b=>b.number)).OrderBy(n=>n).ToArray()};
@@ -466,7 +514,7 @@ namespace MechRunbook.Native {
             var expected=instances.GroupBy(c=>c.GetPathName(),StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g=>g.Key,g=>g.Count(),StringComparer.OrdinalIgnoreCase);
             check(instances.Select(c=>Path.GetFileName(c.GetPathName())).OrderBy(s=>s)
-                .SequenceEqual(AxisParts.Concat(new[]{GR,SL}).OrderBy(s=>s)),"incomplete assembly for BOM");
+                .SequenceEqual(DrawingParts.Concat(new[]{GR,SL}).OrderBy(s=>s)),"incomplete assembly for BOM");
             var rows=new List<object>();
             bool leadRow=false;
             for(int i=0;i<t.RowCount;i++){

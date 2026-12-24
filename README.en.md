@@ -4,7 +4,21 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.27.0 pre-release** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.28.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## From a sketch to a review sheet
+
+Define a local plane, a closed profile with lines or circular arcs, and dimensions in [a solid recipe](docs/solid.md). Combine features, change a parameter and rebuild in a fresh folder. Inspect the STEP solid and generate [projected views](examples/drawing/README.md). To draw the same revision, copy the entire recipe into the drawing request’s `solid` field. The two commands below use separate examples.
+
+The optional geometry tools use Open CASCADE via OCP. Tested with CPython 3.12 and `cadquery-ocp-novtk==8.0.1.1.0`. For the isolated PowerShell launcher, set `MECHRUNBOOK_OCP` to the absolute trusted directory containing the OCP package. Other tools do not need it.
+
+~~~sh
+python -B -m mechrunbook solid tools
+python -B -m mechrunbook solid build examples/solid/profile.json --out part
+python -B -m mechrunbook solid verify part
+python -B -m mechrunbook drawing render examples/drawing/part.json --out sheet
+python -B -m mechrunbook drawing verify sheet
+~~~
 
 ## Link engineering sources to calculations
 

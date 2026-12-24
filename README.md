@@ -4,7 +4,21 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.27.0 预发行版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.28.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 从轮廓到零件审查图
+
+在[实体配方](docs/solid.md)中定义工作平面、直线与圆弧轮廓和尺寸。组合特征，调整参数后在新目录重建。回读 STEP，再检查[多视图](examples/drawing/README.md)。下面两条建模、出图命令各用一个示例。同版出图时，需将完整建模输入放入出图请求的 `solid` 字段。
+
+几何工具通过可选的 OCP 使用 Open CASCADE。已测试 CPython 3.12 与 `cadquery-ocp-novtk==8.0.1.1.0`。使用隔离的 PowerShell 启动器时，将 `MECHRUNBOOK_OCP` 指向包含 OCP 包的可信绝对目录。其余工具不依赖此配置。
+
+~~~sh
+python -B -m mechrunbook solid tools
+python -B -m mechrunbook solid build examples/solid/profile.json --out part
+python -B -m mechrunbook solid verify part
+python -B -m mechrunbook drawing render examples/drawing/part.json --out sheet
+python -B -m mechrunbook drawing verify sheet
+~~~
 
 ## 将工程依据连到计算
 

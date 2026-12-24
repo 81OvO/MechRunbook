@@ -27,6 +27,8 @@ def tools(*, registry=None):
         "tool": "tools", "status": "OK", "version": __version__, "schema": 1,
         "tools": {
             "tools": "tools",
+            "solid": "solid tools -> parametric B-rep modeling, STEP exchange and verification",
+            "drawing": "drawing tools -> projected views and dimensions for solid review",
             "knowledge": "knowledge tools -> source records, unit checks, citations, machine binding and experience",
             "machine": "machine tools -> parameter graphs, assemblies, checks, revisions and delivery replay",
             "manufacture": "manufacture build INPUT --out NEW_DIR -> plate drawings, weld schedule and BOM",

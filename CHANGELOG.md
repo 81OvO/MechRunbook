@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.28.0 预发行版 · 参数实体与审查图 / Pre-release · Parametric solids and review drawings
+
+- 用 [solid](docs/solid.md) 组合任意工作平面上的轮廓、旋转体与布尔特征，修改参数后重建、回读并核验 STEP。用 [drawing](examples/drawing/README.md) 从同一输入生成投影图，分开标示几何量与设计注记。
+- Rebuild editable B-rep recipes, check the exported STEP and generate projected review sheets. OCP is optional. The core commands remain independent of CAD installations.
+
 ## v0.27.0 预发行版 · 工程依据与经验复用 / Pre-release · Engineering evidence and method reuse
 
 - [资料检索](examples/knowledge/README.md)按版次、适用范围和日期核验，报告缺项、冲突、单位与证据变更。计算图保留输入引用、用途和可复算输出。支持[项目经验](examples/knowledge/experience.md)的记录、检索与重新计算。

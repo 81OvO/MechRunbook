@@ -34,6 +34,10 @@ try {
         throw 'Python 3.12+ is required. Set MECHRUNBOOK_PYTHON to a trusted Python executable.'
     }
     $bootstrap = "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('mechrunbook',run_name='__main__')"
+    # Only a caller-selected, trusted dependency directory for geometry.
+    if ($cliArgs.Count -and $cliArgs[0] -cin @('solid','drawing') -and $env:MECHRUNBOOK_OCP) {
+        $bootstrap = "import os,sys;d=os.environ['MECHRUNBOOK_OCP'];sys.path.append(d) if os.path.isabs(d) and os.path.isdir(d) else sys.exit('Use an absolute MECHRUNBOOK_OCP directory');" + $bootstrap
+    }
     if ($pipeInput) {
         $input | & $interpreter -I -B -S -X utf8 -c $bootstrap $PSScriptRoot @cliArgs
     } else {

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "number": "P-01",
+  "revision": "A",
+  "title": "Offset lug / 偏置耳板",
+  "notes": [
+    "Review the pin fit with the mating shaft.",
+    "Verify edge margins after changing pitch.",
+    "定位基准及公差待确认。"
+  ],
+  "solid": {
+    "schema": 1,
+    "parameters": {"pitch": 60, "t": 14, "r": 8},
+    "features": [
+      {"id":"pad","op":"extrude","height":"t","profile":[
+        [0,0],["pitch+20",0],{"via":["pitch+40",20],"to":["pitch+20",40]},
+        [26,52],[0,52]
+      ]},
+      {"id":"pivot","op":"cylinder","radius":"r","origin":["pitch+20",20,-1],"height":"t+2"},
+      {"id":"bored","op":"cut","base":"pad","tool":"pivot"},
+      {"id":"pilot","op":"cylinder","radius":4,"origin":[20,20,-1],"height":"t+2"},
+      {"id":"part","op":"cut","base":"bored","tool":"pilot"}
+    ],
+    "result":"part"
+  }
+}

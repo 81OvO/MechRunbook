@@ -2,6 +2,12 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.28.0 参数实体与图纸
+
+先根据设计基准确定原点、法向和局部横轴，写出[实体规格](docs/solid.md)，按依赖次序建立轮廓、增减材料与变换。核对单位、结果体积和实际界面。更改输入时另建版本目录，保留失败节点、清单与回读结果。传递清单摘要可复查同一交付。STEP 是中性几何，编辑依据保存在 JSON。按[出图说明](examples/drawing/README.md)核对可见轮廓、隐线、尺寸与设计注记，另行评审公差、材料和加工可行性。
+
+Use `python -B -m mechrunbook` in an environment with OCP on its import path. The isolated Windows launcher reads only an explicitly selected geometry library directory for these commands. In a trusted virtual environment set `$env:MECHRUNBOOK_OCP = Join-Path $env:VIRTUAL_ENV 'Lib/site-packages'` before calling `.\MechRunbook.ps1 solid build examples/solid/profile.json --out part`. Preserve the original recipe and hash, inspect the projections and verify design assumptions separately. A STEP exchange does not include a native editable CAD history.
+
 ## 0.27.0 工程资料与项目经验
 
 由使用者或外部 Agent 在授权范围内检索原始资料，读懂版次、条件、单位和限制。将必要事实写入[项目资料目录](examples/knowledge/README.md)，保留位置、来源和核验时间。区分人工转录和原始记录。明确版次和基准日，运行 `knowledge search` 后指定要比较的来源。用 `knowledge resolve` 复核量值和冲突，按引用将事实带入 `knowledge run`。审核用途和输入对应关系，再用同一资料目录和独立留存的清单摘要执行 `knowledge verify`。更新来源时另存新目录，保留旧版。

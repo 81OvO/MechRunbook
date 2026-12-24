@@ -2,6 +2,11 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.21.0 候选版 · 工程计算与自动选型 / Candidate · Engineering calculations and selection
+
+- [联动选型](examples/sizing/README.md)支持梯形与三角速度曲线、正反功率流、分段载荷、四类部件校核和组合排序，保留无解与输入错误的区别。新增可复算的 JSON、CSV 和离线 HTML 报告。
+- Added joint motor, ball screw, support bearing and reducer screening. Includes triangular and trapezoidal profiles, bidirectional power flow, stage loads, ranked combinations, explicit infeasibility and repeatable JSON, CSV and offline HTML reports. The catalog is illustrative.
+
 ## v0.20.0 候选版 · 高级参数化建模 / Candidate · Parametric form features
 
 - 新增[成形样件](examples/sw/forms/README.md)的参数预检、原生扫描、几何螺纹、异形放样、曲面、关联图纸与迁移复验。保留原有轴系和五杆入口。

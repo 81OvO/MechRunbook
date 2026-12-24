@@ -1,6 +1,6 @@
 ---
 name: mechrunbook
-description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
+description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
 ---
 
 # 按工程问题选择工具
@@ -68,6 +68,10 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 `PREPARED` 和 `VALIDATED` 只表示离线工件准备或校验完成。`available` 仅反映检测到的安装文件。判断原生结果须另有隔离环境、实机授权、实际测量和退出证据。包围盒通过的结论仅覆盖给定平移采样。
 
 `sw validate` 校验作业，`sw audit` 复核原生回执，`sw isolation-test` 只测试非 CAD 进程。实际运行需满足[专属执行条件](../../../native/README.md)。原生实测曾在完成零件保存重开后退出异常。未经明确授权不得启动，发现已有会话或异常立即停止，禁止重试。单独记录计算、测量、保存重开、文档清空、退出、事件和设置。退出码 3 表示未核验，1 也可能是实体干涉。不得将组件完成或退出码 0 当成工程放行。
+
+## 水平轴工程计算和组合选型
+
+用 `sizing tools` 查看入口。先核对[工况、单位和目录](../../../examples/sizing/README.md)。在全新目录执行 `sizing select INPUT --out NEW_DIR`，再用 `sizing verify NEW_DIR` 复算。优先说明工况和假设，列出推荐组合及最小裕量，解释被淘汰的约束。有效但无可行组合返回 1，输入或文件错误返回 2。演示目录仅供初筛，不可作为采购依据。
 
 ## 如何处理反馈
 

@@ -4,7 +4,16 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.20.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.21.0 候选版** · Python 3.12 标准库 · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 0.21.0 工程计算与自动选型
+
+[水平进给轴](examples/sizing/README.md)同时筛选电机、丝杠、轴承和减速器。输入往复工况和演示目录，查看每组的速度、转矩、惯量、稳定性、寿命、裕量和淘汰理由。用新目录保存结果，打开 study/report.html，或直接调用 Python 接口。示例数据仅供初筛。
+
+~~~sh
+python -m mechrunbook sizing select examples/sizing/axis.json --out study
+python -m mechrunbook sizing verify study
+~~~
 
 ## 0.20.0 高级参数化建模
 

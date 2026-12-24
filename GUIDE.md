@@ -2,6 +2,15 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.21.0 工程计算与自动选型
+
+[水平进给轴](examples/sizing/README.md)同时筛选电机、丝杠、轴承和减速器。输入往复工况和演示目录，查看每组的速度、转矩、惯量、稳定性、寿命、裕量和淘汰理由。用新目录保存结果，打开 study/report.html，或直接调用 Python 接口。示例数据仅供初筛。
+
+~~~sh
+python -m mechrunbook sizing select examples/sizing/axis.json --out study
+python -m mechrunbook sizing verify study
+~~~
+
 ## 0.20.0 高级参数化建模
 
 [四件成形样件](examples/sw/forms/README.md)共用十个参数。先离线核对弯杆路径、实体体积、螺纹牙底和放样截面。受控建模在独立进程中创建扫描弯杆、螺旋切除外螺纹、偏心七边形放样和开口曲面，检查改参重建、恢复与图纸迁移。螺纹采用示范用非标准圆弧牙底。

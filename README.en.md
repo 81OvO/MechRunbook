@@ -4,7 +4,16 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.20.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.21.0 candidate** · Python 3.12 standard library · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Engineering calculations and component selection
+
+[Screen a horizontal axis](examples/sizing/README.md) using a synthetic catalog. Check motor, screw, bearing and reducer combinations against a reciprocating duty cycle. Inspect signed torque, RMS demand, inertia, speed, stability, service life, margins and rejection reasons. Open study/report.html for the interactive study. JSON and CSV exports support independent analysis. [Method and assumptions](examples/sizing/METHOD.md).
+
+~~~sh
+python -m mechrunbook sizing select examples/sizing/axis.json --out study
+python -m mechrunbook sizing verify study
+~~~
 
 ## Parametric form features
 

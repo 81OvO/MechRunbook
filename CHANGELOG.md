@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.34.0 预发行版 / Pre-release · 双输入五杆综合 / Two-input five-bar synthesis
+
+- 按分段轨迹搜索五杆尺寸和肘形，求两轴展开角和转速。用闭环正解复核位姿，检查整段可达性、奇异裕量和电机限额。联合选取两组外齿轮，列出未决项及失败原因。
+- Search link dimensions and elbow configurations for a timed path. Compute unwrapped crank angles and rates, cross-check forward closure, and bound reach, singularity margins and drive demands. Select two external gear pairs jointly and retain unresolved and failed alternatives.
+
+[示例 / Example](examples/synthesis/README.md)
+
 ## v0.33.0 预发行版 / Pre-release · 轴承配合、加工与拆装空间 / Bearing fits, machining and service access
 
 - 复算轴承选型，核对配合、挡肩、圆角和轴向尺寸链的极限值。按工序检查尺寸能力和表面粗糙度，分别检查装入及维护路径。

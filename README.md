@@ -4,7 +4,17 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.33.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.34.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 从平面轨迹综合双输入五杆与齿轮传动
+
+给出路径点、每段时间、可选尺寸和电机限值。联合筛选两侧曲柄、连杆、肘形与独立传动，核对闭环正解、整段奇异裕量和电机行程。可从淘汰原因追溯需要调整的设计变量。
+
+~~~sh
+python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
+~~~
+
+[示例与复算](examples/synthesis/README.md) 中 8 组几何有 4 组通过数值筛选。输入含假设，整体为 UNVERIFIED，退出码 3。碰撞、动态载荷与制造另验。
 
 ## 轴承配合、加工与拆装空间
 

@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 
 from . import api, artifacts
+from .synthesis import cli as synthesis_cli
 from .sw import cli as sw_cli
 from .adams import cli as adams_cli
 from .sizing import cli as sizing_cli
@@ -40,6 +41,7 @@ def parse():
         command.add_argument("--out", required=True, help="new directory")
         if name == "check":
             command.add_argument("--limits", required=True, help="limits JSON file, or -")
+    synthesis_cli.register(commands)
     sw_cli.register(commands)
     adams_cli.register(commands)
     sizing_cli.register(commands)
@@ -59,6 +61,8 @@ def parse():
 
 def dispatch(args):
     tool = args.tool
+    if tool == "synthesis":
+        return synthesis_cli.dispatch(args)
     if tool == "sw":
         return sw_cli.dispatch(args)
     if tool == "adams":
@@ -120,7 +124,7 @@ def main():
             subprocess.SubprocessError) as exc:
         result = {"tool": sys.argv[1] if len(sys.argv) > 1 else None, "status": "ERROR",
                   "error": {"type": type(exc).__name__, "message": str(exc)}}
-        if result["tool"] in ("sw","adams","sizing","fea","manufacture","agent","verification","machine","knowledge","assembly","design","solid","drawing","optimize"):
+        if result["tool"] in ("sw","adams","sizing","fea","manufacture","agent","verification","machine","knowledge","assembly","design","solid","drawing","optimize","synthesis"):
             op = sys.argv[2] if len(sys.argv) > 2 else None
             group = result["tool"]
             result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)

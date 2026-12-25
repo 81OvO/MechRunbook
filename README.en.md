@@ -4,7 +4,17 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.33.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.34.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Design a two-input five-bar and gear drives from a planar path
+
+Specify waypoints, stroke times, available dimensions and motor limits. Screen link lengths, elbow configurations and independent drives together. Inspect forward closure, singularity margins along the path, motor travel and the reasons for rejecting alternatives.
+
+~~~sh
+python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
+~~~
+
+Four of eight geometries pass the [numerical example](examples/synthesis/README.md). Assumed inputs give UNVERIFIED and exit code 3. Check collisions, dynamic loads and manufacturability separately.
 
 ## Bearing fits, machining and service access
 

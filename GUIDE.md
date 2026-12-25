@@ -2,6 +2,14 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.34.0 双输入五杆综合 / Two-input five-bar synthesis
+
+从末端的直线段与各段时间出发，在给定离散域内同时筛选几何、肘形和两轴传动。先查 `screening_status`，按 `selected` 找到参考方案，比较 `bounds` 和 `frames`。对照 `options` 查看落选的齿轮与限额。外部 Agent 确定设计域和依据，保留失败并重新核算获准调整的变量。
+
+Specify straight strokes and durations, then search a discrete domain for geometry, elbow signs and two gear trains. Read `screening_status` and find the reference by `selected`. Compare `bounds` with `frames` and inspect rejected gear `options`. The calling agent sets the domain, checks evidence and retains previous failures when revising permitted variables.
+
+`python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json` · [输入与判据 / Inputs and checks](examples/synthesis/README.md)
+
 ## 0.33.0 轴承配合、加工与拆装空间 / Bearing fits, machining and service access
 
 复算轴承选型，核对配合、挡肩、圆角和轴向尺寸链的极限值。按工序检查尺寸能力和表面粗糙度，分别检查装入及维护路径。 比较名义与最坏值。复核公差依据、实际刀具、压装受力、剩余游隙和现场障碍。

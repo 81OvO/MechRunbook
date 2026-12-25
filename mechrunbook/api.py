@@ -27,6 +27,7 @@ def tools(*, registry=None):
         "tool": "tools", "status": "OK", "version": __version__, "schema": 1,
         "tools": {
             "tools": "tools",
+            "synthesis": "synthesis fivebar INPUT -> coordinated planar motion, linkage geometry and two gear drives",
             "assembly": "assembly tools -> coupled motion, DOF, interference and insertion order",
             "design": "design tools -> single-source calculations, parts, sheets and assembly replay",
             "solid": "solid tools -> parametric B-rep modeling, STEP exchange and verification",

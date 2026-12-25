@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="472" viewBox="0 0 1080 472" font-family="Arial, sans-serif" font-weight="bold" stroke-linecap="round" stroke-linejoin="round">
+<title>Five-bar synthesis, G001</title>
+<desc>Two cranks move the tip along three straight strokes. The plot shows the sampled crank angles over one cycle. Assumed inputs keep the result unverified.</desc>
+<rect width="1080" height="472" fill="#091825" rx="18"/>
+<path d="M28 12V460M68 12V460M108 12V460M148 12V460M188 12V460M228 12V460M268 12V460M308 12V460M348 12V460M388 12V460M428 12V460M468 12V460M508 12V460M548 12V460M588 12V460M628 12V460M668 12V460M12 16H670M12 56H670M12 96H670M12 136H670M12 176H670M12 216H670M12 256H670M12 296H670M12 336H670M12 376H670M12 416H670M12 456H670" fill="none" stroke="#132b3d" stroke-width="1"/>
+<path d="M685 30V442" fill="none" stroke="#25425a" stroke-width="2"/>
+<text x="34" y="56" font-size="36" text-anchor="start" fill="#f3f8ff">G001</text>
+<text x="34" y="91" font-size="25" text-anchor="start" fill="#aac3d8">5-BAR</text>
+<path d="M98 376H598" fill="none" stroke="#42617a" stroke-width="5"/>
+<g transform="translate(148 376)">
+<path d="M-38 20L-13 -17H13L38 20Z" fill="#6a879d"/>
+<path d="M-40 20H40" fill="none" stroke="#f3f8ff" stroke-width="3"/>
+<path d="M-28 23l-8 9M-16 23l-8 9M-4 23l-8 9M8 23l-8 9M20 23l-8 9M32 23l-8 9" fill="none" stroke="#aac3d8" stroke-width="2"/>
+<path d="M0 39V70" fill="none" stroke="#aac3d8" stroke-width="1.5"/>
+</g>
+<g transform="translate(548 376)">
+<path d="M-38 20L-13 -17H13L38 20Z" fill="#6a879d"/>
+<path d="M-40 20H40" fill="none" stroke="#f3f8ff" stroke-width="3"/>
+<path d="M-28 23l-8 9M-16 23l-8 9M-4 23l-8 9M8 23l-8 9M20 23l-8 9M32 23l-8 9" fill="none" stroke="#aac3d8" stroke-width="2"/>
+<path d="M0 39V70" fill="none" stroke="#aac3d8" stroke-width="1.5"/>
+</g>
+<path d="M148 432H270M426 432H548M167 426L148 432L167 438M529 426L548 432L529 438" fill="none" stroke="#aac3d8" stroke-width="2.5"/>
+<text x="348" y="442" font-size="31" text-anchor="middle" fill="#f3f8ff">100 mm</text>
+<path d="M148.00 376.00L46.01 298.65L300.00 104.00L583.22 252.94L548.00 376.00" fill="none" stroke="#57758e" stroke-width="3" stroke-dasharray="8 8"/>
+<circle cx="46.01" cy="298.65" r="8" fill="#091825" stroke="#57758e" stroke-width="3"/>
+<circle cx="583.22" cy="252.94" r="8" fill="#091825" stroke="#57758e" stroke-width="3"/>
+<path d="M148.00 376.00L122.02 250.66L376.00 56.00L616.06 267.59L548.00 376.00" fill="none" stroke="#57758e" stroke-width="3" stroke-dasharray="8 8"/>
+<circle cx="122.02" cy="250.66" r="8" fill="#091825" stroke="#57758e" stroke-width="3"/>
+<circle cx="616.06" cy="267.59" r="8" fill="#091825" stroke="#57758e" stroke-width="3"/>
+<g transform="translate(148 376)">
+<g id="crank-0" transform="rotate(-117.8514)">
+<path d="M0 0H128" fill="none" stroke="#091825" stroke-width="44"/>
+<path d="M0 0H128" fill="none" stroke="#50ead4" stroke-width="36"/>
+<path d="M26 0H102" fill="none" stroke="#1b435b" stroke-width="15.48"/>
+<path d="M26 -2H102" fill="none" stroke="#092231" stroke-width="3"/>
+</g>
+<circle r="28" fill="#091825"/>
+<circle r="24.64" fill="#50ead4"/>
+<circle r="20.44" fill="#091825"/>
+<circle r="14.28" fill="#f3f8ff"/>
+<circle r="6.44" fill="#091825"/>
+</g>
+<g id="elbow-0" transform="translate(88.2009 262.8273)">
+<g id="rod-0" transform="rotate(-35.7207)">
+<path d="M0 0H320" fill="none" stroke="#091825" stroke-width="33"/>
+<path d="M0 0H320" fill="none" stroke="#50ead4" stroke-width="25"/>
+<path d="M26 0H294" fill="none" stroke="#1b435b" stroke-width="10.75"/>
+<path d="M26 -2H294" fill="none" stroke="#092231" stroke-width="3"/>
+</g>
+<circle r="24" fill="#091825"/>
+<circle r="21.12" fill="#50ead4"/>
+<circle r="17.52" fill="#091825"/>
+<circle r="12.24" fill="#f3f8ff"/>
+<circle r="5.52" fill="#091825"/>
+</g>
+<g transform="translate(548 376)">
+<g id="crank-1" transform="rotate(-62.1486)">
+<path d="M0 0H128" fill="none" stroke="#091825" stroke-width="44"/>
+<path d="M0 0H128" fill="none" stroke="#74b4ff" stroke-width="36"/>
+<path d="M26 0H102" fill="none" stroke="#1b435b" stroke-width="15.48"/>
+<path d="M26 -2H102" fill="none" stroke="#092231" stroke-width="3"/>
+</g>
+<circle r="28" fill="#091825"/>
+<circle r="24.64" fill="#74b4ff"/>
+<circle r="20.44" fill="#091825"/>
+<circle r="14.28" fill="#f3f8ff"/>
+<circle r="6.44" fill="#091825"/>
+</g>
+<g id="elbow-1" transform="translate(607.7991 262.8273)">
+<g id="rod-1" transform="rotate(-144.2793)">
+<path d="M0 0H320" fill="none" stroke="#091825" stroke-width="33"/>
+<path d="M0 0H320" fill="none" stroke="#74b4ff" stroke-width="25"/>
+<path d="M26 0H294" fill="none" stroke="#1b435b" stroke-width="10.75"/>
+<path d="M26 -2H294" fill="none" stroke="#092231" stroke-width="3"/>
+</g>
+<circle r="24" fill="#091825"/>
+<circle r="21.12" fill="#74b4ff"/>
+<circle r="17.52" fill="#091825"/>
+<circle r="12.24" fill="#f3f8ff"/>
+<circle r="5.52" fill="#091825"/>
+</g>
+<path d="M300 104L376 56L348 76Z" fill="none" stroke="#091825" stroke-width="7"/>
+<path d="M300 104L376 56L348 76Z" fill="none" stroke="#ffbd56" stroke-width="3.5"/>
+<path d="M278 73L354 25M286 55L278 73L298 75M334 23L354 25L346 43" fill="none" stroke="#ffbd56" stroke-width="4"/>
+<g id="tip" transform="translate(348.0000 76.0000)">
+<circle r="26" fill="#091825"/>
+<circle r="22.88" fill="#ffbd56"/>
+<circle r="18.98" fill="#091825"/>
+<circle r="13.26" fill="#f3f8ff"/>
+<circle r="5.98" fill="#091825"/>
+</g>
+<text x="719" y="60" font-size="35" text-anchor="start" fill="#f3f8ff">Crank angle</text>
+<text x="778" y="249.0" font-size="26" text-anchor="end" fill="#aac3d8">60°</text>
+<path d="M796 240.0H1041" fill="none" stroke="#304b62" stroke-width="2"/>
+<text x="778" y="181.0" font-size="26" text-anchor="end" fill="#aac3d8">100°</text>
+<path d="M796 172.0H1041" fill="none" stroke="#304b62" stroke-width="2"/>
+<text x="778" y="113.0" font-size="26" text-anchor="end" fill="#aac3d8">140°</text>
+<path d="M796 104.0H1041" fill="none" stroke="#304b62" stroke-width="2"/>
+<path d="M796.00 88V266" fill="none" stroke="#304b62" stroke-width="2"/>
+<path d="M877.67 88V266" fill="none" stroke="#304b62" stroke-width="2"/>
+<path d="M979.75 88V266" fill="none" stroke="#304b62" stroke-width="2"/>
+<path d="M1041.00 88V266" fill="none" stroke="#304b62" stroke-width="2"/>
+<text x="796" y="301" font-size="25" text-anchor="middle" fill="#aac3d8">0</text>
+<text x="1043" y="301" font-size="25" text-anchor="end" fill="#aac3d8">3.6 s</text>
+<g id="cursor" transform="translate(796.0000 0.0000)">
+<path d="M0 88V266" fill="none" stroke="#f3f8ff" stroke-width="2" stroke-dasharray="4 6"/>
+</g>
+<path d="M796.00 141.65L801.10 141.56L806.21 140.97L811.31 139.58L816.42 137.27L821.52 134.04L826.62 130.03L831.73 125.45L836.83 120.56L841.94 115.66L847.04 111.04L852.15 106.97L857.25 103.68L862.35 101.32L867.46 99.90L872.56 99.30L877.67 99.20L884.05 99.36L890.43 100.33L896.81 102.63L903.19 106.46L909.57 111.76L915.95 118.30L922.33 125.74L928.71 133.66L935.09 141.62L941.47 149.18L947.85 155.90L954.23 161.41L960.61 165.44L966.99 167.88L973.37 168.92L979.75 169.09L983.58 169.03L987.41 168.63L991.23 167.68L995.06 166.11L998.89 163.93L1002.72 161.26L1006.55 158.24L1010.38 155.05L1014.20 151.90L1018.03 148.98L1021.86 146.43L1025.69 144.39L1029.52 142.94L1033.34 142.08L1037.17 141.71L1041.00 141.65" fill="none" stroke="#50ead4" stroke-width="5"/>
+<g id="sample-0" transform="translate(796.0000 141.6526)">
+<circle r="11" fill="#091825"/>
+<circle r="8" fill="#50ead4"/>
+</g>
+<path d="M796.00 236.35L801.10 236.31L806.21 236.07L811.31 235.49L816.42 234.52L821.52 233.12L826.62 231.34L831.73 229.25L836.83 226.94L841.94 224.56L847.04 222.26L852.15 220.19L857.25 218.50L862.35 217.27L867.46 216.52L872.56 216.21L877.67 216.15L884.05 216.23L890.43 216.71L896.81 217.84L903.19 219.69L909.57 222.21L915.95 225.23L922.33 228.51L928.71 231.81L935.09 234.90L941.47 237.61L947.85 239.83L954.23 241.50L960.61 242.64L966.99 243.29L973.37 243.56L979.75 243.61L983.58 243.59L987.41 243.51L991.23 243.31L995.06 242.97L998.89 242.48L1002.72 241.86L1006.55 241.11L1010.38 240.29L1014.20 239.43L1018.03 238.59L1021.86 237.84L1025.69 237.21L1029.52 236.76L1033.34 236.48L1037.17 236.37L1041.00 236.35" fill="none" stroke="#74b4ff" stroke-width="5"/>
+<g id="sample-1" transform="translate(796.0000 236.3474)">
+<circle r="11" fill="#091825"/>
+<circle r="8" fill="#74b4ff"/>
+</g>
+<path d="M719 324H1043" fill="none" stroke="#304b62" stroke-width="2"/>
+<text x="719" y="385" font-size="56" text-anchor="start" fill="#f3f8ff">4/8</text>
+<text x="817" y="383" font-size="34" text-anchor="start" fill="#aac3d8">matched</text>
+<text x="719" y="437" font-size="39" text-anchor="start" fill="#ffbd56">UNVERIFIED</text>
+</svg>

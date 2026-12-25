@@ -1,86 +1,161 @@
 # MechRunbook
 
-Mechanical engineering tools for AI agents and engineers. Compare measurements, solve a mechanism, check new limits against an existing solution, or generate a report. Each command can be called independently.
+[中文](README.md) · [Try it offline](#try-it-offline) · [Agent Skill](.agents/skills/mechrunbook/SKILL.md) · [Guide in Chinese](GUIDE.md) · [MPL-2.0](LICENSE)
 
-[中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
+**Mechanical design checks for AI agents and engineers.** Give MechRunbook a path, dimensions and operating limits. See which linkages can follow the path and where the others fall short. Your agent chooses the checks and decides what to revise. The Python API and JSON CLI return the numbers behind each result.
 
-**v0.45.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo/fivebar.svg">
+  <img alt="Five-bar linkage G001 traces a closed path in 3.6 seconds. The plot tracks both crank angles. Four of eight candidates match. Hardware is unverified." src="docs/demo/fivebar-motion.svg" width="100%">
+</picture>
 
-## Frozen records and first-attempt scoring
+**Can a linkage miss by just 21.74 µm?** G001, shown above, passes the screen. On G003 the right links reach 92 mm at full extension. The second target is 92.02174 mm away. That small gap rules it out. [Input](examples/synthesis/fivebar.json) · [Still image](docs/demo/fivebar.svg) · [Reproduce the result](#ask-an-agent-to-check-the-five-bar)
 
-Reconcile rules, environment and tool digests with the draw, evidence, attempts and missing work. Separate fresh external briefs from public historical tasks, proxy cases and synthetic tests. Consistent records cannot establish independence or physical success.
+## Try it offline
 
-~~~sh
-python -B -m mechrunbook exam tools
-python -B -m mechrunbook exam audit examples/exam/record.json
-~~~
-
-[Inputs, example and verification](examples/exam/README.md)
-
-## Multi-axis process and fault review
-
-Replay axis motion, process dependencies and shared resource demand. Examine coast distance, isolation, stored energy, service and manual reset under injected faults. The model cannot certify machine safety.
+Use **Python 3.12**. The examples below require no CAD or third-party packages. If you extracted a [source archive](https://github.com/81OvO/MechRunbook/releases), run just the third line in the directory containing `mechrunbook/` and `examples/`. With Git, run all three lines.
 
 ~~~sh
-python -B -m mechrunbook cycle tools
-python -B -m mechrunbook cycle run examples/cycle/line.json
+git clone https://github.com/81OvO/MechRunbook.git
+cd MechRunbook
+python -B -m mechrunbook compare examples/compare-pass.json
 ~~~
 
-[Inputs, example and verification](examples/cycle/README.md)
-
-## Compliant contact and cyclic life
-
-Integrate guided motion with friction, contact compression and rebound. Check the energy balance and step refinement. Assess damage per load cycle within the supplied material model. Check assumptions against measurements.
+The [first sample](examples/compare-pass.json) lands exactly on the 5 µm tolerance. Try a measurement outside the limit.
 
 ~~~sh
-python -B -m mechrunbook impact tools
-python -B -m mechrunbook impact solve examples/impact/stop.json
+python -B -m mechrunbook compare examples/compare.json
 ~~~
 
-[Inputs, example and verification](examples/impact/README.md)
+| Input | Worst `actual` | `limit` | `status` | Exit |
+| --- | ---: | ---: | --- | ---: |
+| [compare-pass.json](examples/compare-pass.json) | 0.005 mm | 0.005 mm | PASS | 0 |
+| [compare.json](examples/compare.json) | 0.020 mm | 0.005 mm | FAIL | 1 |
 
-## Match six component classes to a duty point
+Both peak at the second observation (`worst_index = 1`). The tool converts the reference from cm to mm. Check that the quantity, datum, sampling times and order agree.
 
-Check motors, gearheads, bearings, guides, cylinders and fasteners together. Compare mounting limits, derated loads, life and substitutions. Review each source before using the BOM. Missing safety or manufacturing evidence limits engineering results to a technical reference. Course mode excludes pricing.
+## Ask an agent to check the five-bar
+
+Open the full checkout in your agent and point it to [SKILL.md](.agents/skills/mechrunbook/SKILL.md). The skill folder alone lacks the solver and examples. Try this request.
+
+> Work offline. Screen the eight geometries in the five-bar example. Where does G003 fail? Check it by hand using the link lengths. Show the selected design, the command and what still needs verification.
 
 ~~~sh
-python -B -m mechrunbook catalog tools
-python -B -m mechrunbook catalog review examples/catalog/cell.json
+python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
 ~~~
 
-[Inputs, example and verification](examples/catalog/README.md)
+- **Check G003 by hand.** The right pivot is at (100, 0) mm. The first segment ends at (38, 68) mm. The distance √(62² + 68²) ≈ 92.0217366 mm exceeds 32 + 60 mm. Find `unreachable` and the location under `candidates`.
+- **Inspect G001.** Both sides use a 32 mm crank and an 80 mm rod. Four designs appear in `technical_matches`. The solver returns G001 in `selected`. The plot tracks both cranks across 49 frames of this synthetic example. [Method and worked example](examples/synthesis/README.md) · [Figure source](docs/demo/render.py)
+- **Read the exit code.** `screening_status = PASS` covers the stated screen. Inputs include assumptions. Collision, dynamic loads, strength, manufacturing, safety and hardware remain unchecked. Expect overall `status = UNVERIFIED` and exit code `3`. No CAD session starts.
 
-## Review turned parts and worst-case stacks
+Run `python -B docs/demo/render.py` from the current main branch to regenerate both SVGs. The original v0.45.0 pre-release archive includes the solver and input. The figure script ships with this README update.
 
-Check diameter clearances, signed axial stacks and tool and gauge access against one definition of each stepped shaft or through sleeve. With OCP, build STEP geometry, section drawings and an inspection plan. Verify with the original digest. Capability inputs require shop confirmation. Review does not authorize production.
+## Explore by task
+
+[Command examples](#give-an-agent-one-question) · [Validation scope](#validation-scope) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+
+| Engineering question | Start here |
+| --- | --- |
+| Which checks change when a dimension changes? | [Revise a design](#diagnose-a-failure-and-revise-linked-parts) · [Tolerance stacks](#review-turned-parts-and-worst-case-stacks) |
+| Can the motor and gearbox meet the same duty point? | [Component selection](#match-six-component-classes-to-a-duty-point) · [Fault response](#multi-axis-process-and-fault-review) |
+| How can I check deflection and clearance? | [Beam FEA](examples/fea/README.md) · [Five-bar dynamics](#five-bar-dynamics-continuous-clearance-and-probe-fea) |
+| How do I translate motion goals into mates? | [Plan offline](#infer-mates-from-motion-targets) · [SOLIDWORKS](examples/sw/live/README.md) · [Adams](examples/adams/README.md) |
+
+**v0.45.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
+
+## Give an agent one question
+
+> Using the slider-crank example, calculate the slider displacement at 90° offline. Show the command, units and limits of the result.
 
 ~~~sh
-python -B -m mechrunbook turning tools
-python -B -m mechrunbook turning build examples/turning/pair.json --out turned
+python -B -m mechrunbook sw linkage-pose examples/sw/linkage/slider.json --phase 90
 ~~~
 
-[Inputs, example and verification](examples/turning/README.md)
+The [example geometry](examples/sw/linkage/slider.json) gives **28.1754 mm**. The JSON reports `SOLVED`, with both `cad_started` and `motion_verified` set to `false`.
 
-## Audit a blind study and its deliveries
+| Goal | Command after `python -B -m mechrunbook` |
+| --- | --- |
+| Discover tools | `tools`, `sw tools`, `adams tools` |
+| Solve and retain curves | `solve examples/solve.json --out work/solution` |
+| Try tighter limits on that solution | `check work/solution/solved.json --limits examples/narrow.json --out work/check` |
+| Turn the saved decision into a report | `report work/check/checked.json --out work/report` |
+| Compose a [crossed-axis dual cam drive](examples/sw/mates/radial_train/README.md) | `sw mate-compose examples/sw/mates/radial_train/discover.json --plan examples/sw/mates/radial_train/plan.json --intent examples/sw/mates/radial_train/intent.json --out work/radial` |
+| Sample synchronized shaft and slide motion | `sw mate-train-cycle work/radial/request.json --mate Follower1 --intent examples/sw/mates/radial_train/intent.json --out work/forward` |
+| Compose a [two-stage cam train](examples/sw/mates/cam_train/README.md) | `sw mate-compose examples/sw/mates/cam_train/discover.json --plan examples/sw/mates/cam_train/plan.json --intent examples/sw/mates/cam_train/intent.json --out work/design` |
+| Compute one ideal cam cycle | `sw mate-cam-cycle work/design/request.json --intent examples/sw/mates/cam_train/intent.json --mate Follower --out work/cycle` |
+| Compose a [two-rack transmission](examples/sw/mates/transmission/README.md) | `sw mate-compose examples/sw/mates/transmission/discover.json --plan examples/sw/mates/transmission/plan.json --intent examples/sw/mates/transmission/intent.json` |
+| Inspect [assembly constraints](examples/sw/mates/README.md) offline | `sw mate-list examples/sw/mates/rocker.json` |
+| Check [transmission intent](examples/sw/mates/diagnostics/README.md) | `sw mate-diagnose examples/sw/mates/gear.json --intent examples/sw/mates/diagnostics/gear.json` |
+| Generate [Adams input files](examples/adams/README.md) offline | `adams build examples/adams/slider.json --out work/model` |
 
-Freeze general tools, runtime and evaluation rules before an independent draw. Record the entire sample set. Check roles, chronology, history, coverage and calculations against a separately retained digest. Optional OCP supports rebuilding designs and checking file evidence.
+For a self-contained batch example, run the following command from the repository root. Always choose a fresh output directory.
 
 ~~~sh
-python -B -m mechrunbook blind tools
-python -B -m mechrunbook blind pin examples/blind/header.json
+python -B -m mechrunbook run examples/batch.json --out work/demo
 ~~~
 
-The [protocol examples](examples/blind/README.md) use synthetic identifiers and placeholders. Actual novelty, differences in principle and engineering deliverables need independent review.
+Open `work/demo/report.html`. Two of the four synthetic cases intentionally exceed their limits. Expect two passes, two failures and exit code 1. Code 2 indicates a tool or input error. Code 3 means verification is incomplete.
 
-## Review a modular machine
+## Infer mates from motion targets
 
-Individual ports can meet demand while their shared supply is overloaded. Recheck interface alignment, combined loads, task order, resource conflicts, cycle time and withdrawal paths for each proposed replacement.
+The arm drives a dial in the opposite direction at 1.5 times its speed. Moving the slide must leave the dial stationary. Start with geometry, initial poses and independent motion targets. No joint list is needed for this example.
 
 ~~~sh
-python -B -m mechrunbook system review examples/system/review.json
+python -B -m mechrunbook sw mate-plan examples/sw/mates/independent_axes/discover.json --intent examples/sw/mates/independent_axes/intent.json --out work/two-inputs
+python -B -m mechrunbook sw mate-autofix examples/sw/mates/independent_axes/damaged.json --intent examples/sw/mates/independent_axes/intent.json --out work/two-fixed
+python -B -m mechrunbook sw mate-diagnose work/two-fixed/request.json --intent examples/sw/mates/independent_axes/intent.json
 ~~~
 
-The [three-module example](examples/system/README.md) has 10 W of spare capacity. Adding 20 W to the first load causes overload. The original model passes its checks and returns UNVERIFIED with exit code 3. Field performance and isolation remain open.
+The first command plans eight mates across four occurrences. The second starts from a separate damaged draft, adds a slide guide plane and corrects the gear mate. Expect `OK` on the final check and dial gains of `[-1.5, 0]` under `responses`.
+
+[Two independent inputs](examples/sw/mates/independent_axes/README.md) · [Planning and repair](examples/sw/mates/planner/README.md) · [Native readback review](examples/sw/mates/readback/README.md)
+
+The planner checks instantaneous motion at one pose. Specify cam, worm and rack connections explicitly with `sw mate-compose`. Review ambiguous geometry or unsupported connections using explicit rules. Use `sw mate-readback` to compare archived native records and optional measured poses. The original audit and any shutdown error stay visible.
+
+## Prepare a four-bar assembly offline
+
+Three occurrences share one long-bar file. Inspect the base and crank, then use the joint rules and independent motion targets to prepare all seven mates.
+
+~~~sh
+python -B -m mechrunbook sw mate-scan examples/sw/mates/joints/rocker-discover.json --between Base Crank
+python -B -m mechrunbook sw mate-build examples/sw/mates/joints/rocker-discover.json --rules examples/sw/mates/joints/rocker-rules.json --intent examples/sw/mates/joints/rocker-intent.json --out work/rocker-demo
+~~~
+
+Expect four occurrences, seven mates and one instantaneous degree of freedom. Inspect `work/rocker-demo/report.json` and `work/rocker-demo/job/job.json`. Use a new directory for every run. `PREPARED` describes an offline job. Native creation and motion require separate verification.
+
+Use `sw mate-repair` for a targeted correction and `sw mate-from-receipt` to bind a trusted catalog to the saved files. [Joint examples](examples/sw/mates/joints/README.md) include gear direction, slide guidance and repeated occurrences. Supply the initial poses, connections and motion targets. Ambiguous geometry stops the operation.
+
+## Inspect and edit an existing assembly
+
+[`sw live`](examples/sw/live/README.md) connects to a dedicated C# add-in over a local named pipe. Query the active part or assembly, check face selections by occurrence, or inspect a flat assembly in an isolated copy. Edits can replace a part, remove mates and add native mates in order. The saved assembly uses native SOLIDWORKS features. The add-in is an authoring tool.
+
+Start with `python -B -m mechrunbook sw tools` and the [offline Windows build and IPC test](native/addin/IPC.md). Real use requires a separately authorized, exclusive session. Use `sw live-compare` to review matched add-in and external COM runs offline. Run `inspect` again to refresh face keys after upgrading. Test builds on 2023 SP5 exercised native mate edits, same-geometry replacement and paired timing. A separate session without the add-in used the native drag API to move a four-bar assembly, save it and reopen it. **SOLIDWORKS can still fail during shutdown.** Manual dragging, replacement with different geometry, general speedups and 2024 SP4 remain unverified.
+
+## Connect Adams Controls to Simulink
+
+The [AEI adapter and synthetic example](examples/adams/controls/README.md) use a Level-2 MATLAB S-Function. Run `adams controls-check MODEL.adm CONFIG.json` to check names, IDs and port order. Supply the PINPUT list ID declared by the model. Add `--msg RUN.msg` after a run to catch solver errors even if MATLAB exited successfully.
+
+Explicit selection of the correct input list cleared a PINPUT/0 error in a separate Adams 2020 and MATLAB R2024b case. The cart example with optional input transition refinement was tested on Adams 2024.1.1 and MATLAB R2026b. Rebuild the adapter and supply 200 as the fourth argument to run_cart_axis to enable it. The three-argument form keeps the original exchange. Live use requires compatible, licensed software. Vendor components are excluded.
+
+## Design a two-input five-bar and gear drives from a planar path
+
+Specify waypoints, stroke times, available dimensions and motor limits. Screen link lengths, elbow configurations and independent drives together. Inspect forward closure, singularity margins along the path, motor travel and the reasons for rejecting alternatives.
+
+~~~sh
+python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
+~~~
+
+Four of eight geometries pass the [numerical example](examples/synthesis/README.md). Assumed inputs give UNVERIFIED and exit code 3. Check collisions, dynamic loads and manufacturability separately.
+
+## Five-bar dynamics, continuous clearance and probe FEA
+
+Recompute acceleration, inertia and drive torques from a fixed geometry and timed path. Evaluate the mechanism at the impact peak. Apply a full-cycle load envelope to a tapered probe. Check the tip and each link continuously against fixed circular obstacles.
+
+~~~sh
+python -B -m mechrunbook dynamics fivebar examples/dynamics/fivebar.json
+~~~
+
+The [example](examples/dynamics/README.md) uses assumed inputs and returns UNVERIFIED with exit code 3. Distinguish sampled peaks, continuous bounds and unresolved intervals. The beam analysis is static and the impact pulse is prescribed.
 
 ## Diagnose a failure and revise linked parts
 
@@ -103,6 +178,60 @@ python -B -m mechrunbook concept explore examples/concept/engineering.json
 
 [Both examples](examples/concept/README.md) return UNVERIFIED with exit code 3. Course mode selects for simplicity without using prices. The engineering example has no offers and provides a technical reference only. Review equations, sources and physical performance separately.
 
+## Review turned parts and worst-case stacks
+
+Check diameter clearances, signed axial stacks and tool and gauge access against one definition of each stepped shaft or through sleeve. With OCP, build STEP geometry, section drawings and an inspection plan. Verify with the original digest. Capability inputs require shop confirmation. Review does not authorize production.
+
+~~~sh
+python -B -m mechrunbook turning tools
+python -B -m mechrunbook turning build examples/turning/pair.json --out turned
+~~~
+
+[Inputs, example and verification](examples/turning/README.md)
+
+## Match six component classes to a duty point
+
+Check motors, gearheads, bearings, guides, cylinders and fasteners together. Compare mounting limits, derated loads, life and substitutions. Review each source before using the BOM. Missing safety or manufacturing evidence limits engineering results to a technical reference. Course mode excludes pricing.
+
+~~~sh
+python -B -m mechrunbook catalog tools
+python -B -m mechrunbook catalog review examples/catalog/cell.json
+~~~
+
+[Inputs, example and verification](examples/catalog/README.md)
+
+## Compliant contact and cyclic life
+
+Integrate guided motion with friction, contact compression and rebound. Check the energy balance and step refinement. Assess damage per load cycle within the supplied material model. Check assumptions against measurements.
+
+~~~sh
+python -B -m mechrunbook impact tools
+python -B -m mechrunbook impact solve examples/impact/stop.json
+~~~
+
+[Inputs, example and verification](examples/impact/README.md)
+
+## Multi-axis process and fault review
+
+Replay axis motion, process dependencies and shared resource demand. Examine coast distance, isolation, stored energy, service and manual reset under injected faults. The model cannot certify machine safety.
+
+~~~sh
+python -B -m mechrunbook cycle tools
+python -B -m mechrunbook cycle run examples/cycle/line.json
+~~~
+
+[Inputs, example and verification](examples/cycle/README.md)
+
+## Review a modular machine
+
+Individual ports can meet demand while their shared supply is overloaded. Recheck interface alignment, combined loads, task order, resource conflicts, cycle time and withdrawal paths for each proposed replacement.
+
+~~~sh
+python -B -m mechrunbook system review examples/system/review.json
+~~~
+
+The [three-module example](examples/system/README.md) has 10 W of spare capacity. Adding 20 W to the first load causes overload. The original model passes its checks and returns UNVERIFIED with exit code 3. Field performance and isolation remain open.
+
 ## Native assembly, drawing and bill of materials review
 
 Compare file hashes, component references, parameter changes and restoration, mates and mobility across two records. Check motion in both directions and retention of a displaced pose after relocation. Reconcile the parts list by occurrence, including repeated components.
@@ -112,26 +241,6 @@ python -B -m mechrunbook delivery check examples/delivery/check.json
 ~~~
 
 The synthetic [offline example](examples/delivery/README.md) returns UNVERIFIED and exit code 3. Native modeling, programmatic viewport drags and linked drawing checks require a controlled environment. See the [five-bar example](examples/sw/fivebar/README.md). Verify manual operation and manufacturability separately.
-
-## Five-bar dynamics, continuous clearance and probe FEA
-
-Recompute acceleration, inertia and drive torques from a fixed geometry and timed path. Evaluate the mechanism at the impact peak. Apply a full-cycle load envelope to a tapered probe. Check the tip and each link continuously against fixed circular obstacles.
-
-~~~sh
-python -B -m mechrunbook dynamics fivebar examples/dynamics/fivebar.json
-~~~
-
-The [example](examples/dynamics/README.md) uses assumed inputs and returns UNVERIFIED with exit code 3. Distinguish sampled peaks, continuous bounds and unresolved intervals. The beam analysis is static and the impact pulse is prescribed.
-
-## Design a two-input five-bar and gear drives from a planar path
-
-Specify waypoints, stroke times, available dimensions and motor limits. Screen link lengths, elbow configurations and independent drives together. Inspect forward closure, singularity margins along the path, motor travel and the reasons for rejecting alternatives.
-
-~~~sh
-python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
-~~~
-
-Four of eight geometries pass the [numerical example](examples/synthesis/README.md). Assumed inputs give UNVERIFIED and exit code 3. Check collisions, dynamic loads and manufacturability separately.
 
 ## Bearing fits, machining and service access
 
@@ -222,7 +331,6 @@ python -B -m mechrunbook machine verify first
 ~~~
 
 Use `--previous first` to verify the prior run and compare changes to adjustable inputs. Start a separate baseline for changes to limits or the model. The 3D files and sampled frames support review only. They do not establish continuous clearance, actual load capacity or production safety.
-
 
 ## Check the clearance at both travel limits
 
@@ -324,93 +432,27 @@ The [five-bar example](examples/sw/fivebar/README.md) closes a loop at the paren
 
 The earlier version also added optional input transition refinement to the [AEI cart example](examples/adams/controls/README.md). Programmatic viewport drags verified counter-rotation at half speed and a 1 mm/rev screw mate in the synthetic models. Manual dragging, relocation to another machine and other leads need separate checks. Drawings are for reference only.
 
-## Try it offline
+## Audit a blind study and its deliveries
 
-[Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Changelog](CHANGELOG.md)
-
-From an extracted source archive, run only the third line. Install Git and Python 3.12. These examples use no CAD installation or third-party Python packages.
+Freeze general tools, runtime and evaluation rules before an independent draw. Record the entire sample set. Check roles, chronology, history, coverage and calculations against a separately retained digest. Optional OCP supports rebuilding designs and checking file evidence.
 
 ~~~sh
-git clone https://github.com/81OvO/MechRunbook.git
-cd MechRunbook
-python -B -m mechrunbook compare examples/compare-pass.json
+python -B -m mechrunbook blind tools
+python -B -m mechrunbook blind pin examples/blind/header.json
 ~~~
 
-The [sample](examples/compare-pass.json) compares measurements in mm against references in cm. The largest difference occurs at index 1 and equals the 5 µm limit. Expect `PASS` and exit code 0. Substitute [compare.json](examples/compare.json) to get a 0.020 mm difference, `FAIL` and exit code 1. Inputs must share a physical quantity, datum and sample order.
+The [protocol examples](examples/blind/README.md) use synthetic identifiers and placeholders. Actual novelty, differences in principle and engineering deliverables need independent review.
 
-## Inspect and edit an existing assembly
+## Frozen records and first-attempt scoring
 
-[`sw live`](examples/sw/live/README.md) connects to a dedicated C# add-in over a local named pipe. Query the active part or assembly, check face selections by occurrence, or inspect a flat assembly in an isolated copy. Edits can replace a part, remove mates and add native mates in order. The saved assembly uses native SOLIDWORKS features. The add-in is an authoring tool.
-
-Start with `python -B -m mechrunbook sw tools` and the [offline Windows build and IPC test](native/addin/IPC.md). Real use requires a separately authorized, exclusive session. Use `sw live-compare` to review matched add-in and external COM runs offline. Run `inspect` again to refresh face keys after upgrading. Test builds on 2023 SP5 exercised native mate edits, same-geometry replacement and paired timing. A separate session without the add-in used the native drag API to move a four-bar assembly, save it and reopen it. **SOLIDWORKS can still fail during shutdown.** Manual dragging, replacement with different geometry, general speedups and 2024 SP4 remain unverified.
-
-## Connect Adams Controls to Simulink
-
-The [AEI adapter and synthetic example](examples/adams/controls/README.md) use a Level-2 MATLAB S-Function. Run `adams controls-check MODEL.adm CONFIG.json` to check names, IDs and port order. Supply the PINPUT list ID declared by the model. Add `--msg RUN.msg` after a run to catch solver errors even if MATLAB exited successfully.
-
-Explicit selection of the correct input list cleared a PINPUT/0 error in a separate Adams 2020 and MATLAB R2024b case. The cart example with optional input transition refinement was tested on Adams 2024.1.1 and MATLAB R2026b. Rebuild the adapter and supply 200 as the fourth argument to run_cart_axis to enable it. The three-argument form keeps the original exchange. Live use requires compatible, licensed software. Vendor components are excluded.
-
-## Infer mates from motion targets
-
-The arm drives a dial in the opposite direction at 1.5 times its speed. Moving the slide must leave the dial stationary. Start with geometry, initial poses and independent motion targets. No joint list is needed for this example.
+Reconcile rules, environment and tool digests with the draw, evidence, attempts and missing work. Separate fresh external briefs from public historical tasks, proxy cases and synthetic tests. Consistent records cannot establish independence or physical success.
 
 ~~~sh
-python -B -m mechrunbook sw mate-plan examples/sw/mates/independent_axes/discover.json --intent examples/sw/mates/independent_axes/intent.json --out work/two-inputs
-python -B -m mechrunbook sw mate-autofix examples/sw/mates/independent_axes/damaged.json --intent examples/sw/mates/independent_axes/intent.json --out work/two-fixed
-python -B -m mechrunbook sw mate-diagnose work/two-fixed/request.json --intent examples/sw/mates/independent_axes/intent.json
+python -B -m mechrunbook exam tools
+python -B -m mechrunbook exam audit examples/exam/record.json
 ~~~
 
-The first command plans eight mates across four occurrences. The second starts from a separate damaged draft, adds a slide guide plane and corrects the gear mate. Expect `OK` on the final check and dial gains of `[-1.5, 0]` under `responses`.
-
-[Two independent inputs](examples/sw/mates/independent_axes/README.md) · [Planning and repair](examples/sw/mates/planner/README.md) · [Native readback review](examples/sw/mates/readback/README.md)
-
-The planner checks instantaneous motion at one pose. Specify cam, worm and rack connections explicitly with `sw mate-compose`. Review ambiguous geometry or unsupported connections using explicit rules. Use `sw mate-readback` to compare archived native records and optional measured poses. The original audit and any shutdown error stay visible.
-
-## Prepare a four-bar assembly offline
-
-Three occurrences share one long-bar file. Inspect the base and crank, then use the joint rules and independent motion targets to prepare all seven mates.
-
-~~~sh
-python -B -m mechrunbook sw mate-scan examples/sw/mates/joints/rocker-discover.json --between Base Crank
-python -B -m mechrunbook sw mate-build examples/sw/mates/joints/rocker-discover.json --rules examples/sw/mates/joints/rocker-rules.json --intent examples/sw/mates/joints/rocker-intent.json --out work/rocker-demo
-~~~
-
-Expect four occurrences, seven mates and one instantaneous degree of freedom. Inspect `work/rocker-demo/report.json` and `work/rocker-demo/job/job.json`. Use a new directory for every run. `PREPARED` describes an offline job. Native creation and motion require separate verification.
-
-Use `sw mate-repair` for a targeted correction and `sw mate-from-receipt` to bind a trusted catalog to the saved files. [Joint examples](examples/sw/mates/joints/README.md) include gear direction, slide guidance and repeated occurrences. Supply the initial poses, connections and motion targets. Ambiguous geometry stops the operation.
-
-## Give an agent one question
-
-> Using the slider-crank example, calculate the slider displacement at 90° offline. Show the command, units and limits of the result.
-
-~~~sh
-python -B -m mechrunbook sw linkage-pose examples/sw/linkage/slider.json --phase 90
-~~~
-
-The [example geometry](examples/sw/linkage/slider.json) gives **28.1754 mm**. The JSON reports `SOLVED`, with both `cad_started` and `motion_verified` set to `false`.
-
-| Goal | Command after `python -B -m mechrunbook` |
-| --- | --- |
-| Discover tools | `tools`, `sw tools`, `adams tools` |
-| Solve and retain curves | `solve examples/solve.json --out work/solution` |
-| Try tighter limits on that solution | `check work/solution/solved.json --limits examples/narrow.json --out work/check` |
-| Turn the saved decision into a report | `report work/check/checked.json --out work/report` |
-| Compose a [crossed-axis dual cam drive](examples/sw/mates/radial_train/README.md) | `sw mate-compose examples/sw/mates/radial_train/discover.json --plan examples/sw/mates/radial_train/plan.json --intent examples/sw/mates/radial_train/intent.json --out work/radial` |
-| Sample synchronized shaft and slide motion | `sw mate-train-cycle work/radial/request.json --mate Follower1 --intent examples/sw/mates/radial_train/intent.json --out work/forward` |
-| Compose a [two-stage cam train](examples/sw/mates/cam_train/README.md) | `sw mate-compose examples/sw/mates/cam_train/discover.json --plan examples/sw/mates/cam_train/plan.json --intent examples/sw/mates/cam_train/intent.json --out work/design` |
-| Compute one ideal cam cycle | `sw mate-cam-cycle work/design/request.json --intent examples/sw/mates/cam_train/intent.json --mate Follower --out work/cycle` |
-| Compose a [two-rack transmission](examples/sw/mates/transmission/README.md) | `sw mate-compose examples/sw/mates/transmission/discover.json --plan examples/sw/mates/transmission/plan.json --intent examples/sw/mates/transmission/intent.json` |
-| Inspect [assembly constraints](examples/sw/mates/README.md) offline | `sw mate-list examples/sw/mates/rocker.json` |
-| Check [transmission intent](examples/sw/mates/diagnostics/README.md) | `sw mate-diagnose examples/sw/mates/gear.json --intent examples/sw/mates/diagnostics/gear.json` |
-| Generate [Adams input files](examples/adams/README.md) offline | `adams build examples/adams/slider.json --out work/model` |
-
-For a self-contained batch example, run the following command from the repository root. Always choose a fresh output directory.
-
-~~~sh
-python -B -m mechrunbook run examples/batch.json --out work/demo
-~~~
-
-Open `work/demo/report.html`. Two of the four synthetic cases intentionally exceed their limits. Expect two passes, two failures and exit code 1. Code 2 indicates a tool or input error. Code 3 means verification is incomplete.
+[Inputs, example and verification](examples/exam/README.md)
 
 ## Validation scope
 

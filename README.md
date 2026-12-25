@@ -1,86 +1,166 @@
 # MechRunbook
 
-**供 AI Agent 和工程师按需调用的机械工程工具集。** 比较测量数据、求机构位姿、复核限值，或用已有结果生成报告。每项工具都能单独调用，批处理可选。
+[English](README.en.md) · [第一次运行](#第一次运行) · [Agent Skill](.agents/skills/mechrunbook/SKILL.md) · [完整指南](GUIDE.md) · [MPL-2.0](LICENSE)
 
-[English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
+**让 AI Agent 和工程师用 Python 复算机械设计。** 给出路径、尺寸和工况，查看哪些机构能走完轨迹，哪些会失败，差多少。Agent 选择检查项、判断是否需要修改，MechRunbook 通过 JSON 命令行或 Python API 返回计算依据。
 
-**v0.45.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo/fivebar.svg">
+  <img alt="五杆机构 G001 在 3.6 秒内走完闭合路径，右侧同步显示两支曲柄的角度。8 组中 4 组符合筛选条件，整机未验证。" src="docs/demo/fivebar-motion.svg" width="100%">
+</picture>
 
-## 冻结记录与首答记分
+**只差 21.74 µm，能走完吗？** 图中是通过筛选的 G001。换成 G003，右侧两杆伸直只有 92 mm，到第二个目标点却要 92.02174 mm。这个点到不了。[看输入](examples/synthesis/fivebar.json) · [看静图](docs/demo/fivebar.svg) · [复算五杆](#让-agent-复算五杆)
 
-核对规则、工具与环境摘要，复查来源、取题顺序、首答证据、复验和缺答。分别列出外部新需求、公开历史题、代理替代及合成测试。记录一致不能证明独立性或实物性能。
+## 第一次运行
 
-~~~sh
-python -B -m mechrunbook exam tools
-python -B -m mechrunbook exam audit examples/exam/record.json
-~~~
-
-[输入、示例与复核](examples/exam/README.md)
-
-## 多轴工序与故障停机审查
-
-按事件还原行程、作业顺序和并发资源。注入停机或防护异常，检查滑行、隔离、残能、检修与人工复位。模型无法证明真实设备安全。
+用 **Python 3.12**，无需 CAD 或第三方 Python 包。已解压[预发行源码](https://github.com/81OvO/MechRunbook/releases)的读者可以直接在含 `mechrunbook/` 和 `examples/` 的目录执行第三行。用 Git 获取完整仓库可执行以下三行。
 
 ~~~sh
-python -B -m mechrunbook cycle tools
-python -B -m mechrunbook cycle run examples/cycle/line.json
+git clone https://github.com/81OvO/MechRunbook.git
+cd MechRunbook
+python -B -m mechrunbook compare examples/compare-pass.json
 ~~~
 
-[输入、示例与复核](examples/cycle/README.md)
-
-## 接触动力学与循环寿命
-
-计算直线运动件的载荷、摩擦、接触压缩和回弹。用能量收支和步长减半检查时程，按每次载荷循环估算损伤。材料曲线、边界和实测校准决定结论适用范围。
+[第一组数据](examples/compare-pass.json)的最大偏差正好等于 5 µm 限值。再试一次越界的情况。
 
 ~~~sh
-python -B -m mechrunbook impact tools
-python -B -m mechrunbook impact solve examples/impact/stop.json
+python -B -m mechrunbook compare examples/compare.json
 ~~~
 
-[输入、示例与复核](examples/impact/README.md)
+| 输入 | 最大偏差 `actual` | 限值 `limit` | `status` | 退出码 |
+| --- | ---: | ---: | --- | ---: |
+| [compare-pass.json](examples/compare-pass.json) | 0.005 mm | 0.005 mm | PASS | 0 |
+| [compare.json](examples/compare.json) | 0.020 mm | 0.005 mm | FAIL | 1 |
 
-## 六类目录件联动选型
+两次最差点都在第二项（`worst_index = 1`）。工具把厘米参考值换算到毫米。比较前仍要确认物理量、基准、采样时刻和顺序一致。
 
-用有出处的规格和运行工况筛查电机、减速机、轴承、导轨、气缸与紧固件。比较配套型号、安装接口、降额裕量、寿命和替代组合。核对资料适用条件后再解释 BOM，工程缺少安全或制造证据时只作技术参考，课设去价择简。
+## 让 Agent 复算五杆
+
+在完整仓库中打开你的 Agent，让它读取 [SKILL.md](.agents/skills/mechrunbook/SKILL.md)。技能目录本身不含求解器和样例。可以直接提问。
+
+> 只做离线计算。用仓库的五杆示例筛选 8 组几何，指出 G003 在哪里失败，用两杆长度验算。给出推荐方案、运行命令和仍需验证的项目。
 
 ~~~sh
-python -B -m mechrunbook catalog tools
-python -B -m mechrunbook catalog review examples/catalog/cell.json
+python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
 ~~~
 
-[输入、示例与复核](examples/catalog/README.md)
+- **手算 G003。** 右机架铰点在 (100, 0) mm，第一段终点在 (38, 68) mm。所需距离为 √(62² + 68²) ≈ 92.0217366 mm，超过 32 + 60 mm。JSON 在 `candidates` 中记录 `unreachable` 和位置。
+- **复核 G001。** 两侧均用 32 mm 曲柄和 80 mm 连杆。4 组进入 `technical_matches`，`selected` 为 G001。图中两条曲线对应左右曲柄，49 帧来自同一个合成算例。[计算方法和复算示例](examples/synthesis/README.md) · [制图源码](docs/demo/render.py)
+- **读懂退出码。** `screening_status = PASS` 只覆盖本次筛选。输入含假设，碰撞、动态载荷、强度、制造、安全和实物仍待核验。整体 `status = UNVERIFIED`，预期退出码为 `3`。未启动 CAD。
 
-## 回转件审图与极限尺寸链
+在当前主分支根目录运行 `python -B docs/demo/render.py` 可重新生成两幅 SVG。预发行版 v0.45.0 的原始附件含求解器和算例，制图脚本随本次首页更新提供。
 
-对照阶梯轴和通孔套的同一份分段尺寸定义，检查直径间隙、轴向尺寸链、刀具和量具可达性。用可选 OCP 生成 STEP、剖视图和检验计划，按原摘要复验。工艺能力由调用者给出，审图结果不能代替工厂确认或制造放行。
+## 继续试用
+
+[按问题选择工具](#按问题选择工具) · [生成 HTML 报告](#看一份完整报告) · [验证范围](#验证范围) · [更新日志](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md)
+
+| 想确认什么 | 从这里开始 |
+| --- | --- |
+| 修改尺寸后，哪些检查必须重算？ | [诊断失败并修正设计](#诊断失败并联动修正设计) · [回转件尺寸链](#回转件审图与极限尺寸链) |
+| 电机和减速机能否满足同一工况？ | [六类目录件选型](#六类目录件联动选型) · [故障停机](#多轴工序与故障停机审查) |
+| 如何检验变形和间隙？ | [悬臂梁有限元](examples/fea/README.md) · [五杆动力学与干涉](#五杆动力学连续干涉与探杆有限元) |
+| 怎样把装配意图交给 CAD？ | [离线推断配合](#从运动目标推断配合) · [SOLIDWORKS](examples/sw/live/README.md) · [Adams](examples/adams/README.md) |
+
+**v0.45.0 预发行版** · 部分几何功能可选 OCP。原生集成另需授权软件和独立会话。SOLIDWORKS 曾在退出时异常，请先读[验证范围](#验证范围)。计算结果不构成制造或安全放行。
+
+## 看一份完整报告
 
 ~~~sh
-python -B -m mechrunbook turning tools
-python -B -m mechrunbook turning build examples/turning/pair.json --out turned
+python -B -m mechrunbook run examples/batch.json --out work/demo
 ~~~
 
-[输入、示例与复核](examples/turning/README.md)
+打开 `work/demo/report.html`，可查看曲线、限值和最差点。[四个合成工况](examples/batch.json)中，滑块偏差和摇杆角度范围各有一个越界例。预期 **2 PASS、2 FAIL**，整批退出码为 `1`。再次运行请换用新目录，工具会拒绝覆盖已有结果。
 
-## 盲验记录与交付复核
+## 按问题选择工具
 
-先冻结通用工具、环境和评价规则，再由独立方抽取并登记全量样本。按独立留存的摘要检查角色、时间、历史排重、样本覆盖和逐项计算。可选 OCP 支持重建设计包并核对证据。
+交给 Agent 时，先让它阅读 [SKILL.md](.agents/skills/mechrunbook/SKILL.md)。下面是一条可以直接交给它的请求。
+
+> 只做离线计算。用仓库里的曲柄滑块示例，求曲柄转到 90° 时的滑块位移，给出单位和命令，说明这个结果能验证什么。
 
 ~~~sh
-python -B -m mechrunbook blind tools
-python -B -m mechrunbook blind pin examples/blind/header.json
+python -B -m mechrunbook sw linkage-pose examples/sw/linkage/slider.json --phase 90
 ~~~
 
-[样例和复核步骤](examples/blind/README.md)只使用合成标识与占位数据。实际新颖性、工作原理差异与工程交付均需独立验收。
+[这组参数](examples/sw/linkage/slider.json)返回 **28.1754 mm**。这里的 `SOLVED` 表示位姿已算出，`cad_started` 和 `motion_verified` 都是 `false`。
 
-## 多模块整机审查
+下表省略共同前缀 `python -B -m mechrunbook`。Windows 也可使用 [MechRunbook.ps1](MechRunbook.ps1)。
 
-同一台设备的各接口都满足额定负载，共用供给仍可能超限。对每个替换件重新核对接口、总需求、任务先后、资源冲突、节拍和维护抽出路径。
+| 目标 | 入口 | 示例与说明 |
+| --- | --- | --- |
+| 发现可用能力和参数 | `tools`、`sw tools`、`adams tools` | [命令与 Python API](GUIDE.md) |
+| 求曲柄滑块位移或四连杆摆角 | `solve` | [机构参数](examples/solve.json) |
+| 复用已有解，试验新限值 | `check` | [原限值](examples/limits.json) · [收窄限值](examples/narrow.json) |
+| 将已有判定导出为 HTML 和 CSV | `report` | [报告和文件约定](GUIDE.md) |
+| 绘制可交互的机构简图 | `sw linkage-view` | [平面连杆](examples/sw/linkage/README.md) |
+| 推断配合、诊断并修复装配请求 | `sw mate-plan`、`sw mate-autofix` | [双输入与局部修复](examples/sw/mates/independent_axes/README.md) |
+| 对照原生回读与带符号运动 | `sw mate-readback` | [回读规则与证据要求](examples/sw/mates/readback/README.md) |
+| 匹配实例、几何和关节 | `sw mate-scan`、`sw mate-build` | [四杆与导轨](examples/sw/mates/joints/README.md) |
+| 修复配合请求、复用已有几何目录 | `sw mate-repair`、`sw mate-from-receipt` | [传动修复与目录绑定](examples/sw/mates/joints/README.md) |
+| 组合交错轴与径向凸轮 | `sw mate-compose`、`sw mate-train-cycle` | [双工位直动机构](examples/sw/mates/radial_train/README.md) |
+| 求偏心盘凸轮的行程与压力角 | `sw mate-compose`、`sw mate-cam-cycle` | [两级齿轮与凸轮](examples/sw/mates/cam_train/README.md) |
+| 按轴线、端面和直边组合配合 | `sw mate-catalog`、`sw mate-compose` | [双齿条传动](examples/sw/mates/transmission/README.md) |
+| 编辑装配副本、检查选点和传动关系 | `sw mate-patch`、`sw mate-edit`、`sw mate-pick`、`sw mate-diagnose` | [使用指南](GUIDE.md) · [错误传动示例](examples/sw/mates/diagnostics/README.md) |
+| 检查配合、自由度与联动证据 | `sw mate-list`、`sw drag-check` | [装配示例](examples/sw/mates/README.md) · [运动验收](examples/sw/motion/README.md) |
+| 生成 Adams 模型或复核已有求解结果 | `adams build`、`adams check` | [Adams 示例](examples/adams/README.md) |
+
+## 从运动目标推断配合
+
+装配里有两个独立输入。转动输入臂时，指针应反向转动 1.5 倍。推滑台时，指针应保持静止。提供几何、初始位姿和运动目标即可离线规划，无需预写关节表。
 
 ~~~sh
-python -B -m mechrunbook system review examples/system/review.json
+python -B -m mechrunbook sw mate-plan examples/sw/mates/independent_axes/discover.json --intent examples/sw/mates/independent_axes/intent.json --out work/two-inputs
+python -B -m mechrunbook sw mate-autofix examples/sw/mates/independent_axes/damaged.json --intent examples/sw/mates/independent_axes/intent.json --out work/two-fixed
+python -B -m mechrunbook sw mate-diagnose work/two-fixed/request.json --intent examples/sw/mates/independent_axes/intent.json
 ~~~
 
-[三模块示例](examples/system/README.md)的共享供给余量为 10 W。将首个负载增加 20 W 就会过载。原例通过模型检查，现场能力与隔离未验，返回 UNVERIFIED 和退出码 3。
+第一条命令为 4 个实例规划 8 项配合。第二条从另一份损坏的装配请求出发，补齐一项导向约束并修正一项齿轮配合。第三条应返回 `OK`。检查 `responses` 中指针的增益 `[-1.5, 0]`，复核两个输入是否互相独立。
+
+[双输入示例](examples/sw/mates/independent_axes/README.md) · [自动规划和修复的适用范围](examples/sw/mates/planner/README.md) · [原生配合回读复核](examples/sw/mates/readback/README.md)
+
+规划器只检查给定姿态下的瞬时运动。凸轮、蜗杆及齿条传动仍需用 `sw mate-compose` 等工具明确指定连接关系。几何有歧义或预期运动超出搜索范围时，请核实候选实体，再使用下方显式规则。
+
+## 根据几何和运动目标准备配合
+
+例如，四杆机构有三个实例共用同一个长杆文件。下面两条命令先查找机架与曲柄的候选几何，再按独立的运动目标准备整套配合。均可离线运行。
+
+~~~sh
+python -B -m mechrunbook sw mate-scan examples/sw/mates/joints/rocker-discover.json --between Base Crank
+python -B -m mechrunbook sw mate-build examples/sw/mates/joints/rocker-discover.json --rules examples/sw/mates/joints/rocker-rules.json --intent examples/sw/mates/joints/rocker-intent.json --out work/rocker-demo
+~~~
+
+预期为 4 个实例、7 项配合、1 个瞬时自由度。在新建的 `work/rocker-demo` 中查看 `report.json` 和 `job/job.json`。再次运行请换一个新目录。`PREPARED` 表示作业已准备好，打开原生装配和拖动需要另行验证。见[选面、传动方向与副本修复](examples/sw/mates/joints/README.md)。
+
+## 在 SOLIDWORKS 中检查和编辑装配
+
+[`sw live`](examples/sw/live/README.md) 通过本机管道与 C# 插件通信。Agent 可重复查询当前零件或装配的特征、实例和面，核对选择，或在隔离副本上检查普通平级装配、换件和删建配合。配合由 SOLIDWORKS 原生 API 创建，副本不需要随附执行插件。
+
+先用 `python -B -m mechrunbook sw tools` 查看入口。Windows 上可[离线编译并测试管道](native/addin/IPC.md)。实机调用必须另获授权并使用专属空会话。[同负载对照](examples/sw/live/README.md)用 `sw live-compare` 离线比较插件与外部 COM 的回执。升级后请重新 `inspect` 获取面键。实测构建在 2023 SP5 上完成原生配合编辑、同几何换件及同负载计时。另一独立会话在未加载本插件时用原生拖动 API 驱动四杆并保存重开。**退出仍可能异常。** 未验证人工手拖、通用提速、异形换件或 2024 SP4。
+
+## 在 Adams Controls 和 Simulink 之间传递信号
+
+[联仿适配与合成示例](examples/adams/controls/README.md)提供可配置的 AEI 接口和 Level-2 MATLAB S-Function。先用 `adams controls-check MODEL.adm CONFIG.json` 核对变量名、编号和顺序。输入列表编号来自模型的 PINPUT 声明。运行后可追加 `--msg RUN.msg` 查找求解器错误，即使 MATLAB 退出码为零也要检查。
+
+在独立的 Adams 2020 和 MATLAB R2024b 案例中，显式传入正确的输入列表编号消除了 PINPUT/0 报错。小车示例已在 Adams 2024.1.1 和 MATLAB R2026b 上测试，使用前请重新编译。三参数调用保留原交换方式，示例传入第四参数 200 启用细分。联仿需另备匹配的授权软件和接口，本包不含厂商组件。
+
+## 从平面轨迹综合双输入五杆与齿轮传动
+
+给出路径点、每段时间、可选尺寸和电机限值。联合筛选两侧曲柄、连杆、肘形与独立传动，核对闭环正解、整段奇异裕量和电机行程。可从淘汰原因追溯需要调整的设计变量。
+
+~~~sh
+python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
+~~~
+
+[示例与复算](examples/synthesis/README.md) 中 8 组几何有 4 组通过数值筛选。输入含假设，整体为 UNVERIFIED，退出码 3。碰撞、动态载荷与制造另验。
+
+## 五杆动力学、连续干涉与探杆有限元
+
+从一组几何和原始轨迹复算两轴加速度、惯性与驱动转矩。在冲击峰值处补算姿态，用整个时程的载荷包络校核锥形探杆。分别检查末端、曲柄与连杆对固定圆柱的连续净空。
+
+~~~sh
+python -B -m mechrunbook dynamics fivebar examples/dynamics/fivebar.json
+~~~
+
+[示例与复算](examples/dynamics/README.md) 中的假设输入返回 UNVERIFIED，退出码 3。区分采样峰值、整段上界和未决区间。探杆采用静力有限元，冲击为给定力脉冲。
 
 ## 诊断失败并联动修正设计
 
@@ -103,6 +183,60 @@ python -B -m mechrunbook concept explore examples/concept/engineering.json
 
 [两种模式的示例](examples/concept/README.md)均返回 UNVERIFIED，退出码 3。课设去价择简。工程示例缺少报价，只提供技术参考。公式、来源和实物性能仍需独立核实。
 
+## 回转件审图与极限尺寸链
+
+对照阶梯轴和通孔套的同一份分段尺寸定义，检查直径间隙、轴向尺寸链、刀具和量具可达性。用可选 OCP 生成 STEP、剖视图和检验计划，按原摘要复验。工艺能力由调用者给出，审图结果不能代替工厂确认或制造放行。
+
+~~~sh
+python -B -m mechrunbook turning tools
+python -B -m mechrunbook turning build examples/turning/pair.json --out turned
+~~~
+
+[输入、示例与复核](examples/turning/README.md)
+
+## 六类目录件联动选型
+
+用有出处的规格和运行工况筛查电机、减速机、轴承、导轨、气缸与紧固件。比较配套型号、安装接口、降额裕量、寿命和替代组合。核对资料适用条件后再解释 BOM，工程缺少安全或制造证据时只作技术参考，课设去价择简。
+
+~~~sh
+python -B -m mechrunbook catalog tools
+python -B -m mechrunbook catalog review examples/catalog/cell.json
+~~~
+
+[输入、示例与复核](examples/catalog/README.md)
+
+## 接触动力学与循环寿命
+
+计算直线运动件的载荷、摩擦、接触压缩和回弹。用能量收支和步长减半检查时程，按每次载荷循环估算损伤。材料曲线、边界和实测校准决定结论适用范围。
+
+~~~sh
+python -B -m mechrunbook impact tools
+python -B -m mechrunbook impact solve examples/impact/stop.json
+~~~
+
+[输入、示例与复核](examples/impact/README.md)
+
+## 多轴工序与故障停机审查
+
+按事件还原行程、作业顺序和并发资源。注入停机或防护异常，检查滑行、隔离、残能、检修与人工复位。模型无法证明真实设备安全。
+
+~~~sh
+python -B -m mechrunbook cycle tools
+python -B -m mechrunbook cycle run examples/cycle/line.json
+~~~
+
+[输入、示例与复核](examples/cycle/README.md)
+
+## 多模块整机审查
+
+同一台设备的各接口都满足额定负载，共用供给仍可能超限。对每个替换件重新核对接口、总需求、任务先后、资源冲突、节拍和维护抽出路径。
+
+~~~sh
+python -B -m mechrunbook system review examples/system/review.json
+~~~
+
+[三模块示例](examples/system/README.md)的共享供给余量为 10 W。将首个负载增加 20 W 就会过载。原例通过模型检查，现场能力与隔离未验，返回 UNVERIFIED 和退出码 3。
+
 ## 原生装配、工程图与明细表交付核对
 
 核对两次记录中的文件摘要、实例引用、参数试改与复原、配合和自由度。逐段核查正反向运动、非零位保存和异地重开，按零件实例对账 BOM。支持重复件。
@@ -112,26 +246,6 @@ python -B -m mechrunbook delivery check examples/delivery/check.json
 ~~~
 
 [离线审查与转换](examples/delivery/README.md) 的合成例返回 UNVERIFIED，退出码 3。原生参数化建模、程序视口拖动和关联图纸实测需独立受控环境，见[五杆样例](examples/sw/fivebar/README.md)。真人手拖及制造另验。
-
-## 五杆动力学、连续干涉与探杆有限元
-
-从一组几何和原始轨迹复算两轴加速度、惯性与驱动转矩。在冲击峰值处补算姿态，用整个时程的载荷包络校核锥形探杆。分别检查末端、曲柄与连杆对固定圆柱的连续净空。
-
-~~~sh
-python -B -m mechrunbook dynamics fivebar examples/dynamics/fivebar.json
-~~~
-
-[示例与复算](examples/dynamics/README.md) 中的假设输入返回 UNVERIFIED，退出码 3。区分采样峰值、整段上界和未决区间。探杆采用静力有限元，冲击为给定力脉冲。
-
-## 从平面轨迹综合双输入五杆与齿轮传动
-
-给出路径点、每段时间、可选尺寸和电机限值。联合筛选两侧曲柄、连杆、肘形与独立传动，核对闭环正解、整段奇异裕量和电机行程。可从淘汰原因追溯需要调整的设计变量。
-
-~~~sh
-python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
-~~~
-
-[示例与复算](examples/synthesis/README.md) 中 8 组几何有 4 组通过数值筛选。输入含假设，整体为 UNVERIFIED，退出码 3。碰撞、动态载荷与制造另验。
 
 ## 轴承配合、加工与拆装空间
 
@@ -222,7 +336,6 @@ python -B -m mechrunbook machine verify first
 ~~~
 
 只调整可变输入时，用 `--previous first` 复验上轮并比较受影响项。硬限值或模型需要修改时另建基线。三维文件和采样帧用于设计评审，不能证明连续无碰撞、实际承载能力或生产安全。
-
 
 ## 检查行程两端是否留有间隙
 
@@ -326,105 +439,27 @@ python examples/sw/forms/package.py plan examples/sw/forms/nominal.json
 
 v0.16.0 还为 [AEI 小车示例](examples/adams/controls/README.md)增加了可选的输入边沿细分。原生装配在专属视口中通过程序拖动验证了反向半速传动和 1 mm/转螺旋副。人工手拖、跨机重开和任意导程仍需另验。工程图仅供参考，伺服结果只覆盖软件联仿。
 
-## 第一次运行
+## 盲验记录与交付复核
 
-[预发行版与校验值](https://github.com/81OvO/MechRunbook/releases) · [更新日志](CHANGELOG.md)
-
-下载源码包后，在解压目录执行第三行即可。准备 Git 和 Python 3.12。在终端执行以下命令即可离线比较两列数据，无需安装依赖包或 CAD。
+先冻结通用工具、环境和评价规则，再由独立方抽取并登记全量样本。按独立留存的摘要检查角色、时间、历史排重、样本覆盖和逐项计算。可选 OCP 支持重建设计包并核对证据。
 
 ~~~sh
-git clone https://github.com/81OvO/MechRunbook.git
-cd MechRunbook
-python -B -m mechrunbook compare examples/compare-pass.json
+python -B -m mechrunbook blind tools
+python -B -m mechrunbook blind pin examples/blind/header.json
 ~~~
 
-[输入样例](examples/compare-pass.json)把毫米观测值与厘米参考值逐点比较。第二个点偏差最大，恰好等于 5 µm 容差，因而通过。下表列出返回 JSON 的关键字段。
+[样例和复核步骤](examples/blind/README.md)只使用合成标识与占位数据。实际新颖性、工作原理差异与工程交付均需独立验收。
 
-| 输入文件 | `worst_index`（从 0 起） | `actual` | `limit` | `status` | 退出码 |
-| --- | ---: | ---: | ---: | --- | ---: |
-| [compare-pass.json](examples/compare-pass.json) | 1 | 0.005 mm | 0.005 mm | PASS | 0 |
-| [compare.json](examples/compare.json) | 1 | 0.020 mm | 0.005 mm | FAIL | 1 |
+## 冻结记录与首答记分
 
-把命令末尾的文件名换成 `compare.json` 即可复现越界。比较前请确认两列的物理量、基准、采样时刻和顺序一致。
-
-## 在 SOLIDWORKS 中检查和编辑装配
-
-[`sw live`](examples/sw/live/README.md) 通过本机管道与 C# 插件通信。Agent 可重复查询当前零件或装配的特征、实例和面，核对选择，或在隔离副本上检查普通平级装配、换件和删建配合。配合由 SOLIDWORKS 原生 API 创建，副本不需要随附执行插件。
-
-先用 `python -B -m mechrunbook sw tools` 查看入口。Windows 上可[离线编译并测试管道](native/addin/IPC.md)。实机调用必须另获授权并使用专属空会话。[同负载对照](examples/sw/live/README.md)用 `sw live-compare` 离线比较插件与外部 COM 的回执。升级后请重新 `inspect` 获取面键。实测构建在 2023 SP5 上完成原生配合编辑、同几何换件及同负载计时。另一独立会话在未加载本插件时用原生拖动 API 驱动四杆并保存重开。**退出仍可能异常。** 未验证人工手拖、通用提速、异形换件或 2024 SP4。
-
-## 在 Adams Controls 和 Simulink 之间传递信号
-
-[联仿适配与合成示例](examples/adams/controls/README.md)提供可配置的 AEI 接口和 Level-2 MATLAB S-Function。先用 `adams controls-check MODEL.adm CONFIG.json` 核对变量名、编号和顺序。输入列表编号来自模型的 PINPUT 声明。运行后可追加 `--msg RUN.msg` 查找求解器错误，即使 MATLAB 退出码为零也要检查。
-
-在独立的 Adams 2020 和 MATLAB R2024b 案例中，显式传入正确的输入列表编号消除了 PINPUT/0 报错。小车示例已在 Adams 2024.1.1 和 MATLAB R2026b 上测试，使用前请重新编译。三参数调用保留原交换方式，示例传入第四参数 200 启用细分。联仿需另备匹配的授权软件和接口，本包不含厂商组件。
-
-## 从运动目标推断配合
-
-装配里有两个独立输入。转动输入臂时，指针应反向转动 1.5 倍。推滑台时，指针应保持静止。提供几何、初始位姿和运动目标即可离线规划，无需预写关节表。
+核对规则、工具与环境摘要，复查来源、取题顺序、首答证据、复验和缺答。分别列出外部新需求、公开历史题、代理替代及合成测试。记录一致不能证明独立性或实物性能。
 
 ~~~sh
-python -B -m mechrunbook sw mate-plan examples/sw/mates/independent_axes/discover.json --intent examples/sw/mates/independent_axes/intent.json --out work/two-inputs
-python -B -m mechrunbook sw mate-autofix examples/sw/mates/independent_axes/damaged.json --intent examples/sw/mates/independent_axes/intent.json --out work/two-fixed
-python -B -m mechrunbook sw mate-diagnose work/two-fixed/request.json --intent examples/sw/mates/independent_axes/intent.json
+python -B -m mechrunbook exam tools
+python -B -m mechrunbook exam audit examples/exam/record.json
 ~~~
 
-第一条命令为 4 个实例规划 8 项配合。第二条从另一份损坏的装配请求出发，补齐一项导向约束并修正一项齿轮配合。第三条应返回 `OK`。检查 `responses` 中指针的增益 `[-1.5, 0]`，复核两个输入是否互相独立。
-
-[双输入示例](examples/sw/mates/independent_axes/README.md) · [自动规划和修复的适用范围](examples/sw/mates/planner/README.md) · [原生配合回读复核](examples/sw/mates/readback/README.md)
-
-规划器只检查给定姿态下的瞬时运动。凸轮、蜗杆及齿条传动仍需用 `sw mate-compose` 等工具明确指定连接关系。几何有歧义或预期运动超出搜索范围时，请核实候选实体，再使用下方显式规则。
-
-## 根据几何和运动目标准备配合
-
-例如，四杆机构有三个实例共用同一个长杆文件。下面两条命令先查找机架与曲柄的候选几何，再按独立的运动目标准备整套配合。均可离线运行。
-
-~~~sh
-python -B -m mechrunbook sw mate-scan examples/sw/mates/joints/rocker-discover.json --between Base Crank
-python -B -m mechrunbook sw mate-build examples/sw/mates/joints/rocker-discover.json --rules examples/sw/mates/joints/rocker-rules.json --intent examples/sw/mates/joints/rocker-intent.json --out work/rocker-demo
-~~~
-
-预期为 4 个实例、7 项配合、1 个瞬时自由度。在新建的 `work/rocker-demo` 中查看 `report.json` 和 `job/job.json`。再次运行请换一个新目录。`PREPARED` 表示作业已准备好，打开原生装配和拖动需要另行验证。见[选面、传动方向与副本修复](examples/sw/mates/joints/README.md)。
-
-## 按问题选择工具
-
-交给 Agent 时，先让它阅读 [SKILL.md](.agents/skills/mechrunbook/SKILL.md)。下面是一条可以直接交给它的请求。
-
-> 只做离线计算。用仓库里的曲柄滑块示例，求曲柄转到 90° 时的滑块位移，给出单位和命令，说明这个结果能验证什么。
-
-~~~sh
-python -B -m mechrunbook sw linkage-pose examples/sw/linkage/slider.json --phase 90
-~~~
-
-[这组参数](examples/sw/linkage/slider.json)返回 **28.1754 mm**。这里的 `SOLVED` 表示位姿已算出，`cad_started` 和 `motion_verified` 都是 `false`。
-
-下表省略共同前缀 `python -B -m mechrunbook`。Windows 也可使用 [MechRunbook.ps1](MechRunbook.ps1)。
-
-| 目标 | 入口 | 示例与说明 |
-| --- | --- | --- |
-| 发现可用能力和参数 | `tools`、`sw tools`、`adams tools` | [命令与 Python API](GUIDE.md) |
-| 求曲柄滑块位移或四连杆摆角 | `solve` | [机构参数](examples/solve.json) |
-| 复用已有解，试验新限值 | `check` | [原限值](examples/limits.json) · [收窄限值](examples/narrow.json) |
-| 将已有判定导出为 HTML 和 CSV | `report` | [报告和文件约定](GUIDE.md) |
-| 绘制可交互的机构简图 | `sw linkage-view` | [平面连杆](examples/sw/linkage/README.md) |
-| 推断配合、诊断并修复装配请求 | `sw mate-plan`、`sw mate-autofix` | [双输入与局部修复](examples/sw/mates/independent_axes/README.md) |
-| 对照原生回读与带符号运动 | `sw mate-readback` | [回读规则与证据要求](examples/sw/mates/readback/README.md) |
-| 匹配实例、几何和关节 | `sw mate-scan`、`sw mate-build` | [四杆与导轨](examples/sw/mates/joints/README.md) |
-| 修复配合请求、复用已有几何目录 | `sw mate-repair`、`sw mate-from-receipt` | [传动修复与目录绑定](examples/sw/mates/joints/README.md) |
-| 组合交错轴与径向凸轮 | `sw mate-compose`、`sw mate-train-cycle` | [双工位直动机构](examples/sw/mates/radial_train/README.md) |
-| 求偏心盘凸轮的行程与压力角 | `sw mate-compose`、`sw mate-cam-cycle` | [两级齿轮与凸轮](examples/sw/mates/cam_train/README.md) |
-| 按轴线、端面和直边组合配合 | `sw mate-catalog`、`sw mate-compose` | [双齿条传动](examples/sw/mates/transmission/README.md) |
-| 编辑装配副本、检查选点和传动关系 | `sw mate-patch`、`sw mate-edit`、`sw mate-pick`、`sw mate-diagnose` | [使用指南](GUIDE.md) · [错误传动示例](examples/sw/mates/diagnostics/README.md) |
-| 检查配合、自由度与联动证据 | `sw mate-list`、`sw drag-check` | [装配示例](examples/sw/mates/README.md) · [运动验收](examples/sw/motion/README.md) |
-| 生成 Adams 模型或复核已有求解结果 | `adams build`、`adams check` | [Adams 示例](examples/adams/README.md) |
-
-## 看一份完整报告
-
-~~~sh
-python -B -m mechrunbook run examples/batch.json --out work/demo
-~~~
-
-打开 `work/demo/report.html`，可查看曲线、限值和最差点。[四个合成工况](examples/batch.json)中，滑块偏差和摇杆角度范围各有一个越界例。预期 **2 PASS、2 FAIL**，整批退出码为 `1`。再次运行请换用新目录，工具会拒绝覆盖已有结果。
+[输入、示例与复核](examples/exam/README.md)
 
 ## 验证范围
 

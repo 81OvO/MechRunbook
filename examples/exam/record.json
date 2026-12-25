@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "freeze": {
+    "at": "2000-01-01T00:00:01Z",
+    "runner": "R01",
+    "bindings": {
+      "version": "0.0.0",
+      "tools_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "scripts_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "rules_sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "environment_sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+    },
+    "prior": [
+      {
+        "id": "D00",
+        "aliases": [
+          "X00"
+        ],
+        "brief_sha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+      }
+    ],
+    "size": 3,
+    "rubric": {
+      "C01": 60,
+      "C02": 40
+    },
+    "pass_points": 80
+  },
+  "freeze_sha256": "755343db161e50c1e3220e8be2595d648c2f374c0cf1c459c9ae8e1af611b711",
+  "draw": {
+    "at": "2000-01-01T00:00:07Z",
+    "by": "R02",
+    "selected": [
+      {
+        "id": "D01",
+        "aliases": [
+          "X01"
+        ],
+        "source": "synthetic",
+        "author": "R03",
+        "created_at": "2000-01-01T00:00:02Z",
+        "obtained_at": "2000-01-01T00:00:04Z",
+        "brief_sha256": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+        "source_sha256": "6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",
+        "human": false,
+        "unfamiliar": false,
+        "real": false,
+        "difficult": false
+      },
+      {
+        "id": "D02",
+        "aliases": [
+          "X02"
+        ],
+        "source": "synthetic",
+        "author": "R03",
+        "created_at": "2000-01-01T00:00:03Z",
+        "obtained_at": "2000-01-01T00:00:05Z",
+        "brief_sha256": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
+        "source_sha256": "785f3ec7eb32f30b90cd0fcf3657d388b5ff4297f2f9716ff66e9b69c05ddd09",
+        "human": false,
+        "unfamiliar": false,
+        "real": false,
+        "difficult": false
+      },
+      {
+        "id": "D03",
+        "aliases": [
+          "X03"
+        ],
+        "source": "synthetic",
+        "author": "R03",
+        "created_at": "2000-01-01T00:00:04Z",
+        "obtained_at": "2000-01-01T00:00:06Z",
+        "brief_sha256": "3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278",
+        "source_sha256": "535fa30d7e25dd8a49f1536779734ec8286108d115da5045d77f3b4185d8f790",
+        "human": false,
+        "unfamiliar": false,
+        "real": false,
+        "difficult": false
+      }
+    ]
+  },
+  "draw_sha256": "93d957561e03a60f4e99dc3059702d3a1df5450c24797b252e47a385e04f917e",
+  "records": {
+    "D01": [
+      {
+        "n": 1,
+        "started_at": "2000-01-01T00:00:08Z",
+        "reviewed_at": "2000-01-01T00:00:09Z",
+        "reviewer": "R04",
+        "bindings": {
+          "version": "0.0.0",
+          "tools_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+          "scripts_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+          "rules_sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+          "environment_sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+        },
+        "brief_sha256": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+        "points": {
+          "C01": 26,
+          "C02": 14
+        },
+        "review": "FAIL",
+        "physical": "UNVERIFIED",
+        "evidence": {
+          "log": "48449a14a4ff7d79bb7a1b6f3d488eba397c36ef25634c111b49baf362511afc",
+          "submission": "5316ca1c5ddca8e6ceccfce58f3b8540e540ee22f6180fb89492904051b3d531",
+          "assessment": "a46e37632fa6ca51a13fe39a567b3c23b28c2f47d8af6be9bd63e030e214ba38"
+        }
+      },
+      {
+        "n": 2,
+        "started_at": "2000-01-01T00:00:10Z",
+        "reviewed_at": "2000-01-01T00:00:11Z",
+        "reviewer": "R04",
+        "bindings": {
+          "version": "0.0.0",
+          "tools_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+          "scripts_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+          "rules_sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+          "environment_sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+        },
+        "brief_sha256": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+        "points": {
+          "C01": 50,
+          "C02": 34
+        },
+        "review": "PASS",
+        "physical": "UNVERIFIED",
+        "evidence": {
+          "log": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
+          "submission": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+          "assessment": "37834f2f25762f23e1f74a531cbe445db73d6765ebe60878a7dfbecd7d4af6e1"
+        }
+      }
+    ],
+    "D02": [
+      {
+        "n": 1,
+        "started_at": "2000-01-01T00:00:12Z",
+        "reviewed_at": "2000-01-01T00:00:13Z",
+        "reviewer": "R04",
+        "bindings": {
+          "version": "0.0.0",
+          "tools_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+          "scripts_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+          "rules_sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+          "environment_sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+        },
+        "brief_sha256": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
+        "points": {
+          "C01": 59,
+          "C02": 35
+        },
+        "review": "PASS",
+        "physical": "UNVERIFIED",
+        "evidence": {
+          "log": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477",
+          "submission": "89aa1e580023722db67646e8149eb246c748e180e34a1cf679ab0b41a416d904",
+          "assessment": "1be00341082e25c4e251ca6713e767f7131a2823b0052caf9c9b006ec512f6cb"
+        }
+      }
+    ]
+  },
+  "close": {
+    "at": "2000-01-01T00:00:15Z",
+    "bindings": {
+      "version": "0.0.0",
+      "tools_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "scripts_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "rules_sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "environment_sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+    }
+  },
+  "ledger_sha256": "0fce752cdcc3eaf3b286bdb59be433244f3a2e29e44be09806bc74676a3e0882"
+}

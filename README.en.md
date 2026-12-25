@@ -4,7 +4,18 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.44.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.45.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Frozen records and first-attempt scoring
+
+Reconcile rules, environment and tool digests with the draw, evidence, attempts and missing work. Separate fresh external briefs from public historical tasks, proxy cases and synthetic tests. Consistent records cannot establish independence or physical success.
+
+~~~sh
+python -B -m mechrunbook exam tools
+python -B -m mechrunbook exam audit examples/exam/record.json
+~~~
+
+[Inputs, example and verification](examples/exam/README.md)
 
 ## Multi-axis process and fault review
 

@@ -31,6 +31,7 @@ def tools(*, registry=None):
             "catalog": "catalog review INPUT -> check catalog evidence, matching interfaces, loads, alternatives and BOM",
             "impact": "impact solve INPUT -> integrate guided motion, unilateral compliant contact, dissipation and fatigue",
             "cycle": "cycle run INPUT -> replay axis trajectories, limits, sequenced processes and fault recovery",
+            "exam": "exam audit INPUT -> reconcile freeze, sampling, first answers, retries and missing evidence",
             "blind": "blind tools -> commit a draw, replay all cases and verify evidence and designs",
             "system": "system review INPUT -> verify interfaces, shared supply, substitutions, performance and maintenance",
             "diagnose": "diagnose search INPUT -> trace failed checks, test corrections and rebuild linked designs",

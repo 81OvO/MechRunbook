@@ -2,6 +2,14 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.45.0 预发行版 / Pre-release · 冻结记录与首答记分 / Frozen records and first-attempt scoring
+
+核对规则、工具与环境摘要，复查来源、取题顺序、首答证据、复验和缺答。分别列出外部新需求、公开历史题、代理替代及合成测试。记录一致不能证明独立性或实物性能。
+
+Reconcile rules, environment and tool digests with the draw, evidence, attempts and missing work. Separate fresh external briefs from public historical tasks, proxy cases and synthetic tests. Consistent records cannot establish independence or physical success.
+
+[调用与验收 / Usage and checks](examples/exam/README.md) · `python -B -m mechrunbook exam audit examples/exam/record.json`
+
 ## v0.44.0 预发行版 / Pre-release · 多轴工序与故障停机审查 / Multi-axis process and fault review
 
 按事件还原行程、作业顺序和并发资源。注入停机或防护异常，检查滑行、隔离、残能、检修与人工复位。模型无法证明真实设备安全。

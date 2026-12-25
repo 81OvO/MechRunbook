@@ -1,16 +1,19 @@
 """CLI for portable manufacturing review drawings and two base inspection checks."""
 from hashlib import sha256
+import json
 from pathlib import Path
 
-from .. import __version__
+from .. import __version__, artifacts
+from .fit import fit
 from .engine import fields, number, scalar
 from .package import COMMON, WELDED, package, read, replay
 
 
 def register(commands):
-    parser = commands.add_parser("manufacture", allow_abbrev=False, help="detail a plate or twin-rib weldment")
+    parser = commands.add_parser("manufacture", allow_abbrev=False, help="review bearing fits, plate or welded details")
     ops = parser.add_subparsers(dest="operation", required=True)
     ops.add_parser("tools", allow_abbrev=False, help="describe drawing and replay commands")
+    ops.add_parser("fit", allow_abbrev=False, help="check bearing seat fits, process and access").add_argument("source")
     run = ops.add_parser("build", allow_abbrev=False, help="create a new drawing set with BOM and inspection limits")
     run.add_argument("source", help="design JSON or - for stdin")
     run.add_argument("--out", required=True, help="new directory")
@@ -37,18 +40,36 @@ def _check(result, digest, data):
                 scope="Final base length and underside Ra only", checks=checks)
 
 
+def _fit_request(path):
+    from ..agent.cli import _convert
+    from ..optimize.cli import _Integer, _Real
+    try:
+        raw = artifacts._read(path, 1048576)
+        spec = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=artifacts._pairs,
+                          parse_constant=artifacts._float, parse_int=_Integer, parse_float=_Real)
+        nested = spec.get("bearings") if type(spec) is dict else None
+        if type(nested) is dict and nested.get("mode") == "course":
+            nested.pop("prices", None)
+        return _convert(spec)
+    except RecursionError as error:
+        raise ValueError("excessive input nesting") from error
+
+
 def dispatch(args):
     op = args.operation
     answer = dict(tool="manufacture "+op, schema=1, version=__version__, native_status="NOT_RUN")
     if op == "tools":
-        return dict(answer, status="OK", commands=["manufacture build INPUT --out NEW_DIR",
+        return dict(answer, status="OK", commands=["manufacture fit INPUT", "manufacture build INPUT --out NEW_DIR",
                     "manufacture verify DIR", "manufacture inspect DIR MEASUREMENTS"],
-                    examples={m:f"examples/manufacture/{m}.json" for m in ("welded", "plate")},
+                    examples={m:f"examples/manufacture/{m}.json" for m in ("welded", "plate", "fit")},
+                    fit_guide="examples/manufacture/fit.md", fit_api="mechrunbook.manufacture.fit",
                     guide="examples/manufacture/README.md", api="mechrunbook.manufacture.build",
                     files={"plate":list(COMMON), "welded":list(WELDED)},
-                    scope="Finished plate or identical full-width ribs with four continuous fillet runs. Review only.",
-                    exit_codes={"0":"built, replayed or two readings in range", "1":"reading outside limit",
-                                "2":"input, layout or file error"})
+                    scope="Bearing support fits and access, finished plates or identical full-width ribs. Review only.",
+                    exit_codes={"0":"built, replayed or checks passed", "1":"outside limit",
+                                "2":"input, layout or file error", "3":"assumptions or insufficient evidence"})
+    if op == "fit":
+        return dict(answer, **fit(_fit_request(args.source)))
     if op == "build":
         folder = Path(args.out)
         if folder.exists() or folder.is_symlink() or folder.is_junction():

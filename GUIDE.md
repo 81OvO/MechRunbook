@@ -2,6 +2,18 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.33.0 轴承配合、加工与拆装空间 / Bearing fits, machining and service access
+
+复算轴承选型，核对配合、挡肩、圆角和轴向尺寸链的极限值。按工序检查尺寸能力和表面粗糙度，分别检查装入及维护路径。 比较名义与最坏值。复核公差依据、实际刀具、压装受力、剩余游隙和现场障碍。
+
+Recompute the bearing selection, then check limiting fits, shoulders, fillets and the axial stack. Compare machining capability and roughness with each drawing requirement. Check installation and service envelopes separately. Review nominal and worst cases, tolerance evidence, tooling, press loads, residual internal clearance and site obstructions.
+
+`python -B -m mechrunbook manufacture fit examples/manufacture/fit.json` · [输入与判据 / Inputs and checks](examples/manufacture/fit.md)
+
+偏差和工艺带宽用 μm，名义值与间隙用 mm。嵌套请求保留大小写敏感的键，参见下节 PowerShell 解析说明。
+
+Use micrometres for deviations and process widths, millimetres for basic dimensions and gaps. Preserve key case when reading the nested selection in PowerShell as described below.
+
 ## 0.32.0 深沟球轴承的匹配与替代 / Selecting and substituting deep groove ball bearings
 
 从旋转轴的原始工况重算两端载荷。按额定寿命、静载、脂润滑转速、安装尺寸与防护要求逐件筛选，保留来源和替代条件。 工程模式先核技术约束再核报价和供货。课设模式只在功能合格项中择简。缺少目录数据或上游依据时须核实。

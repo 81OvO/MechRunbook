@@ -4,7 +4,17 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.32.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.33.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 轴承配合、加工与拆装空间
+
+复算轴承选型，核对配合、挡肩、圆角和轴向尺寸链的极限值。按工序检查尺寸能力和表面粗糙度，分别检查装入及维护路径。
+
+~~~sh
+python -B -m mechrunbook manufacture fit examples/manufacture/fit.json
+~~~
+
+比较名义与最坏值。复核公差依据、实际刀具、压装受力、剩余游隙和现场障碍。 [算例和假设](examples/manufacture/fit.md)
 
 ## 深沟球轴承的匹配与替代
 

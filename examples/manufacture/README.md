@@ -1,5 +1,7 @@
 # 底板与双横板焊件 · Plate and twin-rib drawings
 
+[轴承座配合、工艺和拆装空间 / Bearing seat fits, machining and access](fit.md)
+
 [焊件](welded.json)有三件、两行 BOM、四条焊缝。先打开 `assembly.svg` 找气泡 2，再打开 `rib.svg` 核对横板规格和每套两件的数量。独立[底板](plate.json)只有一张 `base.svg`，焊缝表只含表头。
 
 The [weldment](welded.json) has three components, two BOM rows and four weld runs. Start with balloon 2 in `assembly.svg`. Open `rib.svg` to check the dimensions and quantity of two per set. The [standalone plate](plate.json) has one drawing, `base.svg`, and a weld table with only a header.

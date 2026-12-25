@@ -4,7 +4,17 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.32.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.33.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Bearing fits, machining and service access
+
+Recompute the bearing selection, then check limiting fits, shoulders, fillets and the axial stack. Compare machining capability and roughness with each drawing requirement. Check installation and service envelopes separately.
+
+~~~sh
+python -B -m mechrunbook manufacture fit examples/manufacture/fit.json
+~~~
+
+Review nominal and worst cases, tolerance evidence, tooling, press loads, residual internal clearance and site obstructions. [Example and assumptions](examples/manufacture/fit.md)
 
 ## Selecting and substituting deep groove ball bearings
 

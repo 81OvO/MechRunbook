@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.33.0 预发行版 / Pre-release · 轴承配合、加工与拆装空间 / Bearing fits, machining and service access
+
+- 复算轴承选型，核对配合、挡肩、圆角和轴向尺寸链的极限值。按工序检查尺寸能力和表面粗糙度，分别检查装入及维护路径。
+- Recompute the bearing selection, then check limiting fits, shoulders, fillets and the axial stack. Compare machining capability and roughness with each drawing requirement. Check installation and service envelopes separately.
+
+[示例 / Example](examples/manufacture/fit.md)
+
 ## v0.32.0 预发行版 / Pre-release · 深沟球轴承的匹配与替代 / Selecting and substituting deep groove ball bearings
 
 - 从旋转轴的原始工况重算两端载荷。按额定寿命、静载、脂润滑转速、安装尺寸与防护要求逐件筛选，保留来源和替代条件。

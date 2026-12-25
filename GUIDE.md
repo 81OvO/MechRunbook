@@ -2,6 +2,14 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.31.0 偏载圆轴与两端支柱校核 / Offset shaft loads and support checks
+
+用支座反力把简支圆轴与两根压柱的校核联系起来。按工况检查弯曲、横剪、峰值挠度、全反复弯曲疲劳、压缩和弹性屈曲，查看控制项和裕量。 示例含假设，预期 UNVERIFIED，退出码 3。先核对材料、载荷、循环数与模型适用性，再读数值筛选结果。
+
+Trace each support reaction from a simply supported rotating shaft to a post. Check bending, transverse shear, peak deflection, fully reversed bending fatigue, compression and elastic buckling for each alternative load case. The example uses assumptions and returns UNVERIFIED with exit code 3. Check the sources, cycle count and model limits before using the numerical screen.
+
+`python -B -m mechrunbook verification span examples/verification/span.json` · [输入与判据 / Inputs and checks](examples/verification/span.md)
+
 ## 0.30.0 整机综合验收 / Integrated design review
 
 由外部设计者制定任务书与方案。以[复合输入](examples/design/README.md)把计算图、可动装配和图签联系起来。用 `$inputs`、`$requirements` 或节点结果传递工程量，逐项复核单位、符号、适用域。审查装配的实际质量、运动关系、装入路径、实体和每种零件的图纸。只有所有已声明的要求及装配检查通过时才有 PASS。缺失需求、实际传动、可靠性和安全等未声明条件由工程师另审。

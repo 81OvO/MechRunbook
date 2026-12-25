@@ -1,4 +1,4 @@
-"""python -m mechrunbook.verification {tools,run,sweep,clearance}"""
+"""python -m mechrunbook.verification {tools,span,run,sweep,clearance}"""
 import json
 
 from ..__main__ import Parser
@@ -13,7 +13,7 @@ def main():
     except (ValueError, OSError, ArithmeticError, LookupError, TypeError, RuntimeError) as exc:
         result = dict(schema=1, status="ERROR", error=dict(type=type(exc).__name__, message=str(exc)))
     print(json.dumps(result, ensure_ascii=True, allow_nan=False))
-    return {"FAIL": 1, "ERROR": 2}.get(result["status"], 0)
+    return {"FAIL": 1, "ERROR": 2, "UNVERIFIED": 3}.get(result["status"], 0)
 
 
 if __name__ == "__main__":

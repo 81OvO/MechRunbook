@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "model": "rotating_span",
+  "shaft": {
+    "span_mm": 400, "d_mm": 24,
+    "material": {
+      "id": "demo-shaft", "basis": "assumed", "source": "Synthetic smooth shaft at room temperature",
+      "E_MPa": 205000, "yield_MPa": 320,
+      "reversed_bending_MPa": 140, "tested_cycles": 10000000
+    }
+  },
+  "posts": {
+    "material": {
+      "id": "demo-posts", "basis": "assumed", "source": "Synthetic straight solid posts at room temperature",
+      "E_MPa": 200000, "yield_MPa": 280, "proportional_limit_MPa": 180
+    },
+    "left": {"length_mm": 480, "d_mm": 16, "K": 1},
+    "right": {"length_mm": 500, "d_mm": 16, "K": 1}
+  },
+  "limits": {
+    "basis": "assumed", "source": "Illustrative design targets",
+    "yield_factor": 2, "buckling_factor": 3, "fatigue_factor": 1.8, "deflection_mm": 0.3
+  },
+  "cases": [
+    {"id": "offset", "basis": "assumed", "source": "Synthetic fixed downward radial force",
+     "force_N": 600, "x_mm": 120, "cycles": 5000000},
+    {"id": "center", "basis": "assumed", "source": "Synthetic alternative load at midspan",
+     "force_N": 650, "x_mm": 200, "cycles": 10000000}
+  ]
+}

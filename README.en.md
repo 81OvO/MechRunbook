@@ -4,7 +4,17 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.30.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.31.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Offset shaft loads and support checks
+
+Trace each support reaction from a simply supported rotating shaft to a post. Check bending, transverse shear, peak deflection, fully reversed bending fatigue, compression and elastic buckling for each alternative load case.
+
+~~~sh
+python -B -m mechrunbook verification span examples/verification/span.json
+~~~
+
+The example uses assumptions and returns UNVERIFIED with exit code 3. Check the sources, cycle count and model limits before using the numerical screen. [Example and assumptions](examples/verification/span.md)
 
 ## From engineering calculations to a checked assembly
 

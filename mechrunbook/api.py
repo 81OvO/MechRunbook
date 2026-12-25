@@ -34,7 +34,7 @@ def tools(*, registry=None):
             "knowledge": "knowledge tools -> source records, unit checks, citations, machine binding and experience",
             "machine": "machine tools -> parameter graphs, assemblies, checks, revisions and delivery replay",
             "manufacture": "manufacture build INPUT --out NEW_DIR -> plate drawings, weld schedule and BOM",
-            "verification": "verification tools -> combined shaft loads, fatigue, swept disks and axial stop clearance",
+            "verification": "verification tools -> shaft and post load transfer, combined shaft loads, fatigue, swept disks and axial stop clearance",
             "agent": "agent run INPUT --out NEW_DIR -> design, validate, revise and deliver a cantilever",
             "optimize": "optimize solve INPUT [--out NEW_DIR] -> engineering or course cantilever design search",
             "fea": "fea solve INPUT [--out NEW_DIR] -> cantilever stress, deflection, modes and buckling",

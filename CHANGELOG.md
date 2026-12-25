@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.31.0 预发行版 / Pre-release · 偏载圆轴与两端支柱校核 / Offset shaft loads and support checks
+
+- 用支座反力把简支圆轴与两根压柱的校核联系起来。按工况检查弯曲、横剪、峰值挠度、全反复弯曲疲劳、压缩和弹性屈曲，查看控制项和裕量。
+- Trace each support reaction from a simply supported rotating shaft to a post. Check bending, transverse shear, peak deflection, fully reversed bending fatigue, compression and elastic buckling for each alternative load case.
+
+[示例 / Example](examples/verification/span.md)
+
 ## v0.30.0 预发行版 / Pre-release · 整机综合验收 / Integrated design review
 
 - 用 [design](examples/design/README.md) 将整机计算、选型结果和尺寸引用连接到可动装配。同一份零件定义生成 STEP、审查图和 BOM。验证时从根输入重建，检查文件集合、数量、包络和原始失败。

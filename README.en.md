@@ -4,7 +4,18 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.39.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.40.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Audit a blind study and its deliveries
+
+Freeze general tools, runtime and evaluation rules before an independent draw. Record the entire sample set. Check roles, chronology, history, coverage and calculations against a separately retained digest. Optional OCP supports rebuilding designs and checking file evidence.
+
+~~~sh
+python -B -m mechrunbook blind tools
+python -B -m mechrunbook blind pin examples/blind/header.json
+~~~
+
+The [protocol examples](examples/blind/README.md) use synthetic identifiers and placeholders. Actual novelty, differences in principle and engineering deliverables need independent review.
 
 ## Review a modular machine
 

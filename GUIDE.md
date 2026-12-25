@@ -2,6 +2,14 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.40.0 盲验记录与交付复核 / Blind study and delivery review
+
+冻结通用能力和规则后由独立方抽取。设计前以 `blind pin` 登记全部样本，独立留存摘要。用 `blind review` 复算原始判据、历次输入和最终结果，用 `blind verify` 核对每个交付包和原件。保留失败与未覆盖项。示例均为合成数据。
+
+After freezing general capabilities and rules, use an independent draw. Commit every sample with `blind pin` before design. Keep the digest independently. Replay earlier inputs and final calculations with `blind review`. Rebuild deliveries and check originals with `blind verify`. Retain failures and unresolved items. All examples are synthetic.
+
+`python -B -m mechrunbook blind tools` · [记录与证据 / Records and evidence](examples/blind/README.md)
+
 ## 0.39.0 多模块整机审查 / Modular system review
 
 建立同一整机基准，逐对声明接口和模块版次，列出共享供给、资源、工序和维护空间。`system review` 分别计算原机与每个替换方案。查看 `issues`、`pools`、`performance` 和 `service`，按独立留存的 `review_sha256` 重算，区分模型通过与实物验证。

@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.40.0 预发行版 / Pre-release · 盲验记录与交付复核 / Blind study and delivery review
+
+- 新增 `blind pin`、`review`、`verify`。登记冻结与独立抽取记录，检查全量样本、角色、历史排重、原理标签和历次校核，按原清单重建设计与核对证据。公开样例仅为合成协议数据。
+- Added `blind pin`, `review` and `verify`. Commit the freeze and independent draw records, inspect all submissions, roles, historical matches, principle labels and calculation revisions, and replay designs against retained manifests. Public examples use synthetic protocol data only.
+
+[盲验审查 / Blind study review](examples/blind/README.md)
+
 ## v0.39.0 预发行版 / Pre-release · 多模块整机审查 / Modular system review
 
 - 新增 `system review`。核对成对接口、方向、版次和共享供给，计算工序冲突、整机周期及产能，逐步检查隔离依赖与轴向拆卸空间。逐个替换模块重新审查，保留失败证据并支持摘要复算。

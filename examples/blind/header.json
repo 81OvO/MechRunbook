@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "freeze": {
+    "at": "2000-01-01T00:00:00Z",
+    "tools_sha256": "4426175addb7c9e64abdf3198b4191b815e31ca3cfce5e5788905baa0a7a40be",
+    "environment_sha256": "01d64f3716b528ff5dc044bd616758f8ea92d96fcdbde2120185afccc6a73e71",
+    "rules_sha256": "36bea88d66d213f528cef2db58027a618128d373b66feff585b409dc26de4d39"
+  },
+  "draw": {
+    "at": "2000-01-01T01:00:00Z",
+    "by": "R1",
+    "record_sha256": "48d9489bd6dfc146e7287fb6fb5c0469a0dfd7b788dcba13e8f0a48dbec4eb42",
+    "history_sha256": "4d171fc64e7c7de0c34fd1392249a363d8a3c61d91e98caeefba8a3769c263a5",
+    "prior": [
+      "X0"
+    ],
+    "samples": [
+      {
+        "id": "A",
+        "device": "XA",
+        "brief_sha256": "2600bc9b59224479498e2a5d2d4d320f27cef95cffad2220dc91e8035bb8ddbc",
+        "requirements_sha256": "2eef2910a3ce1244b257f679d53447152e48c232afc158cbc54f6269683d2b81",
+        "criteria": {
+          "c": {
+            "unit": "1",
+            "cmp": ">=",
+            "limit": 1
+          }
+        }
+      },
+      {
+        "id": "B",
+        "device": "XB",
+        "brief_sha256": "8a57a99943632750c070d1079e839f8b140201f5721675814de62b75c6cc28d1",
+        "requirements_sha256": "5ac630835254a7ce44c1a4cd870f4250146336c39e817ded26115793d52269f1",
+        "criteria": {
+          "c": {
+            "unit": "1",
+            "cmp": ">=",
+            "limit": 2
+          }
+        }
+      },
+      {
+        "id": "C",
+        "device": "XC",
+        "brief_sha256": "9a86063d222bc4ab9485ff4bc69a78c1ed0959faf62dfd50d3a9a0d23529b01f",
+        "requirements_sha256": "30f9ddfa488e0ef0b114b1d8685b4c6c9d8a25e2679507c7e7c30ee4c8629b55",
+        "criteria": {
+          "c": {
+            "unit": "1",
+            "cmp": ">=",
+            "limit": 3
+          }
+        }
+      }
+    ]
+  }
+}

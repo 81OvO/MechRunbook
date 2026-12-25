@@ -4,7 +4,18 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.39.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.40.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 盲验记录与交付复核
+
+先冻结通用工具、环境和评价规则，再由独立方抽取并登记全量样本。按独立留存的摘要检查角色、时间、历史排重、样本覆盖和逐项计算。可选 OCP 支持重建设计包并核对证据。
+
+~~~sh
+python -B -m mechrunbook blind tools
+python -B -m mechrunbook blind pin examples/blind/header.json
+~~~
+
+[样例和复核步骤](examples/blind/README.md)只使用合成标识与占位数据。实际新颖性、工作原理差异与工程交付均需独立验收。
 
 ## 多模块整机审查
 

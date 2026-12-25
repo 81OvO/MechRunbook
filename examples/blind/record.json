@@ -1,0 +1,280 @@
+{
+  "schema": 1,
+  "freeze": {
+    "at": "2000-01-01T00:00:00Z",
+    "tools_sha256": "4426175addb7c9e64abdf3198b4191b815e31ca3cfce5e5788905baa0a7a40be",
+    "environment_sha256": "01d64f3716b528ff5dc044bd616758f8ea92d96fcdbde2120185afccc6a73e71",
+    "rules_sha256": "36bea88d66d213f528cef2db58027a618128d373b66feff585b409dc26de4d39"
+  },
+  "draw": {
+    "at": "2000-01-01T01:00:00Z",
+    "by": "R1",
+    "record_sha256": "48d9489bd6dfc146e7287fb6fb5c0469a0dfd7b788dcba13e8f0a48dbec4eb42",
+    "history_sha256": "4d171fc64e7c7de0c34fd1392249a363d8a3c61d91e98caeefba8a3769c263a5",
+    "prior": [
+      "X0"
+    ],
+    "samples": [
+      {
+        "id": "A",
+        "device": "XA",
+        "brief_sha256": "2600bc9b59224479498e2a5d2d4d320f27cef95cffad2220dc91e8035bb8ddbc",
+        "requirements_sha256": "2eef2910a3ce1244b257f679d53447152e48c232afc158cbc54f6269683d2b81",
+        "criteria": {
+          "c": {
+            "unit": "1",
+            "cmp": ">=",
+            "limit": 1
+          }
+        }
+      },
+      {
+        "id": "B",
+        "device": "XB",
+        "brief_sha256": "8a57a99943632750c070d1079e839f8b140201f5721675814de62b75c6cc28d1",
+        "requirements_sha256": "5ac630835254a7ce44c1a4cd870f4250146336c39e817ded26115793d52269f1",
+        "criteria": {
+          "c": {
+            "unit": "1",
+            "cmp": ">=",
+            "limit": 2
+          }
+        }
+      },
+      {
+        "id": "C",
+        "device": "XC",
+        "brief_sha256": "9a86063d222bc4ab9485ff4bc69a78c1ed0959faf62dfd50d3a9a0d23529b01f",
+        "requirements_sha256": "30f9ddfa488e0ef0b114b1d8685b4c6c9d8a25e2679507c7e7c30ee4c8629b55",
+        "criteria": {
+          "c": {
+            "unit": "1",
+            "cmp": ">=",
+            "limit": 3
+          }
+        }
+      }
+    ]
+  },
+  "results": {
+    "A": {
+      "brief_sha256": "2600bc9b59224479498e2a5d2d4d320f27cef95cffad2220dc91e8035bb8ddbc",
+      "principle": "PA",
+      "designer": "R2",
+      "reviewer": "R3",
+      "tools_sha256": "4426175addb7c9e64abdf3198b4191b815e31ca3cfce5e5788905baa0a7a40be",
+      "environment_sha256": "01d64f3716b528ff5dc044bd616758f8ea92d96fcdbde2120185afccc6a73e71",
+      "rules_sha256": "36bea88d66d213f528cef2db58027a618128d373b66feff585b409dc26de4d39",
+      "started_at": "2000-01-01T02:00:00Z",
+      "reviewed_at": "2000-01-01T03:00:00Z",
+      "calculation": {
+        "schema": 1,
+        "mode": "course",
+        "requirements": {
+          "minimum": 1
+        },
+        "inputs": {
+          "x": 1
+        },
+        "nodes": {
+          "n": {
+            "op": "calc",
+            "args": {
+              "y": "$inputs.x"
+            }
+          }
+        },
+        "checks": {
+          "c": {
+            "unit": "1",
+            "cmp": ">=",
+            "actual": "$n.y",
+            "limit": "$requirements.minimum"
+          }
+        }
+      },
+      "history": [
+        {
+          "inputs": {
+            "x": 0
+          },
+          "status": "FAIL"
+        }
+      ],
+      "design_dir": "A/design",
+      "manifest_sha256": "4cc75146b42ca3d559adc349bf048d51743c2e2d8927cc142caeab309d8c4466",
+      "evidence": {
+        "brief": {
+          "path": "A/brief.txt",
+          "sha256": "2600bc9b59224479498e2a5d2d4d320f27cef95cffad2220dc91e8035bb8ddbc"
+        },
+        "selection": {
+          "path": "A/selection.txt",
+          "sha256": "b3f02a6e739e50b9266dc13d75b6c457e46aebefb3d9445cc9947c5e78a98ca8"
+        },
+        "simulation": {
+          "path": "A/simulation.txt",
+          "sha256": "87f6ebd6f78e1fa69883b81f84e54b5069fb5c6c4e2401b1cc82e490480fa375"
+        },
+        "validation": {
+          "path": "A/validation.txt",
+          "sha256": "60556fdb696fd252e0fa7449693c3b25b94a68fcd5ecd4fccdf9b0c79c8802db"
+        },
+        "independent": {
+          "path": "A/independent.txt",
+          "sha256": "067c091459e368819429a8535411dd58b091690be3b97b91152c822f0c630ac3"
+        }
+      },
+      "audit": "PASS",
+      "limitations": [
+        "Synthetic protocol fixture. No design, draw or real evidence."
+      ]
+    },
+    "B": {
+      "brief_sha256": "8a57a99943632750c070d1079e839f8b140201f5721675814de62b75c6cc28d1",
+      "principle": "PB",
+      "designer": "R2",
+      "reviewer": "R3",
+      "tools_sha256": "4426175addb7c9e64abdf3198b4191b815e31ca3cfce5e5788905baa0a7a40be",
+      "environment_sha256": "01d64f3716b528ff5dc044bd616758f8ea92d96fcdbde2120185afccc6a73e71",
+      "rules_sha256": "36bea88d66d213f528cef2db58027a618128d373b66feff585b409dc26de4d39",
+      "started_at": "2000-01-01T02:00:00Z",
+      "reviewed_at": "2000-01-01T03:00:00Z",
+      "calculation": {
+        "schema": 1,
+        "mode": "course",
+        "requirements": {
+          "minimum": 2
+        },
+        "inputs": {
+          "x": 2
+        },
+        "nodes": {
+          "n": {
+            "op": "calc",
+            "args": {
+              "y": "$inputs.x"
+            }
+          }
+        },
+        "checks": {
+          "c": {
+            "unit": "1",
+            "cmp": ">=",
+            "actual": "$n.y",
+            "limit": "$requirements.minimum"
+          }
+        }
+      },
+      "history": [
+        {
+          "inputs": {
+            "x": 0
+          },
+          "status": "FAIL"
+        }
+      ],
+      "design_dir": "B/design",
+      "manifest_sha256": "9139a831ebff0c9d46b3c614c8a339bf2a6fe06ecd2dfc46c07381222896d270",
+      "evidence": {
+        "brief": {
+          "path": "B/brief.txt",
+          "sha256": "8a57a99943632750c070d1079e839f8b140201f5721675814de62b75c6cc28d1"
+        },
+        "selection": {
+          "path": "B/selection.txt",
+          "sha256": "6c0c37afebea8d9e0c783d2c992474d0db50afb8375e15160c0f0350595241a0"
+        },
+        "simulation": {
+          "path": "B/simulation.txt",
+          "sha256": "58ef95b7eaaab0ca16d325c038d8dc6c1dc8b692e4b5547a7a8ddb9d77e9ce84"
+        },
+        "validation": {
+          "path": "B/validation.txt",
+          "sha256": "280ba7f9803f039f50847b8d4e46f41d0b76bc0d7a4385769060edd301512922"
+        },
+        "independent": {
+          "path": "B/independent.txt",
+          "sha256": "733ff7064b25c3f5398dca215d7fc0d73842615a3a162ffa337a9bbb7183506b"
+        }
+      },
+      "audit": "PASS",
+      "limitations": [
+        "Synthetic protocol fixture. No design, draw or real evidence."
+      ]
+    },
+    "C": {
+      "brief_sha256": "9a86063d222bc4ab9485ff4bc69a78c1ed0959faf62dfd50d3a9a0d23529b01f",
+      "principle": "PC",
+      "designer": "R2",
+      "reviewer": "R3",
+      "tools_sha256": "4426175addb7c9e64abdf3198b4191b815e31ca3cfce5e5788905baa0a7a40be",
+      "environment_sha256": "01d64f3716b528ff5dc044bd616758f8ea92d96fcdbde2120185afccc6a73e71",
+      "rules_sha256": "36bea88d66d213f528cef2db58027a618128d373b66feff585b409dc26de4d39",
+      "started_at": "2000-01-01T02:00:00Z",
+      "reviewed_at": "2000-01-01T03:00:00Z",
+      "calculation": {
+        "schema": 1,
+        "mode": "course",
+        "requirements": {
+          "minimum": 3
+        },
+        "inputs": {
+          "x": 3
+        },
+        "nodes": {
+          "n": {
+            "op": "calc",
+            "args": {
+              "y": "$inputs.x"
+            }
+          }
+        },
+        "checks": {
+          "c": {
+            "unit": "1",
+            "cmp": ">=",
+            "actual": "$n.y",
+            "limit": "$requirements.minimum"
+          }
+        }
+      },
+      "history": [
+        {
+          "inputs": {
+            "x": 0
+          },
+          "status": "FAIL"
+        }
+      ],
+      "design_dir": "C/design",
+      "manifest_sha256": "a6ce5ea114b2b5d712b6a2ea6c9cf3a3a03b52b488f88ebcc756109012768867",
+      "evidence": {
+        "brief": {
+          "path": "C/brief.txt",
+          "sha256": "9a86063d222bc4ab9485ff4bc69a78c1ed0959faf62dfd50d3a9a0d23529b01f"
+        },
+        "selection": {
+          "path": "C/selection.txt",
+          "sha256": "319a6d04a4e8526abdec52363372be7154b650598586da22767347e63e58ce70"
+        },
+        "simulation": {
+          "path": "C/simulation.txt",
+          "sha256": "abf206a72632c2cb1fdeefec13ccc39be2330f57565eeb0f4750c20c1b589f3a"
+        },
+        "validation": {
+          "path": "C/validation.txt",
+          "sha256": "65b63c9e34b74ea1df58fd862c9d145fdfcf7697b4527c19889e348c3cb05478"
+        },
+        "independent": {
+          "path": "C/independent.txt",
+          "sha256": "421c1f0a81c277ce19a06955f4e3bd904efc545d080d91af02f6e70a9f31b733"
+        }
+      },
+      "audit": "PASS",
+      "limitations": [
+        "Synthetic protocol fixture. No design, draw or real evidence."
+      ]
+    }
+  }
+}

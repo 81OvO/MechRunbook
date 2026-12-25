@@ -4,7 +4,17 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.34.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.35.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Five-bar dynamics, continuous clearance and probe FEA
+
+Recompute acceleration, inertia and drive torques from a fixed geometry and timed path. Evaluate the mechanism at the impact peak. Apply a full-cycle load envelope to a tapered probe. Check the tip and each link continuously against fixed circular obstacles.
+
+~~~sh
+python -B -m mechrunbook dynamics fivebar examples/dynamics/fivebar.json
+~~~
+
+The [example](examples/dynamics/README.md) uses assumed inputs and returns UNVERIFIED with exit code 3. Distinguish sampled peaks, continuous bounds and unresolved intervals. The beam analysis is static and the impact pulse is prescribed.
 
 ## Design a two-input five-bar and gear drives from a planar path
 

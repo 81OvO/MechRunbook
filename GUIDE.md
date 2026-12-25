@@ -2,6 +2,14 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.35.0 五杆动力学与仿真校核 / Five-bar dynamics and simulation checks
+
+从一组五杆几何和原始工况复算。先读上游筛选和依据，再查 `frames` 里的冲击峰值时刻，比较 `drives` 的采样峰值和整段上界。逐对查 `clearance` 的连续净空、碰撞见证和未决区间。核对 `probe` 的载荷来源、网格和解析对照。
+
+Start from one geometry and the original duty. Review upstream screening and evidence. Inspect the impact peak in `frames` and compare sampled and bounded motor torques in `drives`. Check each entry in `clearance` for continuous separation, collision witnesses and unresolved intervals. Verify the load source, meshes and analytical reference in `probe`.
+
+`python -B -m mechrunbook dynamics fivebar examples/dynamics/fivebar.json` · [输入与判据 / Inputs and checks](examples/dynamics/README.md) · [有限元 / FEA](examples/dynamics/probe.md)
+
 ## 0.34.0 双输入五杆综合 / Two-input five-bar synthesis
 
 从末端的直线段与各段时间出发，在给定离散域内同时筛选几何、肘形和两轴传动。先查 `screening_status`，按 `selected` 找到参考方案，比较 `bounds` 和 `frames`。对照 `options` 查看落选的齿轮与限额。外部 Agent 确定设计域和依据，保留失败并重新核算获准调整的变量。

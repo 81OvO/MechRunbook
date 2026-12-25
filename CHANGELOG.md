@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.35.0 预发行版 / Pre-release · 五杆动力学与仿真校核 / Five-bar dynamics and simulation checks
+
+- 复算速度、加速度、连杆惯性和电机负载，加入规定冲量与时长的半正弦脉冲。连续检查末端与四杆对圆柱的净空。用载荷上界驱动锥形探杆梁有限元，复核网格、反力、挠度和应力。
+- Recompute rates, accelerations, link inertia and motor demand with a prescribed half-sine impact pulse. Check continuous clearance of the tip and four links against fixed cylinders. Use a load envelope in tapered beam FEA and verify mesh convergence, reactions, deflection and stress.
+
+[示例 / Example](examples/dynamics/README.md) · [有限元 / FEA](examples/dynamics/probe.md)
+
 ## v0.34.0 预发行版 / Pre-release · 双输入五杆综合 / Two-input five-bar synthesis
 
 - 按分段轨迹搜索五杆尺寸和肘形，求两轴展开角和转速。用闭环正解复核位姿，检查整段可达性、奇异裕量和电机限额。联合选取两组外齿轮，列出未决项及失败原因。

@@ -4,7 +4,17 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.34.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.35.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 五杆动力学、连续干涉与探杆有限元
+
+从一组几何和原始轨迹复算两轴加速度、惯性与驱动转矩。在冲击峰值处补算姿态，用整个时程的载荷包络校核锥形探杆。分别检查末端、曲柄与连杆对固定圆柱的连续净空。
+
+~~~sh
+python -B -m mechrunbook dynamics fivebar examples/dynamics/fivebar.json
+~~~
+
+[示例与复算](examples/dynamics/README.md) 中的假设输入返回 UNVERIFIED，退出码 3。区分采样峰值、整段上界和未决区间。探杆采用静力有限元，冲击为给定力脉冲。
 
 ## 从平面轨迹综合双输入五杆与齿轮传动
 

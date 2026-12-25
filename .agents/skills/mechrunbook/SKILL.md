@@ -1,6 +1,6 @@
 ---
 name: mechrunbook
-description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持双输入五杆与齿轮传动综合、轴承配合、加工与拆装空间、深沟球轴承的匹配与替代、偏载圆轴与两端支柱校核、整机综合验收、自主装配与验证、参数化实体、STEP 回读、多视图审查、工程资料检索引用、经验复用、整机依赖图、多层刚体装配和复验、工程与课设的多目标截面优化、矩形悬臂梁有限元分析、水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
+description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持五杆动力学与冲击、连续干涉、锥形探杆有限元、双输入五杆与齿轮传动综合、轴承配合、加工与拆装空间、深沟球轴承的匹配与替代、偏载圆轴与两端支柱校核、整机综合验收、自主装配与验证、参数化实体、STEP 回读、多视图审查、工程资料检索引用、经验复用、整机依赖图、多层刚体装配和复验、工程与课设的多目标截面优化、矩形悬臂梁有限元分析、水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
 ---
 
 # 按工程问题选择工具
@@ -9,6 +9,7 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
+| 校核五杆驱动、冲击、连续净空与探杆受力 | 读[动力学说明](../../../examples/dynamics/README.md)，运行 `dynamics fivebar INPUT`。锁定一组几何与分支，按原始时程重算。区分规定冲击与真实碰撞、采样峰值与整段界、连续二维检查与整机干涉。复核[探杆模型](../../../examples/dynamics/probe.md)、网格、载荷与未决项。 |
 | 由轨迹综合双输入五杆和两轴传动 | 读[五杆说明](../../../examples/synthesis/README.md)，运行 `synthesis fivebar INPUT`。保留路径、时间、分支与硬限额。先查整段可达性和奇异裕量，再读闭合残差及两轴齿轮选择。比较备选与未决项。课设全程去价择简，工程须另核安全制造、证据和供货，参考方案不作放行。 |
 | 偏载圆轴与两端支柱校核 | 用 `verification span examples/verification/span.json` 复现[示例](../../../examples/verification/span.md)。示例含假设，预期 UNVERIFIED，退出码 3。先核对材料、载荷、循环数与模型适用性，再读数值筛选结果。 |
 | 深沟球轴承的匹配与替代 | 用 `verification bearings examples/verification/bearings.json` 复现[示例](../../../examples/verification/bearings.md)。工程模式先核技术约束再核报价和供货。课设模式只在功能合格项中择简。缺少目录数据或上游依据时须核实。 |

@@ -2,6 +2,14 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.38.0 诊断、修正与复验 / Diagnosis, repair and replay
+
+先由 `diagnose search` 比较初版失败、单变量对照和协同修正。按 `secondary` 检查引发的新故障，按 `revalidation` 核查受影响项和独立分支。用外部留存的 `search_sha256` 运行 `diagnose rebuild`，再按返回的清单摘要执行 `diagnose verify`。几何复验需要 OCP。模型修正后须单独确认实体根因。
+
+Use `diagnose search` to compare baseline failures, isolated interventions and joint repairs. Review `secondary` for new failures and `revalidation` for affected and independent branches. Pin `diagnose rebuild` with the retained `search_sha256`. Run `diagnose verify` with the returned manifest digest. Geometry replay needs OCP. Confirm the physical cause separately.
+
+`python -B -m mechrunbook diagnose search examples/diagnose/study.json` · [输入与示例 / Inputs and examples](examples/diagnose/README.md)
+
 ## 0.37.0 多原理方案生成与优化 / Concept generation and optimization
 
 外部 Agent 从功能与边界条件出发建立不同原理的方程，记录假设和单位。按同一组硬门槛筛选生成的组合，读取 `families`、`frontier` 和 `sensitivity` 比较最坏工况与相邻尺寸。课设在合格者中择简。工程须另核 `commercial.audit` 及原始供货证明。缺价时 `reference` 仅供技术比较，`selected` 为空。

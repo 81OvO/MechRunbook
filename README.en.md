@@ -4,7 +4,17 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.37.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.38.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Diagnose a failure and revise linked parts
+
+Trace a failed check through a machine graph while holding the acceptance criteria fixed. Test isolated and joint changes, identify new failures and compare minimal repair sets. Recompute every branch. With optional OCP, regenerate both designs and replay assemblies, parts, sheets and bills of materials against a pinned manifest.
+
+~~~sh
+python -B -m mechrunbook diagnose search examples/diagnose/study.json
+~~~
+
+The [sliding block example](examples/diagnose/README.md) retains failure evidence and resolves a modeled reach deficit. It returns UNVERIFIED with exit code 3. Physical cause and safety require further checks.
 
 ## Generate and optimize design alternatives
 

@@ -1,0 +1,342 @@
+{
+  "schema": 1,
+  "calculation": {
+    "schema": 1,
+    "mode": "course",
+    "assumptions": [
+      "Reuse the assembly drive geometry. The wheel and block obey an imposed relation without a physical transmission.",
+      "Nominal rigid shapes with constant densities. Edge margin refers to the positive end of the block stroke."
+    ],
+    "requirements": {
+      "travel_mm": 18,
+      "end_margin_mm": 5,
+      "turn_deg": 180,
+      "min_reach_mm": 39,
+      "min_side_mm": 5
+    },
+    "inputs": {
+      "deck_width_mm": 24,
+      "deck_thickness_mm": 6,
+      "start_mm": 10,
+      "block_side_mm": 12
+    },
+    "nodes": {
+      "ratio": {
+        "op": "calc",
+        "args": {
+          "mm_per_degree": "=$requirements.travel_mm/$requirements.turn_deg"
+        }
+      },
+      "stock": {
+        "op": "select",
+        "args": {
+          "need": {
+            "length_mm": "=2*($inputs.start_mm + $requirements.travel_mm + $inputs.block_side_mm/2 + $requirements.end_margin_mm)"
+          },
+          "candidates": [
+            {
+              "id": "Short",
+              "capacity": {
+                "length_mm": 72
+              },
+              "complexity": 1
+            },
+            {
+              "id": "Standard",
+              "capacity": {
+                "length_mm": 80
+              },
+              "complexity": 2
+            },
+            {
+              "id": "Long",
+              "capacity": {
+                "length_mm": 100
+              },
+              "complexity": 3
+            }
+          ]
+        }
+      },
+      "section": {
+        "op": "calc",
+        "args": {
+          "length_mm": "$stock.selected.capacity.length_mm",
+          "end_margin_mm": "=$stock.selected.capacity.length_mm/2 - $inputs.start_mm - $requirements.travel_mm - $inputs.block_side_mm/2"
+        }
+      },
+      "footprint": {
+        "op": "calc",
+        "args": {
+          "reach": "=$inputs.start_mm + $requirements.travel_mm + $inputs.block_side_mm/2",
+          "lateral": "=($inputs.deck_width_mm - $inputs.block_side_mm)/2"
+        }
+      }
+    },
+    "checks": {
+      "end_margin": {
+        "actual": "$section.end_margin_mm",
+        "cmp": ">=",
+        "limit": "$requirements.end_margin_mm",
+        "unit": "mm"
+      },
+      "travel": {
+        "actual": "=$ratio.mm_per_degree*$requirements.turn_deg",
+        "cmp": "==",
+        "limit": "$requirements.travel_mm",
+        "unit": "mm"
+      },
+      "reach": {
+        "actual": "$footprint.reach",
+        "cmp": ">=",
+        "limit": "$requirements.min_reach_mm",
+        "unit": "mm"
+      },
+      "side": {
+        "actual": "$footprint.lateral",
+        "cmp": ">=",
+        "limit": "$requirements.min_side_mm",
+        "unit": "mm"
+      }
+    }
+  },
+  "assembly": {
+    "schema": 1,
+    "parts": {
+      "Deck": {
+        "solid": {
+          "schema": 1,
+          "parameters": {
+            "L": "$section.length_mm",
+            "W": "$inputs.deck_width_mm",
+            "T": "$inputs.deck_thickness_mm"
+          },
+          "features": [
+            {
+              "id": "prism",
+              "op": "box",
+              "origin": [
+                "-L/2",
+                "-W/2",
+                0
+              ],
+              "size": [
+                "L",
+                "W",
+                "T"
+              ]
+            }
+          ],
+          "result": "prism"
+        },
+        "density_kg_m3": 2700
+      },
+      "Wheel": {
+        "solid": {
+          "schema": 1,
+          "features": [
+            {
+              "id": "rim",
+              "op": "cylinder",
+              "radius": 5,
+              "height": 7
+            }
+          ],
+          "result": "rim"
+        },
+        "density_kg_m3": 7800
+      },
+      "Block": {
+        "solid": {
+          "schema": 1,
+          "parameters": {
+            "side": "$inputs.block_side_mm"
+          },
+          "features": [
+            {
+              "id": "prism",
+              "op": "box",
+              "origin": [
+                "-side/2",
+                "-side/2",
+                0
+              ],
+              "size": [
+                "side",
+                "side",
+                7
+              ]
+            }
+          ],
+          "result": "prism"
+        },
+        "density_kg_m3": 2700
+      }
+    },
+    "nodes": [
+      {
+        "id": "deck",
+        "part": "Deck",
+        "parent": null
+      },
+      {
+        "id": "wheel",
+        "part": "Wheel",
+        "parent": "deck",
+        "xyz": [
+          -20,
+          0,
+          "$inputs.deck_thickness_mm"
+        ],
+        "joint": {
+          "type": "turn",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "limits": [
+            0,
+            "$requirements.turn_deg"
+          ]
+        }
+      },
+      {
+        "id": "block",
+        "part": "Block",
+        "parent": "deck",
+        "xyz": [
+          "$inputs.start_mm",
+          0,
+          "$inputs.deck_thickness_mm"
+        ],
+        "joint": {
+          "type": "slide",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "limits": [
+            -20,
+            20
+          ]
+        }
+      }
+    ],
+    "relations": [
+      {
+        "terms": {
+          "block": 1,
+          "wheel": "=-$ratio.mm_per_degree"
+        },
+        "rhs": 0
+      }
+    ],
+    "drives": {
+      "wheel": [
+        0,
+        "=$requirements.turn_deg/4",
+        "=$requirements.turn_deg/2",
+        "=$requirements.turn_deg*3/4",
+        "$requirements.turn_deg"
+      ]
+    },
+    "expected_dof": 1,
+    "sequence": {
+      "after": {
+        "block": [
+          "deck"
+        ],
+        "wheel": [
+          "deck"
+        ]
+      },
+      "approach": {
+        "block": [
+          0,
+          0,
+          20
+        ],
+        "wheel": [
+          0,
+          0,
+          20
+        ]
+      },
+      "steps": 4
+    },
+    "contacts": [
+      [
+        "deck",
+        "block"
+      ],
+      [
+        "wheel",
+        "deck"
+      ]
+    ],
+    "clearance_mm": 0.5
+  },
+  "sheets": {
+    "Deck": {
+      "number": "P-01",
+      "title": "Deck / 底板",
+      "revision": "A",
+      "notes": [
+        "Review the end margin at full stroke."
+      ]
+    },
+    "Wheel": {
+      "number": "P-02",
+      "title": "Wheel / 转轮",
+      "revision": "A"
+    },
+    "Block": {
+      "number": "P-03",
+      "title": "Block / 滑块",
+      "revision": "A"
+    }
+  },
+  "source": "Illustrative acceptance checks for a sliding block. Nominal values, discrete travel and assumed alternatives only.",
+  "domains": {
+    "start_mm": {
+      "unit": "mm",
+      "source": "Assumed allowed dimensions",
+      "values": [
+        10,
+        13
+      ],
+      "scale": 3
+    },
+    "block_side_mm": {
+      "unit": "mm",
+      "source": "Assumed allowed dimensions",
+      "values": [
+        12,
+        16,
+        18
+      ],
+      "scale": 4
+    },
+    "deck_width_mm": {
+      "unit": "mm",
+      "source": "Assumed allowed dimensions",
+      "values": [
+        24,
+        26,
+        28
+      ],
+      "scale": 2
+    },
+    "deck_thickness_mm": {
+      "unit": "mm",
+      "source": "Assumed allowed dimensions",
+      "values": [
+        6,
+        8
+      ],
+      "scale": 2
+    }
+  }
+}

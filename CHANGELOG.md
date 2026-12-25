@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.38.0 预发行版 / Pre-release · 自主诊断与迭代 / Diagnosis and iterative repair
+
+- 新增 `diagnose search`。追踪失败判据，枚举有限改动集，识别联动修正和二次故障，重做所有节点及校核。`diagnose rebuild` 与 `verify` 支持按独立摘要重建、比较和复验成套设计，保留失败尝试。
+- Added `diagnose search` to trace failed criteria, enumerate finite changes, identify interactions and regressions, and recompute all nodes and checks. Use `diagnose rebuild` and `verify` with independent digests to regenerate and compare linked designs, retaining rejected attempts.
+
+[诊断示例 / Diagnosis example](examples/diagnose/README.md)
+
 ## v0.37.0 预发行版 / Pre-release · 多原理方案生成与优化 / Concept generation and optimization
 
 - 新增 `concept explore`。按不同原理的结构方程和离散尺寸生成组合，逐工况检查共同硬约束，保留失败、非支配解和单参数敏感性。工程按规格核对报价与供货，缺项不作商业选择。课设去价择简。

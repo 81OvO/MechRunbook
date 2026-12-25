@@ -4,7 +4,17 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.37.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.38.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 诊断失败并联动修正设计
+
+保留原验收标准，沿整机计算图追踪失败。比较单项和协同改动，列出二次故障及可行的最小改动集。首选方案重算全部分支。可选 OCP 重建修正前后的装配、零件、图纸和 BOM，并按清单逐件复验。
+
+~~~sh
+python -B -m mechrunbook diagnose search examples/diagnose/study.json
+~~~
+
+[滑块示例和复算步骤](examples/diagnose/README.md)说明如何保留失败证据并锁定版本。示例修正了模型内的行程末端不足，结果 UNVERIFIED，退出码 3。实物根因和安全性仍需另验。
 
 ## 多原理方案生成与优化
 

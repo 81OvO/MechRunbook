@@ -301,7 +301,8 @@ namespace MechRunbook.Native {
             string template=new[]{lang,"english"}.Where(OwnedName)
                 .Select(s=>Path.Combine(root,"lang",s,"bom-standard.sldbomtbt")).First(File.Exists);
             Job.Regular(template,false);
-            trace("axis_bom_create",new{lang,template,sha256=Job.Sha(template),side.ReferencedConfiguration});
+            string templateHash=Job.Sha(template);
+            trace("axis_bom_create",new{lang,template,sha256=templateHash,side.ReferencedConfiguration});
             // Parts-only BOM, top left insertion point. Never populate a cell
             // with a literal item number, quantity, filename, or screw lead.
             var bom=(IBomTableAnnotation)side.InsertBomTable4(false,.286,.247,1,1,
@@ -330,7 +331,8 @@ namespace MechRunbook.Native {
             t.SetTextFormat(false,tf);
             for(int i=0;i<t.ColumnCount;i++){
                 int type=t.GetColumnType2(i,false);
-                string title=type==ItemNumberColumn?"序号":type==PartNumberColumn?"零件代号":type==QuantityColumn?"数量":propertyName==LeadColumn?"导程 / mm":"材料";
+                string title=type==ItemNumberColumn?"序号":type==PartNumberColumn?"零件代号":type==QuantityColumn?"数量":
+                    propertyName==LeadColumn?"导程 / mm":propertyName=="MR_Role"?"功能":"材料";
                 t.SetColumnTitle2(i,title,false);
                 t.SetColumnWidth(i,type==PartNumberColumn?.047:i==custom?.026:.015,0);
             }
@@ -341,6 +343,12 @@ namespace MechRunbook.Native {
             Rebuild(d);
             trace("axis_bom_bound",new{feature,property=bom.GetColumnCustomProperty(custom),
                 values=Enumerable.Range(0,t.RowCount).Select(i=>t.get_DisplayedText2(i,custom,false)).ToArray()});
+            if(propertyName=="MR_Role"){
+                bool linked=side.SetKeepLinkedToBOM(true,feature);
+                trace("five_bom_link",new{linked,feature,template,sha256=Job.Sha(template)});
+                Need(linked && Job.Sha(template)==templateHash,"five-bar BOM link or template changed");
+                return;
+            }
             AxisBalloons(d,side,feature,3);
             if(section!=null)AxisBalloons(d,section,feature,4);
         }

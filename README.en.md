@@ -4,7 +4,17 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.35.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.36.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Native assembly, drawing and bill of materials review
+
+Compare file hashes, component references, parameter changes and restoration, mates and mobility across two records. Check motion in both directions and retention of a displaced pose after relocation. Reconcile the parts list by occurrence, including repeated components.
+
+~~~sh
+python -B -m mechrunbook delivery check examples/delivery/check.json
+~~~
+
+The synthetic [offline example](examples/delivery/README.md) returns UNVERIFIED and exit code 3. Native modeling, programmatic viewport drags and linked drawing checks require a controlled environment. See the [five-bar example](examples/sw/fivebar/README.md). Verify manual operation and manufacturability separately.
 
 ## Five-bar dynamics, continuous clearance and probe FEA
 

@@ -35,7 +35,7 @@ class Project:
              and new[rigid] != new[flex] and before["intake_sha256"] is None and
              not before["paired_parents"], "inconsistent project or mode")
         p["check_output"](mode, new, old)
-        if mode == build:
+        if mode in (build, p["ISSUE"]):
             need(first["source"] is None and before["change_sha256"] is None
                  and not (root/"reviewed-copy").exists() and not (root/"reviewed-index.json").exists(),
                  "unrequested build input")
@@ -50,7 +50,7 @@ class Project:
 
 def drawing(data, select, mode, folder, root):
     item, = select("five_sheet")
-    need(item == data["five"]["sheet"] and item["verify"] is (mode == verify)
+    need(item == data["five"]["sheet"] and item["verify"] is (mode in (verify, p["REOPEN"]))
          and item["LengthUnit"] == 0 and item["props"][4] == 1 and item["props"][2] == item["props"][3]
          and close(item["props"][5], .42) and close(item["props"][6], .297), "invalid sheet properties")
     need(select("axis_resolve_request") == [dict(drw=sheet, DocumentType=3, Silent=True,
@@ -67,7 +67,9 @@ def drawing(data, select, mode, folder, root):
         need(any(n["source"] == '$PRP:"'+key+'"' and n["text"] == value for n in notes), "title reference")
     need(any("禁止据此加工" in n["text"] for n in notes), "absent limitation")
     labels = {(n["text"] or "").replace(" ", "") for n in notes}
-    need({"固定轴距120曲柄中心距40","连杆中心距100初角30°/150°","正视图1:1","左视图1:1","等轴测1:2"} <= labels
+    parameters = ({"机构参数/mm固定轴距120曲柄中心距40连杆中心距100"} if mode in p["DELIVERY"] else
+                  {"固定轴距120曲柄中心距40","连杆中心距100初角30°/150°"})
+    need(parameters | {"正视图1:1","左视图1:1","等轴测1:2"} <= labels
          and any(n["text"] == "0.152" and n["source"] == '$PRPSHEET:"质量"' for n in notes)
          and any(n["text"] == "1:1" and "(Sheet Scale)" in n["source"] for n in notes), "title mass, scale or notes")
     views = item["views"]
@@ -87,7 +89,7 @@ def drawing(data, select, mode, folder, root):
             X, Y, A, B = v["box"]
             need(a <= X or A <= x or b <= Y or B <= y, "overlapping drawing views")
     pub = select("axis_publish")
-    if mode == draw:
+    if mode in (draw, p["ISSUE"]):
         need(pub == [dict(drawing=sheet, source=data["sha256"][sheet], pdf="FiveBar.pdf", ok=True, e=0, w=0)],
              "incorrect PDF publication source")
     else:
@@ -158,8 +160,14 @@ def audit(root, functional=False):
     documents(mode, select)
     rebuilds(events, mode)
     stages = [e["stage"] for e in events]
-    need(stages.index("ready") < stages.index("five_project") < stages.index("open_request") and
-         stages.index("five_end") == stages.index("modules_pre_shutdown")-1 and
+    drain = select("document_scope_drained")
+    worker = ax["decode"]((root/"lab/worker.json").read_bytes())
+    current = "document_scope_drained" in worker
+    need(drain == ([{"documents": 0}] if current else []) and
+         (not current or worker["document_scope_drained"] is True) and
+         stages.index("ready") < stages.index("five_project") < stages.index("open_request") and
+         stages[stages.index("five_end")+1:stages.index("modules_pre_shutdown")] ==
+         (["document_scope_drained"] if current else []) and
          stages.index("five_end") > max(i for i,s in enumerate(stages) if s == "close_doc"), "project close sequence")
     if mode != build:
         report["drawing"] = drawing(data, select, mode, folder, root)
@@ -246,7 +254,7 @@ def native(five, select, folder, pid, mode):
                 need(row["type"] == (0 if row["name"].startswith(("MR_Depth","MR_Seat")) else 1)
                      and len(row["refs"]) == 2, "invalid mate")
     windows = select("view_window")
-    need(len(windows) == 2, "missing windows")
+    need(len(windows) == (0 if mode == p["REOPEN"] else 2), "missing windows")
     for v in windows:
         need(v["pid"] == v["owner"] == v["ownFrame"] == pid > 0 and v["tid"] == v["frameThread"] > 0 and
              v["child"] is v["sized"] is True and v["frame"] and v["hwnd"] and v["frame"] != v["hwnd"] and

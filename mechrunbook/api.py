@@ -27,6 +27,7 @@ def tools(*, registry=None):
         "tool": "tools", "status": "OK", "version": __version__, "schema": 1,
         "tools": {
             "tools": "tools",
+            "delivery": "delivery check INPUT -> compare assembly, drawing, BOM and relocation records",
             "dynamics": "dynamics fivebar INPUT -> inverse dynamics, prescribed impact, swept obstacles and probe FEA",
             "synthesis": "synthesis fivebar INPUT -> coordinated planar motion, linkage geometry and two gear drives",
             "assembly": "assembly tools -> coupled motion, DOF, interference and insertion order",

@@ -63,6 +63,7 @@ namespace MechRunbook.Native {
             AxisProperty(d,"MR_Role",role);
             d.MaterialPropertyValues=color.Concat(new[]{.35,.72,.45,.35,0,0}).ToArray();
             Rebuild(d);
+            if(fiveDelivery && file==FiveCR)FiveTrial(d);
             FiveReadPart(d,file,"built");
             Save(d,file);Seal(file);
         }

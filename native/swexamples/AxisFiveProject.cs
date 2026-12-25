@@ -7,7 +7,9 @@ namespace MechRunbook.Native {
     internal sealed partial class ExampleModels {
         const string FiveDrawing="FiveBar.SLDDRW",FivePdf="FiveBar.pdf";
         internal void RunFiveProject(string mode,string source){
-            bool build=mode=="five-build",verify=mode=="five-verify";
+            bool issue=mode=="five-issue",reopen=mode=="five-reopen";
+            bool build=mode=="five-build" || issue,verify=mode=="five-verify" || reopen;
+            fiveDelivery=issue || reopen;
             Need((build||verify||mode=="five-draw") && build==(source==null),"invalid five-bar operation");
             var full=FiveFiles.Concat(new[]{FiveDrawing,FivePdf}).ToArray();
             var names=verify?full:FiveFiles;
@@ -21,8 +23,9 @@ namespace MechRunbook.Native {
                 CloseOwned();VerifyBytes();
             }
             if(build||verify)FiveRun(mode,source);
+            if(issue)FiveSheet(false);
             CloseOwned();VerifyBytes();
-            var output=Manifest(dir,build?FiveFiles:full);
+            var output=Manifest(dir,mode=="five-build"?FiveFiles:full);
             Need(output.Count==artifacts.Count && output.All(p=>artifacts[p.Key]==p.Value) &&
                  input.All(p=>output[p.Key]==p.Value) &&
                  (build || Job.Json(Manifest(source,names))==Job.Json(input)),"five-bar project changed");

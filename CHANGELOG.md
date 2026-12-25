@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.36.0 预发行版 / Pre-release · 原生 CAD 交付核对 / Native CAD delivery checks
+
+- 新增平面机构交付审查和五杆记录转换，核对引用、参数试改、装配约束、正反向拖动、保存位姿和迁移。按叶件实例核对关联视图和原生 BOM。受控五杆样例新增交付、重开及父记录复审入口。
+- Added planar assembly delivery checks and a five-bar record adapter. Review references, feature edits, mate constraints, bidirectional movement and pose retention across relocation. Check linked views and a native parts list against actual occurrences. The controlled five-bar example adds issue, reopen and paired audit operations.
+
+[审查 / Review](examples/delivery/README.md) · [原生样例 / Native example](examples/sw/fivebar/README.md)
+
 ## v0.35.0 预发行版 / Pre-release · 五杆动力学与仿真校核 / Five-bar dynamics and simulation checks
 
 - 复算速度、加速度、连杆惯性和电机负载，加入规定冲量与时长的半正弦脉冲。连续检查末端与四杆对圆柱的净空。用载荷上界驱动锥形探杆梁有限元，复核网格、反力、挠度和应力。

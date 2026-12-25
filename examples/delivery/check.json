@@ -1,0 +1,487 @@
+{
+  "schema": 1,
+  "model": "planar_delivery",
+  "basis": "synthetic",
+  "intent": {
+    "assembly": "Pair.SLDASM",
+    "drawing": "Pair.SLDDRW",
+    "pdf": "Pair.pdf",
+    "ground": "Plate-1",
+    "drivers": [
+      "Arm-1",
+      "Arm-2"
+    ],
+    "dof": 2,
+    "edit": {"file": "Arm.SLDPRT", "feature": "Pad", "nominal_mm": 4, "trial_mm": 4.5},
+    "pins": [
+      {
+        "mate": "Bore1",
+        "refs": [
+          "Plate-1",
+          "Arm-1"
+        ],
+        "xy_mm": [
+          [
+            -32,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "mate": "Bore2",
+        "refs": [
+          "Plate-1",
+          "Arm-2"
+        ],
+        "xy_mm": [
+          [
+            32,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "tolerance_mm": 0.001,
+    "tolerance_deg": 0.001,
+    "min_motion_deg": 2
+  },
+  "edit": {
+    "file": "Arm.SLDPRT",
+    "feature": "Pad",
+    "dimension": "D1@Pad",
+    "samples": [
+      {
+        "mm": 4,
+        "mm3": 1300,
+        "rebuilt": true
+      },
+      {
+        "mm": 4.5,
+        "mm3": 1462.5,
+        "rebuilt": true
+      },
+      {
+        "mm": 4,
+        "mm3": 1300,
+        "rebuilt": true
+      },
+      {
+        "mm": 4,
+        "mm3": 1300,
+        "rebuilt": true
+      },
+      {
+        "mm": 4,
+        "mm3": 1300,
+        "rebuilt": true
+      }
+    ]
+  },
+  "motion": {
+    "method": "viewport",
+    "initial": {
+      "Plate-1": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "Arm-1": [
+        -32,
+        0,
+        5,
+        10
+      ],
+      "Arm-2": [
+        32,
+        0,
+        5,
+        170
+      ]
+    },
+    "segments": [
+      {
+        "driver": "Arm-1",
+        "direction": 1,
+        "pose": {
+          "Plate-1": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "Arm-1": [
+            -32,
+            0,
+            5,
+            26
+          ],
+          "Arm-2": [
+            32,
+            0,
+            5,
+            170
+          ]
+        }
+      },
+      {
+        "driver": "Arm-1",
+        "direction": -1,
+        "pose": {
+          "Plate-1": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "Arm-1": [
+            -32,
+            0,
+            5,
+            17
+          ],
+          "Arm-2": [
+            32,
+            0,
+            5,
+            170
+          ]
+        }
+      },
+      {
+        "driver": "Arm-2",
+        "direction": -1,
+        "pose": {
+          "Plate-1": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "Arm-1": [
+            -32,
+            0,
+            5,
+            17
+          ],
+          "Arm-2": [
+            32,
+            0,
+            5,
+            150
+          ]
+        }
+      },
+      {
+        "driver": "Arm-2",
+        "direction": 1,
+        "pose": {
+          "Plate-1": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "Arm-1": [
+            -32,
+            0,
+            5,
+            17
+          ],
+          "Arm-2": [
+            32,
+            0,
+            5,
+            165
+          ]
+        }
+      }
+    ],
+    "saved": {
+      "Plate-1": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "Arm-1": [
+        -32,
+        0,
+        5,
+        17
+      ],
+      "Arm-2": [
+        32,
+        0,
+        5,
+        165
+      ]
+    }
+  },
+  "issue": {
+    "root": "C:/Stage/Original",
+    "pid": 1100,
+    "job": "Example-issue",
+    "strict": true,
+    "plugin": false,
+    "files": {
+      "Plate.SLDPRT": "1111111111111111111111111111111111111111111111111111111111111111",
+      "Arm.SLDPRT": "2222222222222222222222222222222222222222222222222222222222222222",
+      "Pair.SLDASM": "3333333333333333333333333333333333333333333333333333333333333333",
+      "Pair.SLDDRW": "4444444444444444444444444444444444444444444444444444444444444444",
+      "Pair.pdf": "5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    "config": "Default",
+    "instances": {
+      "Plate-1": {
+        "path": "C:/Stage/Original/Plate.SLDPRT",
+        "role": "Support"
+      },
+      "Arm-1": {
+        "path": "C:/Stage/Original/Arm.SLDPRT",
+        "role": "Lever"
+      },
+      "Arm-2": {
+        "path": "C:/Stage/Original/Arm.SLDPRT",
+        "role": "Lever"
+      }
+    },
+    "mates": [
+      {
+        "name": "Bore1",
+        "kind": "concentric",
+        "refs": [
+          "Plate-1",
+          "Arm-1"
+        ],
+        "healthy": true,
+        "locked": false
+      },
+      {
+        "name": "Face1",
+        "kind": "coincident",
+        "refs": [
+          "Plate-1",
+          "Arm-1"
+        ],
+        "healthy": true,
+        "locked": false
+      },
+      {
+        "name": "Bore2",
+        "kind": "concentric",
+        "refs": [
+          "Plate-1",
+          "Arm-2"
+        ],
+        "healthy": true,
+        "locked": false
+      },
+      {
+        "name": "Face2",
+        "kind": "coincident",
+        "refs": [
+          "Plate-1",
+          "Arm-2"
+        ],
+        "healthy": true,
+        "locked": false
+      }
+    ],
+    "views": [
+      {
+        "name": "Front",
+        "path": "C:/Stage/Original/Pair.SLDASM",
+        "config": "Default",
+        "visible": true,
+        "stale": false
+      },
+      {
+        "name": "Side",
+        "path": "C:/Stage/Original/Pair.SLDASM",
+        "config": "Default",
+        "visible": true,
+        "stale": false
+      }
+    ],
+    "native_bom": true,
+    "bom": [
+      {
+        "item": 1,
+        "part": "Plate.SLDPRT",
+        "role": "Support",
+        "quantity": 1,
+        "instances": [
+          "Plate-1"
+        ]
+      },
+      {
+        "item": 2,
+        "part": "Arm.SLDPRT",
+        "role": "Lever",
+        "quantity": 2,
+        "instances": [
+          "Arm-1",
+          "Arm-2"
+        ]
+      }
+    ],
+    "reopened": {
+      "Plate-1": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "Arm-1": [
+        -32,
+        0,
+        5,
+        17
+      ],
+      "Arm-2": [
+        32,
+        0,
+        5,
+        165
+      ]
+    }
+  },
+  "reopen": {
+    "root": "D:/Review/Transfer",
+    "pid": 2100,
+    "job": "Example-reopen",
+    "strict": true,
+    "plugin": false,
+    "files": {
+      "Plate.SLDPRT": "1111111111111111111111111111111111111111111111111111111111111111",
+      "Arm.SLDPRT": "2222222222222222222222222222222222222222222222222222222222222222",
+      "Pair.SLDASM": "3333333333333333333333333333333333333333333333333333333333333333",
+      "Pair.SLDDRW": "4444444444444444444444444444444444444444444444444444444444444444",
+      "Pair.pdf": "5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    "config": "Default",
+    "instances": {
+      "Plate-1": {
+        "path": "D:/Review/Transfer/Plate.SLDPRT",
+        "role": "Support"
+      },
+      "Arm-1": {
+        "path": "D:/Review/Transfer/Arm.SLDPRT",
+        "role": "Lever"
+      },
+      "Arm-2": {
+        "path": "D:/Review/Transfer/Arm.SLDPRT",
+        "role": "Lever"
+      }
+    },
+    "mates": [
+      {
+        "name": "Bore1",
+        "kind": "concentric",
+        "refs": [
+          "Plate-1",
+          "Arm-1"
+        ],
+        "healthy": true,
+        "locked": false
+      },
+      {
+        "name": "Face1",
+        "kind": "coincident",
+        "refs": [
+          "Plate-1",
+          "Arm-1"
+        ],
+        "healthy": true,
+        "locked": false
+      },
+      {
+        "name": "Bore2",
+        "kind": "concentric",
+        "refs": [
+          "Plate-1",
+          "Arm-2"
+        ],
+        "healthy": true,
+        "locked": false
+      },
+      {
+        "name": "Face2",
+        "kind": "coincident",
+        "refs": [
+          "Plate-1",
+          "Arm-2"
+        ],
+        "healthy": true,
+        "locked": false
+      }
+    ],
+    "views": [
+      {
+        "name": "Front",
+        "path": "D:/Review/Transfer/Pair.SLDASM",
+        "config": "Default",
+        "visible": true,
+        "stale": false
+      },
+      {
+        "name": "Side",
+        "path": "D:/Review/Transfer/Pair.SLDASM",
+        "config": "Default",
+        "visible": true,
+        "stale": false
+      }
+    ],
+    "native_bom": true,
+    "bom": [
+      {
+        "item": 1,
+        "part": "Plate.SLDPRT",
+        "role": "Support",
+        "quantity": 1,
+        "instances": [
+          "Plate-1"
+        ]
+      },
+      {
+        "item": 2,
+        "part": "Arm.SLDPRT",
+        "role": "Lever",
+        "quantity": 2,
+        "instances": [
+          "Arm-1",
+          "Arm-2"
+        ]
+      }
+    ],
+    "reopened": {
+      "Plate-1": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "Arm-1": [
+        -32,
+        0,
+        5,
+        17
+      ],
+      "Arm-2": [
+        32,
+        0,
+        5,
+        165
+      ]
+    }
+  }
+}

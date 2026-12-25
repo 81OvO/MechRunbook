@@ -25,10 +25,11 @@ namespace MechRunbook.Native {
             double offset=left?5:-5;
             return new[]{x+44*ux-offset*uy,y+44*uy+offset*ux};
         }
-        void FiveDrag(IModelDoc2 doc,string phase,string file){
+        void FiveDrag(IModelDoc2 doc,string phase,string file,bool write){
             bool flexible=file==FiveTop;
-            Active(doc);
-            Need(Eq(doc.GetPathName(),At(file)) && doc.IsOpenedReadOnly(),"private read-only assembly required");
+            Active(doc,write);
+            Need(Eq(doc.GetPathName(),At(file)) && doc.IsOpenedReadOnly()==!write &&
+                 (!write || (fiveDelivery && flexible && created.Contains(doc))),"wrong private assembly or access");
             int pid=sw.GetProcessID(),owner;
             var frame=new IntPtr(((IFrame)sw.Frame()).GetHWndx64());
             var v=(IModelView)doc.ActiveView;

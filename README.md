@@ -4,7 +4,17 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.35.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.36.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 原生装配、工程图与明细表交付核对
+
+核对两次记录中的文件摘要、实例引用、参数试改与复原、配合和自由度。逐段核查正反向运动、非零位保存和异地重开，按零件实例对账 BOM。支持重复件。
+
+~~~sh
+python -B -m mechrunbook delivery check examples/delivery/check.json
+~~~
+
+[离线审查与转换](examples/delivery/README.md) 的合成例返回 UNVERIFIED，退出码 3。原生参数化建模、程序视口拖动和关联图纸实测需独立受控环境，见[五杆样例](examples/sw/fivebar/README.md)。真人手拖及制造另验。
 
 ## 五杆动力学、连续干涉与探杆有限元
 

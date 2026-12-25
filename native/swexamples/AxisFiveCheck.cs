@@ -45,9 +45,10 @@ namespace MechRunbook.Native {
                 Need(m.GetMateEntityCount()==2,"unexpected linkage mate");
                 var refs=Enumerable.Range(0,2).Select(i=>((IComponent2)((IMateEntity2)m.MateEntity(i)).ReferenceComponent).Name2).ToArray();
                 bool plane=f.Name.StartsWith("MR_Seat",StringComparison.Ordinal) || f.Name.StartsWith("MR_Depth",StringComparison.Ordinal);
-                Need(refs[0]!=refs[1] && m.Type==(plane?Coincident:Concentric) &&
-                    (plane || !((IConcentricMateFeatureData)f.GetDefinition()).LockRotation),"incorrect linkage constraint");
-                return new{name=f.Name,id=f.GetID(),type=m.Type,refs};
+                Need(refs[0]!=refs[1] && m.Type==(plane?Coincident:Concentric),"incorrect linkage constraint");
+                bool locked=!plane && ((IConcentricMateFeatureData)f.GetDefinition()).LockRotation;
+                Need(!locked,"locked linkage pivot");
+                return new{name=f.Name,id=f.GetID(),type=m.Type,refs,healthy=true,locked};
             }).ToArray();
             Need(rows.Length==names.Length && names.All(s=>rows.Count(r=>r.name=="MR_"+s)==1),"linkage mate inventory");
             return rows.Cast<object>().ToArray();
@@ -95,25 +96,42 @@ namespace MechRunbook.Native {
             } finally {detector.Done();}
         }
         internal void FiveRun(string mode,string source){
-            Need((mode=="five-build" && source==null) || (mode=="five-verify" && source!=null),"invalid linkage operation");
+            bool issue=mode=="five-issue",reopen=mode=="five-reopen";
+            Need(((mode=="five-build" || issue) && source==null) ||
+                 ((mode=="five-verify" || reopen) && source!=null),"invalid linkage operation");
             Need(sw.GetDocumentCount()==0,"idle session expected");
-            if(mode=="five-build"){
+            if(mode=="five-build" || issue){
                 if(!Directory.Exists(dir))AxisDirectory();
                 Need(Directory.GetFileSystemEntries(dir).Length==0 && artifacts.Count==0,"new project required");
                 FiveBuild();
             }
             Need(FiveFiles.All(artifacts.ContainsKey) && artifacts[FiveControl]!=artifacts[FiveTop],"incomplete linkage project");
             VerifyBytes();
+            if(fiveDelivery){
+                FiveMeasure(Open(FiveCR),"reopened",6);
+                CloseOwned();VerifyBytes();
+                fiveData.Add("depth",fiveDepth);
+            }
             foreach(string file in new[]{FiveControl,FiveTop}){
                 string phase=file==FiveControl?"rigid":"flexible";
-                var d=Open(file);
+                bool write=issue && file==FiveTop;
+                var d=write?FiveEditable():Open(file);
                 Need(Items((object)sw.GetDocuments()).Cast<IModelDoc2>().All(Owned),"foreign model");
                 FiveInspect(d,phase,file);
-                FiveDrag(d,phase,file);
+                if(reopen){
+                    if(file==FiveTop)FiveSaved(d);
+                    CloseOwned();VerifyBytes();
+                    continue;
+                }
+                FiveDrag(d,phase,file,write);
                 var root=Find(d,FiveSub);
                 Need(root.Solving==(file==FiveTop?1:0),"solve mode changed during motion");
                 trace("five_after_motion",new{phase,solving=root.Solving,top_mates=FiveMates(d,false),
                     sub_mates=FiveMates((IModelDoc2)root.GetModelDoc2(),true)});
+                if(write){
+                    FiveSavePosition(d);
+                    FiveSaved(Open(FiveTop));
+                }
                 CloseOwned();VerifyBytes();
             }
             fiveData.Add("geometry",new{left=new[]{-60,0},right=new[]{60,0},a=40,b=40,c=100,d=100});

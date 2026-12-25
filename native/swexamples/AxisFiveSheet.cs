@@ -33,18 +33,23 @@ namespace MechRunbook.Native {
                 Need(names.Length>=8 && ReferenceEquals(sw.ActivateDoc3(title,false,2,ref e),page) && e==0,"lost five-bar sheet");
                 var v=AxisPlaceView(page,FiveTop,names[1],.119,.173,1);
                 AxisPlaceView(page,FiveTop,names[3],.241,.173,1);
-                AxisPlaceView(page,FiveTop,names[7],.342,.199,.5);
+                AxisPlaceView(page,FiveTop,names[7],.342,fiveDelivery?.142:.199,.5);
                 Rebuild(page);
                 s.SetScale(1,1,false,false);
                 s.CustomPropertyView=v.GetName2();
+                if(fiveDelivery)AxisBill(page,v,null,"MR_Role");
                 Need(dw.ActivateView(""),"return to sheet");
                 Note(page,"MR-F05     /     双输入平面五杆机构     ·     装配与运动简图",.036,.278,.0056);
                 Note(page,"正视图    1:1",.101,.089,.0036);
                 Note(page,"左视图    1:1",.224,.089,.0036);
-                Note(page,"等轴测    1:2",.324,.142,.0036);
-                Note(page,"机构参数     /     mm",.288,.119,.0042);
-                Note(page,"固定轴距    120       曲柄中心距    40",.288,.107,.0037);
-                Note(page,"连杆中心距    100    初角    30° / 150°",.288,.097,.0037);
+                Note(page,"等轴测    1:2",.324,fiveDelivery?.081:.142,.0036);
+                if(fiveDelivery){
+                    Note(page,"机构参数    /    mm       固定轴距    120       曲柄中心距    40       连杆中心距    100",.037,.075,.0037);
+                }else{
+                    Note(page,"机构参数     /     mm",.288,.119,.0042);
+                    Note(page,"固定轴距    120       曲柄中心距    40",.288,.107,.0037);
+                    Note(page,"连杆中心距    100    初角    30° / 150°",.288,.097,.0037);
+                }
                 Note(page,"装配说明",.037,.064,.0042);
                 Note(page,"1    两侧曲柄位于柔性子装配内。上层两连杆在输出轴处闭合。",.037,.052,.0037);
                 Note(page,"2    角度以正视图水平向右为零，逆时针为正。图示为上交点构型。",.037,.041,.0037);
@@ -77,6 +82,7 @@ namespace MechRunbook.Native {
                 notes.Any(v=>v.text==drawingName) && notes.Any(v=>v.text=="MR-F05") &&
                 notes.Any(v=>v.text.Contains("禁止据此加工")),"invalid five-bar sheet");
             fiveData.Add("sheet",data);
+            if(fiveDelivery)FiveBill(d,Views(draw).Single(v=>v.GetName2()==sheet.CustomPropertyView));
             if(!verify){AxisPublish(d,FiveDrawing,FivePdf);Seal(FivePdf);}
         }
     }

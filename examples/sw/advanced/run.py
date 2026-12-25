@@ -50,7 +50,7 @@ five = runpy.run_path(str(HERE.parent / "fivebar/package.py"))
 forms = runpy.run_path(str(HERE.parent / "forms/package.py"))
 SIMULATION = ("simulation-probe", "simulation-solve")
 FIXTURES = ("manufacture",) + SIMULATION
-AXIS_MODES = FIXTURES + forms["MODES"] + five["MODES"] + change["MODES"] + ("position", "position-check", "probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
+AXIS_MODES = FIXTURES + forms["MODES"] + five["OPERATIONS"] + change["MODES"] + ("position", "position-check", "probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
 
 
 def sealed_package(a, args):
@@ -162,7 +162,7 @@ def axis_args(a, parents=None):
         return ["--axis", a.axis], {}
     if a.axis in forms["MODES"]:
         return forms["approval"](a)
-    if a.axis in five["MODES"]:
+    if a.axis in five["OPERATIONS"]:
         return five["approval"](a)
     if a.axis in change["MODES"] or getattr(a, "change_set", None) is not None:
         return change["approval"](a)
@@ -247,7 +247,7 @@ def run(a):
     parents = {}
     extra, source_hashes = axis_args(a, parents)
     position_parent = parents.pop("position", None)
-    project = forms if a.axis in forms["MODES"] else five if a.axis in five["MODES"] else change
+    project = forms if a.axis in forms["MODES"] else five if a.axis in five["OPERATIONS"] else change
     tool = a.tool.resolve(strict=True)
     out = a.out.absolute()
     need(tool.name.lower() == "examplelab.exe" and not out.exists(), "fresh output and local example build required")
@@ -351,7 +351,7 @@ def run(a):
         need(evidence["sha256"].keys() == required, "incomplete manufacturing example")
     if a.axis in forms["MODES"]:
         forms["check_output"](a.axis, evidence["sha256"], source_hashes)
-    elif a.axis in five["MODES"]:
+    elif a.axis in five["OPERATIONS"]:
         five["check_output"](a.axis, evidence["sha256"], source_hashes)
     elif a.change_set:
         need(set(evidence["sha256"]) == change["OUTPUTS"][a.axis], "incomplete change result")

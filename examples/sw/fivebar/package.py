@@ -7,25 +7,27 @@ import runpy
 common = runpy.run_path(str(Path(__file__).resolve().parents[1] / "retrofit/change_set.py"))
 need, digest, ordinary, scan = (common[k] for k in ("need", "digest", "ordinary", "scan"))
 MODES = BUILD, DRAW, VERIFY = ("five-build", "five-draw", "five-verify")
+DELIVERY = ISSUE, REOPEN = ("five-issue", "five-reopen")
+OPERATIONS = MODES + DELIVERY
 MODELS = {"FiveBar.SLDASM", "FiveRigid.SLDASM", "FiveDrive.SLDASM", "FiveFrame.SLDPRT",
           "CrankL.SLDPRT", "CrankR.SLDPRT", "CouplerL.SLDPRT", "CouplerR.SLDPRT"}
 SHEET = "FiveBar.SLDDRW"
 FULL = MODELS | {SHEET, "FiveBar.pdf"}
-INPUTS = {BUILD: set(), DRAW: MODELS, VERIFY: FULL}
-OUTPUTS = {BUILD: MODELS, DRAW: FULL, VERIFY: FULL}
+INPUTS = {BUILD: set(), DRAW: MODELS, VERIFY: FULL, ISSUE: set(), REOPEN: FULL}
+OUTPUTS = {BUILD: MODELS, DRAW: FULL, VERIFY: FULL, ISSUE: FULL, REOPEN: FULL}
 
 
 def encoded(mode, files):
-    need(mode in (DRAW, VERIFY) and set(files) == INPUTS[mode], "invalid five-bar input")
+    need(mode in (DRAW, VERIFY, REOPEN) and set(files) == INPUTS[mode], "invalid five-bar input")
     return (json.dumps(dict(schema="MR-five-1", operation=mode, files=files),
                        sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
 
 
 def approval(a):
-    need(a.axis in MODES and a.controlled_local and not a.source and not a.intake and
+    need(a.axis in OPERATIONS and a.controlled_local and not a.source and not a.intake and
          not a.drawings_from and a.lead_mm is None, "choose only a controlled five-bar operation")
     args = ["--axis", a.axis]
-    if a.axis == BUILD:
+    if a.axis in (BUILD, ISSUE):
         need(all(x is None for x in (a.change_set, a.manifest, a.expect_sha256)), "unexpected build input")
         return args, {}
     need(a.change_set and a.manifest and a.expect_sha256, "supply independently reviewed five-bar inputs")
@@ -48,13 +50,13 @@ def isolate(a, out, files):
 
 
 def check_output(mode, files, old):
-    need(mode in MODES and set(files) == OUTPUTS[mode] and set(old) == INPUTS[mode]
+    need(mode in OPERATIONS and set(files) == OUTPUTS[mode] and set(old) == INPUTS[mode]
          and all(files[k] == v for k, v in old.items()), "five-bar copy, contents or inventory changed")
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=(DRAW, VERIFY))
+    p.add_argument("mode", choices=(DRAW, VERIFY, REOPEN))
     p.add_argument("folder", type=Path)
     p.add_argument("index", type=Path)
     a = p.parse_args()

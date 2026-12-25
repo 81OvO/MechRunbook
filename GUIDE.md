@@ -2,6 +2,14 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.36.0 原生装配与图纸交付核对 / Native assembly and drawing review
+
+用独立的意图、尺寸、文件与原生读回记录核对平面机构。检查 `changed_files`、`edit`、`motion.positions`、`failed` 与 `unresolved`，逐件追查差异。原生五杆配对记录可由专用转换脚本转入同一审查入口。严格退出、程序视口拖动、真人操作和工程放行分列。
+
+Reconcile the intended planar mechanism against dimension readbacks, file lists and observations. Trace each difference through `changed_files`, `edit`, `motion.positions`, `failed` and `unresolved`. The five-bar adapter converts paired captures for the same review. Keep strict shutdown, programmatic viewport motion, manual use and engineering release distinct.
+
+`python -B -m mechrunbook delivery check examples/delivery/check.json` · [输入与判据 / Inputs and checks](examples/delivery/README.md) · [原生路径 / Native workflow](examples/sw/fivebar/README.md)
+
 ## 0.35.0 五杆动力学与仿真校核 / Five-bar dynamics and simulation checks
 
 从一组五杆几何和原始工况复算。先读上游筛选和依据，再查 `frames` 里的冲击峰值时刻，比较 `drives` 的采样峰值和整段上界。逐对查 `clearance` 的连续净空、碰撞见证和未决区间。核对 `probe` 的载荷来源、网格和解析对照。

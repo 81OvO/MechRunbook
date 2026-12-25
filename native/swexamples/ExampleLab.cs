@@ -69,7 +69,8 @@ namespace MechRunbook.Native {
         }
         if(axisMode!=null){
             Job.Need(new[]{"position","position-check","probe","build","variant","verify","draw","update","inspect-drawings",
-                "retrofit","retrofit-verify","retrofit-draw","five-build","five-draw","five-verify","form-build","form-draw","form-verify","manufacture"
+                "retrofit","retrofit-verify","retrofit-draw","five-build","five-draw","five-verify","five-issue","five-reopen",
+                "form-build","form-draw","form-verify","manufacture"
 #if SIMULATION
                 ,"simulation-probe","simulation-solve"
 #endif
@@ -78,7 +79,7 @@ namespace MechRunbook.Native {
             if(FiveMode||FormMode||ShopMode||SimulationMode) Job.Need(!values.ContainsKey("--lead-mm"),"unexpected axis lead");
             else Job.Need(double.TryParse(values["--lead-mm"],NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out axisLead)
                 && Job.Finite(axisLead) && axisLead>=0.5 && axisLead<=20,"lead must be within 0.5 to 20 mm/rev");
-            bool input=axisMode!="probe" && axisMode!="build" && axisMode!="five-build" && !ShopMode && !SimulationMode;
+            bool input=axisMode!="probe" && axisMode!="build" && axisMode!="five-build" && axisMode!="five-issue" && !ShopMode && !SimulationMode;
             Job.Need(input==values.ContainsKey("--source"),"axis input folder mismatch");
             if(input){
                 axisSource=Canonical(values["--source"]);

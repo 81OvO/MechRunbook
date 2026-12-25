@@ -4,7 +4,17 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.38.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.39.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Review a modular machine
+
+Individual ports can meet demand while their shared supply is overloaded. Recheck interface alignment, combined loads, task order, resource conflicts, cycle time and withdrawal paths for each proposed replacement.
+
+~~~sh
+python -B -m mechrunbook system review examples/system/review.json
+~~~
+
+The [three-module example](examples/system/README.md) has 10 W of spare capacity. Adding 20 W to the first load causes overload. The original model passes its checks and returns UNVERIFIED with exit code 3. Field performance and isolation remain open.
 
 ## Diagnose a failure and revise linked parts
 

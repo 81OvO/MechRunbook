@@ -1,0 +1,288 @@
+{
+  "schema": 1,
+  "source": "Synthetic three-module fixture. Box dimensions, port ratings, schedule and service clearances are illustrative assumptions.",
+  "modules": {
+    "Source": {
+      "revision": "A",
+      "time_factor": 1,
+      "box_mm": [
+        0,
+        0,
+        0,
+        10,
+        22,
+        10
+      ],
+      "ports": {
+        "a": {
+          "standard": "DC",
+          "version": "1",
+          "unit": "W",
+          "value": 90,
+          "role": "provide",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "xyz_mm": [
+            11,
+            5,
+            5
+          ],
+          "pool": "bus"
+        },
+        "b": {
+          "standard": "DC",
+          "version": "1",
+          "unit": "W",
+          "value": 100,
+          "role": "provide",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "xyz_mm": [
+            11,
+            17,
+            5
+          ],
+          "pool": "bus"
+        }
+      },
+      "pools": {
+        "bus": {
+          "unit": "W",
+          "capacity": 150
+        }
+      },
+      "hazards": [
+        "power"
+      ],
+      "remove_after": [
+        "First",
+        "Second"
+      ]
+    },
+    "First": {
+      "revision": "A",
+      "time_factor": 1,
+      "box_mm": [
+        12,
+        0,
+        0,
+        22,
+        10,
+        10
+      ],
+      "ports": {
+        "load": {
+          "standard": "DC",
+          "version": "1",
+          "unit": "W",
+          "value": 60,
+          "role": "require",
+          "axis": [
+            -1,
+            0,
+            0
+          ],
+          "xyz_mm": [
+            11,
+            5,
+            5
+          ],
+          "pool": null
+        }
+      },
+      "pools": {},
+      "hazards": [
+        "power"
+      ],
+      "remove_after": []
+    },
+    "Second": {
+      "revision": "A",
+      "time_factor": 1,
+      "box_mm": [
+        12,
+        12,
+        0,
+        22,
+        22,
+        10
+      ],
+      "ports": {
+        "load": {
+          "standard": "DC",
+          "version": "1",
+          "unit": "W",
+          "value": 80,
+          "role": "require",
+          "axis": [
+            -1,
+            0,
+            0
+          ],
+          "xyz_mm": [
+            11,
+            17,
+            5
+          ],
+          "pool": null
+        }
+      },
+      "pools": {},
+      "hazards": [
+        "power",
+        "stored"
+      ],
+      "remove_after": []
+    }
+  },
+  "links": {
+    "left": {
+      "from": "Source.a",
+      "to": "First.load",
+      "position_tol_mm": 0.05,
+      "angle_tol_deg": 0.2
+    },
+    "right": {
+      "from": "Source.b",
+      "to": "Second.load",
+      "position_tol_mm": 0.05,
+      "angle_tol_deg": 0.2
+    }
+  },
+  "tasks": {
+    "Start": {
+      "module": "Source",
+      "start_s": 0,
+      "duration_s": 0.5,
+      "after": [],
+      "resources": [
+        "line"
+      ]
+    },
+    "RunA": {
+      "module": "First",
+      "start_s": 0.5,
+      "duration_s": 1,
+      "after": [
+        "Start"
+      ],
+      "resources": [
+        "stationA"
+      ]
+    },
+    "RunB": {
+      "module": "Second",
+      "start_s": 0.5,
+      "duration_s": 1.5,
+      "after": [
+        "Start"
+      ],
+      "resources": [
+        "stationB"
+      ]
+    },
+    "Reset": {
+      "module": "Source",
+      "start_s": 2,
+      "duration_s": 1,
+      "after": [
+        "RunA",
+        "RunB"
+      ],
+      "resources": [
+        "line"
+      ]
+    }
+  },
+  "performance": {
+    "max_cycle_s": 3,
+    "units_per_cycle": 1,
+    "availability": 0.9,
+    "min_units_h": 1000
+  },
+  "obstacles": {
+    "Rail": [
+      0,
+      0,
+      -10,
+      22,
+      22,
+      -2
+    ]
+  },
+  "service": {
+    "renew": {
+      "target": "Source",
+      "isolated": [
+        "power",
+        "stored"
+      ],
+      "steps": [
+        {
+          "module": "First",
+          "shift_mm": [
+            15,
+            0,
+            0
+          ],
+          "clearance_mm": 2
+        },
+        {
+          "module": "Second",
+          "shift_mm": [
+            15,
+            0,
+            0
+          ],
+          "clearance_mm": 2
+        },
+        {
+          "module": "Source",
+          "shift_mm": [
+            -12,
+            0,
+            0
+          ],
+          "clearance_mm": 2
+        }
+      ]
+    }
+  },
+  "replacements": {
+    "boost": {
+      "module": "Source",
+      "base_revision": "A",
+      "patch": {
+        "revision": "B",
+        "pools": {
+          "bus": {
+            "capacity": 160,
+            "unit": "W"
+          }
+        }
+      }
+    },
+    "compact": {
+      "module": "Second",
+      "base_revision": "A",
+      "patch": {
+        "revision": "C",
+        "time_factor": 0.8,
+        "box_mm": [
+          12,
+          12,
+          0,
+          24,
+          22,
+          10
+        ]
+      }
+    }
+  }
+}

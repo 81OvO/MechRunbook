@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.39.0 预发行版 / Pre-release · 多模块整机审查 / Modular system review
+
+- 新增 `system review`。核对成对接口、方向、版次和共享供给，计算工序冲突、整机周期及产能，逐步检查隔离依赖与轴向拆卸空间。逐个替换模块重新审查，保留失败证据并支持摘要复算。
+- Added `system review` for paired ports, direction, versions, shared supplies, task conflicts, cycle time and throughput. Review isolation prerequisites and axial service paths. Recheck individual substitutions, retain failure details and replay against an independent digest.
+
+[整机示例 / System example](examples/system/README.md)
+
 ## v0.38.0 预发行版 / Pre-release · 自主诊断与迭代 / Diagnosis and iterative repair
 
 - 新增 `diagnose search`。追踪失败判据，枚举有限改动集，识别联动修正和二次故障，重做所有节点及校核。`diagnose rebuild` 与 `verify` 支持按独立摘要重建、比较和复验成套设计，保留失败尝试。

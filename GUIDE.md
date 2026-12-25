@@ -2,6 +2,14 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.39.0 多模块整机审查 / Modular system review
+
+建立同一整机基准，逐对声明接口和模块版次，列出共享供给、资源、工序和维护空间。`system review` 分别计算原机与每个替换方案。查看 `issues`、`pools`、`performance` 和 `service`，按独立留存的 `review_sha256` 重算，区分模型通过与实物验证。
+
+Use a common frame and specify port pairs, revisions, shared supplies, resources, tasks and service envelopes. `system review` computes the baseline and every individual substitution. Inspect `issues`, `pools`, `performance` and `service`. Replay with an independently retained `review_sha256` and review field evidence separately.
+
+`python -B -m mechrunbook system review examples/system/review.json` · [示例与判据 / Example and checks](examples/system/README.md)
+
 ## 0.38.0 诊断、修正与复验 / Diagnosis, repair and replay
 
 先由 `diagnose search` 比较初版失败、单变量对照和协同修正。按 `secondary` 检查引发的新故障，按 `revalidation` 核查受影响项和独立分支。用外部留存的 `search_sha256` 运行 `diagnose rebuild`，再按返回的清单摘要执行 `diagnose verify`。几何复验需要 OCP。模型修正后须单独确认实体根因。

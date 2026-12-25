@@ -4,7 +4,17 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.38.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.39.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 多模块整机审查
+
+同一台设备的各接口都满足额定负载，共用供给仍可能超限。对每个替换件重新核对接口、总需求、任务先后、资源冲突、节拍和维护抽出路径。
+
+~~~sh
+python -B -m mechrunbook system review examples/system/review.json
+~~~
+
+[三模块示例](examples/system/README.md)的共享供给余量为 10 W。将首个负载增加 20 W 就会过载。原例通过模型检查，现场能力与隔离未验，返回 UNVERIFIED 和退出码 3。
 
 ## 诊断失败并联动修正设计
 

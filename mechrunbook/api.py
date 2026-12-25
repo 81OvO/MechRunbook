@@ -27,6 +27,7 @@ def tools(*, registry=None):
         "tool": "tools", "status": "OK", "version": __version__, "schema": 1,
         "tools": {
             "tools": "tools",
+            "system": "system review INPUT -> verify interfaces, shared supply, substitutions, performance and maintenance",
             "diagnose": "diagnose search INPUT -> trace failed checks, test corrections and rebuild linked designs",
             "concept": "concept explore INPUT -> generate multi-principle alternatives, compare worst cases and sensitivity",
             "delivery": "delivery check INPUT -> compare assembly, drawing, BOM and relocation records",

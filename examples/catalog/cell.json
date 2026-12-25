@@ -1,0 +1,426 @@
+{
+  "schema": 1,
+  "mode": "course",
+  "as_of": "2025-01-01",
+  "basis": "assumed",
+  "source": "Illustrative horizontal belt and ejector, constant load. All values and catalog records are synthetic.",
+  "duty": {
+    "drive": {
+      "phase": "three",
+      "voltage_V": 400,
+      "frequency_Hz": 50,
+      "output_diameter_mm": 16,
+      "roller_radius_mm": 50,
+      "speed_min_rpm": 65,
+      "speed_max_rpm": 75,
+      "tangential_N": 100,
+      "service_factor": 1.2,
+      "efficiency": 0.8,
+      "derate": 0.8,
+      "radial_N": 20,
+      "axial_N": 10
+    },
+    "bearing": {
+      "bore_mm": 25,
+      "outside_mm": 52,
+      "width_mm": 15,
+      "shaft_mm": 31,
+      "housing_mm": 45,
+      "fillet_mm": 0.6,
+      "protection": [
+        "covered",
+        "sealed"
+      ],
+      "clearance": "normal",
+      "radial_N": 500,
+      "static_factor": 2,
+      "life_h": 10000,
+      "derate": 0.9
+    },
+    "guide": {
+      "rail_width_mm": 18,
+      "height_mm": 26,
+      "rail_length_mm": 260,
+      "end_margin_mm": 20,
+      "block_length_max_mm": 72,
+      "radial_N": 250,
+      "roll_Nm": 2,
+      "pitch_Nm": 3,
+      "yaw_Nm": 1,
+      "load_factor": 1.25,
+      "static_factor": 2,
+      "cycles": 1000000,
+      "derate": 0.8
+    },
+    "cylinder": {
+      "mount": "base",
+      "mount_pitch_mm": 50,
+      "stroke_mm": 80,
+      "stroke_max_mm": 81,
+      "pressure_MPa": 0.4,
+      "speed_mm_s": 250,
+      "mass_kg": 4,
+      "extend_N": 100,
+      "retract_N": 85,
+      "derate": 0.75
+    },
+    "fastener": {
+      "thread": "M8",
+      "pitch_mm": 1.25,
+      "grade": "8.8",
+      "qty": 4,
+      "grip_mm": 6,
+      "grip_tolerance_mm": 0.1,
+      "length_tolerance_mm": 0.2,
+      "engagement_min_mm": 9,
+      "engagement_max_mm": 11,
+      "preload_N": 2200,
+      "tension_N": 800,
+      "shear_N": 500,
+      "friction": 0.2,
+      "safety": 3,
+      "derate": 0.75
+    }
+  },
+  "gates": {
+    "safety": null,
+    "manufacturing": null
+  },
+  "sources": {
+    "demo": {
+      "maker": "Example Works",
+      "title": "Imaginary motion components",
+      "url": "https://example.invalid/components",
+      "locator": "Synthetic records only. Digest is SHA-256 of ASCII demo",
+      "accessed": "2025-01-01",
+      "sha256": "2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea",
+      "basis": "assumed"
+    }
+  },
+  "parts": [
+    {
+      "id": "A",
+      "kind": "motor",
+      "maker": "Example Works",
+      "model": "Demo A",
+      "source": "demo",
+      "complexity": 1,
+      "interfaces": {
+        "phase": "three"
+      },
+      "ratings": {
+        "power": {
+          "value": 0.1,
+          "unit": "kW"
+        },
+        "voltage": {
+          "value": 400,
+          "unit": "V"
+        },
+        "frequency": {
+          "value": 50,
+          "unit": "Hz"
+        }
+      }
+    },
+    {
+      "id": "B",
+      "kind": "reducer",
+      "maker": "Example Works",
+      "model": "Demo B",
+      "source": "demo",
+      "complexity": 1,
+      "interfaces": {
+        "motor": "Demo A",
+        "speed_basis": "rated"
+      },
+      "ratings": {
+        "ratio": {
+          "value": 20,
+          "unit": "1"
+        },
+        "output_speed": {
+          "value": 70,
+          "unit": "rpm"
+        },
+        "output_torque": {
+          "value": 10,
+          "unit": "N.m"
+        },
+        "output_diameter": {
+          "value": 16,
+          "unit": "mm"
+        },
+        "radial": {
+          "value": 0.2,
+          "unit": "kN"
+        },
+        "axial": {
+          "value": 80,
+          "unit": "N"
+        }
+      }
+    },
+    {
+      "id": "C",
+      "kind": "bearing",
+      "maker": "Example Works",
+      "model": "Demo C",
+      "source": "demo",
+      "complexity": 1,
+      "interfaces": {
+        "protection": "covered",
+        "clearance": "normal"
+      },
+      "ratings": {
+        "bore": {
+          "value": 25,
+          "unit": "mm"
+        },
+        "outside": {
+          "value": 52,
+          "unit": "mm"
+        },
+        "width": {
+          "value": 15,
+          "unit": "mm"
+        },
+        "shaft_min": {
+          "value": 30,
+          "unit": "mm"
+        },
+        "shaft_max": {
+          "value": 32,
+          "unit": "mm"
+        },
+        "housing_max": {
+          "value": 46,
+          "unit": "mm"
+        },
+        "fillet_max": {
+          "value": 0.8,
+          "unit": "mm"
+        },
+        "dynamic": {
+          "value": 8,
+          "unit": "kN"
+        },
+        "static": {
+          "value": 4,
+          "unit": "kN"
+        },
+        "speed": {
+          "value": 9000,
+          "unit": "min-1"
+        }
+      }
+    },
+    {
+      "id": "C2",
+      "kind": "bearing",
+      "maker": "Example Works",
+      "model": "Demo C2",
+      "source": "demo",
+      "complexity": 2,
+      "interfaces": {
+        "protection": "sealed",
+        "clearance": "normal"
+      },
+      "ratings": {
+        "bore": {
+          "value": 25,
+          "unit": "mm"
+        },
+        "outside": {
+          "value": 52,
+          "unit": "mm"
+        },
+        "width": {
+          "value": 15,
+          "unit": "mm"
+        },
+        "shaft_min": {
+          "value": 30,
+          "unit": "mm"
+        },
+        "shaft_max": {
+          "value": 32,
+          "unit": "mm"
+        },
+        "housing_max": {
+          "value": 46,
+          "unit": "mm"
+        },
+        "fillet_max": {
+          "value": 0.8,
+          "unit": "mm"
+        },
+        "dynamic": {
+          "value": 8,
+          "unit": "kN"
+        },
+        "static": {
+          "value": 4,
+          "unit": "kN"
+        },
+        "speed": {
+          "value": 6500,
+          "unit": "rpm"
+        }
+      }
+    },
+    {
+      "id": "D",
+      "kind": "guide",
+      "maker": "Example Works",
+      "model": "Demo D",
+      "source": "demo",
+      "complexity": 1,
+      "interfaces": {
+        "rail": "Demo rail 260",
+        "thread": "M8"
+      },
+      "ratings": {
+        "rail_width": {
+          "value": 18,
+          "unit": "mm"
+        },
+        "height": {
+          "value": 26,
+          "unit": "mm"
+        },
+        "rail_length": {
+          "value": 260,
+          "unit": "mm"
+        },
+        "dynamic": {
+          "value": 6,
+          "unit": "kN"
+        },
+        "static": {
+          "value": 10,
+          "unit": "kN"
+        },
+        "life_base": {
+          "value": 50,
+          "unit": "km"
+        },
+        "roll": {
+          "value": 0.12,
+          "unit": "kN.m"
+        },
+        "pitch": {
+          "value": 0.13,
+          "unit": "kN.m"
+        },
+        "yaw": {
+          "value": 0.11,
+          "unit": "kN.m"
+        },
+        "thread_depth": {
+          "value": 12,
+          "unit": "mm"
+        },
+        "block_length": {
+          "value": 70,
+          "unit": "mm"
+        },
+        "holes": {
+          "value": 4,
+          "unit": "1"
+        },
+        "speed": {
+          "value": 0.5,
+          "unit": "m/s"
+        }
+      }
+    },
+    {
+      "id": "E",
+      "kind": "cylinder",
+      "maker": "Example Works",
+      "model": "Demo E",
+      "source": "demo",
+      "complexity": 1,
+      "interfaces": {
+        "mount": "base"
+      },
+      "ratings": {
+        "bore": {
+          "value": 28,
+          "unit": "mm"
+        },
+        "rod": {
+          "value": 12,
+          "unit": "mm"
+        },
+        "stroke": {
+          "value": 80,
+          "unit": "mm"
+        },
+        "pressure_min": {
+          "value": 1,
+          "unit": "bar"
+        },
+        "pressure_max": {
+          "value": 8,
+          "unit": "bar"
+        },
+        "speed_min": {
+          "value": 100,
+          "unit": "mm/s"
+        },
+        "speed_max": {
+          "value": 0.4,
+          "unit": "m/s"
+        },
+        "energy": {
+          "value": 400,
+          "unit": "mJ"
+        },
+        "mount_pitch": {
+          "value": 50,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "id": "F",
+      "kind": "fastener",
+      "maker": "Example Works",
+      "model": "Demo F",
+      "source": "demo",
+      "complexity": 1,
+      "interfaces": {
+        "thread": "M8",
+        "grade": "8.8"
+      },
+      "ratings": {
+        "diameter": {
+          "value": 8,
+          "unit": "mm"
+        },
+        "pitch": {
+          "value": 1.25,
+          "unit": "mm"
+        },
+        "length": {
+          "value": 16,
+          "unit": "mm"
+        },
+        "min_tensile": {
+          "value": 28,
+          "unit": "kN"
+        },
+        "yield_strength": {
+          "value": 640,
+          "unit": "MPa"
+        },
+        "stress_area": {
+          "value": 36,
+          "unit": "mm2"
+        }
+      }
+    }
+  ]
+}

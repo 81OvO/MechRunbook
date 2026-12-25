@@ -2,6 +2,14 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.42.0 预发行版 / Pre-release · 六类目录件联动选型 / Match six component classes to a duty point
+
+用有出处的规格和运行工况筛查电机、减速机、轴承、导轨、气缸与紧固件。比较配套型号、安装接口、降额裕量、寿命和替代组合。核对资料适用条件后再解释 BOM，工程缺少安全或制造证据时只作技术参考，课设去价择简。
+
+Check motors, gearheads, bearings, guides, cylinders and fasteners together. Compare mounting limits, derated loads, life and substitutions. Review each source before using the BOM. Missing safety or manufacturing evidence limits engineering results to a technical reference. Course mode excludes pricing.
+
+[调用与验收 / Usage and checks](examples/catalog/README.md) · `python -B -m mechrunbook catalog review examples/catalog/cell.json`
+
 ## v0.41.0 预发行版 / Pre-release · 回转件审图与极限尺寸链 / Review turned parts and worst-case stacks
 
 对照阶梯轴和通孔套的同一份分段尺寸定义，检查直径间隙、轴向尺寸链、刀具和量具可达性。用可选 OCP 生成 STEP、剖视图和检验计划，按原摘要复验。工艺能力由调用者给出，审图结果不能代替工厂确认或制造放行。

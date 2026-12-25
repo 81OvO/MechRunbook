@@ -4,7 +4,18 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.41.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.42.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 六类目录件联动选型
+
+用有出处的规格和运行工况筛查电机、减速机、轴承、导轨、气缸与紧固件。比较配套型号、安装接口、降额裕量、寿命和替代组合。核对资料适用条件后再解释 BOM，工程缺少安全或制造证据时只作技术参考，课设去价择简。
+
+~~~sh
+python -B -m mechrunbook catalog tools
+python -B -m mechrunbook catalog review examples/catalog/cell.json
+~~~
+
+[输入、示例与复核](examples/catalog/README.md)
 
 ## 回转件审图与极限尺寸链
 

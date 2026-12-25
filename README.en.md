@@ -4,7 +4,18 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.41.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.42.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Match six component classes to a duty point
+
+Check motors, gearheads, bearings, guides, cylinders and fasteners together. Compare mounting limits, derated loads, life and substitutions. Review each source before using the BOM. Missing safety or manufacturing evidence limits engineering results to a technical reference. Course mode excludes pricing.
+
+~~~sh
+python -B -m mechrunbook catalog tools
+python -B -m mechrunbook catalog review examples/catalog/cell.json
+~~~
+
+[Inputs, example and verification](examples/catalog/README.md)
 
 ## Review turned parts and worst-case stacks
 

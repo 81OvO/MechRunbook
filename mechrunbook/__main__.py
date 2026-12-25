@@ -9,6 +9,7 @@ import sys
 
 from . import api, artifacts
 from .turning import cli as turning_cli
+from .catalog import cli as catalog_cli
 from .blind import cli as blind_cli
 from .system import cli as system_cli
 from .diagnose import cli as diagnose_cli
@@ -49,6 +50,7 @@ def parse():
         if name == "check":
             command.add_argument("--limits", required=True, help="limits JSON file, or -")
     turning_cli.register(commands)
+    catalog_cli.register(commands)
     blind_cli.register(commands)
     system_cli.register(commands)
     diagnose_cli.register(commands)
@@ -77,6 +79,8 @@ def dispatch(args):
     tool = args.tool
     if tool == "turning":
         return turning_cli.dispatch(args)
+    if tool == "catalog":
+        return catalog_cli.dispatch(args)
     if tool == "blind":
         return blind_cli.dispatch(args)
     if tool == "system":
@@ -152,7 +156,7 @@ def main():
             subprocess.SubprocessError) as exc:
         result = {"tool": sys.argv[1] if len(sys.argv) > 1 else None, "status": "ERROR",
                   "error": {"type": type(exc).__name__, "message": str(exc)}}
-        if result["tool"] in ("sw","adams","sizing","fea","manufacture","agent","verification","machine","knowledge","assembly","design","solid","drawing","optimize","synthesis","dynamics","delivery","concept","diagnose","system","turning","blind"):
+        if result["tool"] in ("sw","adams","sizing","fea","manufacture","agent","verification","machine","knowledge","assembly","design","solid","drawing","optimize","synthesis","dynamics","delivery","concept","diagnose","system","turning","catalog","blind"):
             op = sys.argv[2] if len(sys.argv) > 2 else None
             group = result["tool"]
             result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)

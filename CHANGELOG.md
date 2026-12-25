@@ -2,6 +2,14 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.44.0 预发行版 / Pre-release · 多轴工序与故障停机审查 / Multi-axis process and fault review
+
+按事件还原行程、作业顺序和并发资源。注入停机或防护异常，检查滑行、隔离、残能、检修与人工复位。模型无法证明真实设备安全。
+
+Replay axis motion, process dependencies and shared resource demand. Examine coast distance, isolation, stored energy, service and manual reset under injected faults. The model cannot certify machine safety.
+
+[调用与验收 / Usage and checks](examples/cycle/README.md) · `python -B -m mechrunbook cycle run examples/cycle/line.json`
+
 ## v0.43.0 预发行版 / Pre-release · 接触动力学与循环寿命 / Compliant contact and cyclic life
 
 计算直线运动件的载荷、摩擦、接触压缩和回弹。用能量收支和步长减半检查时程，按每次载荷循环估算损伤。材料曲线、边界和实测校准决定结论适用范围。

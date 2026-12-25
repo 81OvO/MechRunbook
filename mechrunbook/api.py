@@ -30,6 +30,7 @@ def tools(*, registry=None):
             "turning": "turning build INPUT --out DIR -> turned solids, toleranced drawings, fits and stack limits",
             "catalog": "catalog review INPUT -> check catalog evidence, matching interfaces, loads, alternatives and BOM",
             "impact": "impact solve INPUT -> integrate guided motion, unilateral compliant contact, dissipation and fatigue",
+            "cycle": "cycle run INPUT -> replay axis trajectories, limits, sequenced processes and fault recovery",
             "blind": "blind tools -> commit a draw, replay all cases and verify evidence and designs",
             "system": "system review INPUT -> verify interfaces, shared supply, substitutions, performance and maintenance",
             "diagnose": "diagnose search INPUT -> trace failed checks, test corrections and rebuild linked designs",

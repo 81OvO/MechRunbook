@@ -2,6 +2,14 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.44.0 多轴工序与故障停机审查 / Multi-axis process and fault review
+
+按事件还原行程、作业顺序和并发资源。注入停机或防护异常，检查滑行、隔离、残能、检修与人工复位。模型无法证明真实设备安全。
+
+Replay axis motion, process dependencies and shared resource demand. Examine coast distance, isolation, stored energy, service and manual reset under injected faults. The model cannot certify machine safety.
+
+[调用与验收 / Usage and checks](examples/cycle/README.md) · `python -B -m mechrunbook cycle run examples/cycle/line.json`
+
 ## 0.43.0 接触动力学与循环寿命 / Compliant contact and cyclic life
 
 计算直线运动件的载荷、摩擦、接触压缩和回弹。用能量收支和步长减半检查时程，按每次载荷循环估算损伤。材料曲线、边界和实测校准决定结论适用范围。

@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.32.0 预发行版 / Pre-release · 深沟球轴承的匹配与替代 / Selecting and substituting deep groove ball bearings
+
+- 从旋转轴的原始工况重算两端载荷。按额定寿命、静载、脂润滑转速、安装尺寸与防护要求逐件筛选，保留来源和替代条件。
+- Recompute bearing loads from the rotating shaft duties. Review each candidate against life, static load, grease speed, mounting geometry and protection requirements. Trace accepted and rejected alternatives to their sources.
+
+[示例 / Example](examples/verification/bearings.md)
+
 ## v0.31.0 预发行版 / Pre-release · 偏载圆轴与两端支柱校核 / Offset shaft loads and support checks
 
 - 用支座反力把简支圆轴与两根压柱的校核联系起来。按工况检查弯曲、横剪、峰值挠度、全反复弯曲疲劳、压缩和弹性屈曲，查看控制项和裕量。

@@ -4,7 +4,17 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.31.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.32.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 深沟球轴承的匹配与替代
+
+从旋转轴的原始工况重算两端载荷。按额定寿命、静载、脂润滑转速、安装尺寸与防护要求逐件筛选，保留来源和替代条件。
+
+~~~sh
+python -B -m mechrunbook verification bearings examples/verification/bearings.json
+~~~
+
+工程模式先核技术约束再核报价和供货。课设模式只在功能合格项中择简。缺少目录数据或上游依据时须核实。 [算例和假设](examples/verification/bearings.md)
 
 ## 偏载圆轴与两端支柱校核
 

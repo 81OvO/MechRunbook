@@ -2,6 +2,18 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.32.0 深沟球轴承的匹配与替代 / Selecting and substituting deep groove ball bearings
+
+从旋转轴的原始工况重算两端载荷。按额定寿命、静载、脂润滑转速、安装尺寸与防护要求逐件筛选，保留来源和替代条件。 工程模式先核技术约束再核报价和供货。课设模式只在功能合格项中择简。缺少目录数据或上游依据时须核实。
+
+Recompute bearing loads from the rotating shaft duties. Review each candidate against life, static load, grease speed, mounting geometry and protection requirements. Trace accepted and rejected alternatives to their sources. Check technical suitability before offers and supply in engineering mode. Course mode favors simplicity among feasible designs and excludes prices. Review missing catalog and upstream evidence.
+
+`python -B -m mechrunbook verification bearings examples/verification/bearings.json` · [输入与判据 / Inputs and checks](examples/verification/bearings.md)
+
+JSON 中的 d 和 D、da 和 Da 区分大小写。PowerShell 7 读取返回值请用 `ConvertFrom-Json -AsHashtable`，并按原拼写取值。Windows PowerShell 5.1 可直接调用启动器，另用 Python 的 `json.loads` 解析原始输出。示例没有有效报价，预期退出码 3。
+
+The keys d and D, and da and Da, are case-sensitive. In PowerShell 7 use `ConvertFrom-Json -AsHashtable` with exact keys. In Windows PowerShell 5.1 pass the raw launcher output to Python’s `json.loads`. The example has no eligible quote and exits with code 3.
+
 ## 0.31.0 偏载圆轴与两端支柱校核 / Offset shaft loads and support checks
 
 用支座反力把简支圆轴与两根压柱的校核联系起来。按工况检查弯曲、横剪、峰值挠度、全反复弯曲疲劳、压缩和弹性屈曲，查看控制项和裕量。 示例含假设，预期 UNVERIFIED，退出码 3。先核对材料、载荷、循环数与模型适用性，再读数值筛选结果。

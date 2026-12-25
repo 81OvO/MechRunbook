@@ -1,6 +1,6 @@
 ---
 name: mechrunbook
-description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持偏载圆轴与两端支柱校核、整机综合验收、自主装配与验证、参数化实体、STEP 回读、多视图审查、工程资料检索引用、经验复用、整机依赖图、多层刚体装配和复验、工程与课设的多目标截面优化、矩形悬臂梁有限元分析、水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
+description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动、复核指定工况、比较设计变体或从已有校核生成报告。支持深沟球轴承的匹配与替代、偏载圆轴与两端支柱校核、整机综合验收、自主装配与验证、参数化实体、STEP 回读、多视图审查、工程资料检索引用、经验复用、整机依赖图、多层刚体装配和复验、工程与课设的多目标截面优化、矩形悬臂梁有限元分析、水平滚珠丝杠轴四类部件联动选型、曲柄滑块、四连杆及 SolidWorks 零件实例、面查找、原生配合、装配重开、环境探测、板件 DXF、装配副本、参数驱动与干涉作业准备。
 ---
 
 # 按工程问题选择工具
@@ -10,6 +10,7 @@ description: 按需用 MechRunbook、Adams Solver 或 SolidWorks 求机构运动
 | 用户要什么 | 可调用的命令，省略前缀 `python -B -m mechrunbook` |
 | --- | --- |
 | 偏载圆轴与两端支柱校核 | 用 `verification span examples/verification/span.json` 复现[示例](../../../examples/verification/span.md)。示例含假设，预期 UNVERIFIED，退出码 3。先核对材料、载荷、循环数与模型适用性，再读数值筛选结果。 |
+| 深沟球轴承的匹配与替代 | 用 `verification bearings examples/verification/bearings.json` 复现[示例](../../../examples/verification/bearings.md)。工程模式先核技术约束再核报价和供货。课设模式只在功能合格项中择简。缺少目录数据或上游依据时须核实。 |
 | 交付整机计算、零件、图纸、装配与 BOM | 读[综合验收](../../../examples/design/README.md)。先明确硬指标、输入依据、待定项和验收工况。用 `design run INPUT --out DIR` 与 `design verify DIR --expect-sha256 HASH` 绑定参数与清单，核对每层结果。失败修改在新目录做，检查 requirements_sha256 和变更差异。另行判断未建模部件与实测缺口。 |
 | 安排装入顺序、核对耦合运动与干涉 | 读[装配说明](../../../examples/assembly/README.md)，运行 `assembly run INPUT --out DIR` 和 `assembly verify DIR`。先核对设计自由度、约束秩和行程，再看接触、装入阻挡和未检查路径。抽样遗漏风险另行说明。 |
 | 自由建模、改尺寸或出零件审查图 | 用 [solid](../../../docs/solid.md) 定义基准、轮廓和特征，用 `solid build INPUT --out DIR` 和 `solid verify DIR` 核对实体与 STEP。用同版输入按[图纸说明](../../../examples/drawing/README.md)运行 `drawing render INPUT --out DIR`、`drawing verify DIR`。检查隐藏轮廓和实际尺寸，分开记录设计注记。需要可选 OCP。 |

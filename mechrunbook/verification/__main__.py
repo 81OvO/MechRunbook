@@ -1,4 +1,4 @@
-"""python -m mechrunbook.verification {tools,span,run,sweep,clearance}"""
+"""python -m mechrunbook.verification {tools,bearings,span,run,sweep,clearance}"""
 import json
 
 from ..__main__ import Parser

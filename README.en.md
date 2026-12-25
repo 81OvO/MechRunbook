@@ -4,7 +4,17 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.31.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.32.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Selecting and substituting deep groove ball bearings
+
+Recompute bearing loads from the rotating shaft duties. Review each candidate against life, static load, grease speed, mounting geometry and protection requirements. Trace accepted and rejected alternatives to their sources.
+
+~~~sh
+python -B -m mechrunbook verification bearings examples/verification/bearings.json
+~~~
+
+Check technical suitability before offers and supply in engineering mode. Course mode favors simplicity among feasible designs and excludes prices. Review missing catalog and upstream evidence. [Example and assumptions](examples/verification/bearings.md)
 
 ## Offset shaft loads and support checks
 

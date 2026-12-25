@@ -2,6 +2,8 @@
 
 [中文](#本机复算) · [English](#local-replay)
 
+[深沟球轴承选型与替代 · Radial bearing selection and alternatives](bearings.md)
+
 [旋转轴、支反力和受压立柱 · Rotating span, reactions and compression posts](span.md)
 
 直线行程两端请用 [`verification clearance INPUT`](clearance.md) 或 `mechrunbook.verification.clearance(request)`。有伺服轴实测证据时可直接[复核限位和端面](../sw/axis/stroke.md)。下文介绍圆轴和圆盘。

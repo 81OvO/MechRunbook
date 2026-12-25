@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "parts": [
+    {
+      "id": "AX",
+      "revision": "A",
+      "title": "Shouldered shaft",
+      "material": "C45",
+      "condition": "Normalized",
+      "process": "Turn, finish grind",
+      "dimensions": {
+        "L1": {
+          "nominal_mm": 8,
+          "lower_mm": -0.03,
+          "upper_mm": 0.03,
+          "ra_um": 1.6
+        },
+        "L2": {
+          "nominal_mm": 42,
+          "lower_mm": -0.03,
+          "upper_mm": 0.03,
+          "ra_um": 1.6
+        },
+        "D1": {
+          "nominal_mm": 32,
+          "lower_mm": -0.03,
+          "upper_mm": 0.03,
+          "ra_um": 3.2
+        },
+        "D2": {
+          "nominal_mm": 20,
+          "lower_mm": -0.02,
+          "upper_mm": -0.007,
+          "ra_um": 0.8
+        },
+        "C": {
+          "nominal_mm": 0.8,
+          "lower_mm": -0.1,
+          "upper_mm": 0.1,
+          "ra_um": 3.2
+        }
+      },
+      "segments": [
+        {
+          "id": "S1",
+          "length": "L1",
+          "od": "D1",
+          "id_mm": null
+        },
+        {
+          "id": "S2",
+          "length": "L2",
+          "od": "D2",
+          "id_mm": null
+        }
+      ],
+      "chamfer": "C",
+      "angle_tol_deg": 1,
+      "left_ra_um": 1.6,
+      "datum_axis": "D2",
+      "datum_face": "left",
+      "perpendicularity_mm": 0.02,
+      "parallelism_mm": 0.025,
+      "runout_mm": 0.03,
+      "basis": "Example planning assumptions only",
+      "capability": {
+        "min_wall_mm": 1,
+        "min_land_mm": 1,
+        "min_width_mm": 0.01,
+        "best_ra_um": 0.8,
+        "min_gdt_mm": 0.015,
+        "tool_diameter_mm": 8,
+        "tool_reach_mm": 60,
+        "probe_diameter_mm": 4,
+        "probe_reach_mm": 80,
+        "radial_margin_mm": 0.5,
+        "resolution_mm": 0.001,
+        "resolution_deg": 0.1,
+        "resolution_ra_um": 0.05
+      }
+    },
+    {
+      "id": "BU",
+      "revision": "A",
+      "title": "Plain flanged sleeve",
+      "material": "CuSn12",
+      "condition": "As cast, stress relieved",
+      "process": "Turn, face and finish bore",
+      "dimensions": {
+        "L1": {
+          "nominal_mm": 36,
+          "lower_mm": -0.02,
+          "upper_mm": 0.02,
+          "ra_um": 1.6
+        },
+        "L2": {
+          "nominal_mm": 5.85,
+          "lower_mm": -0.02,
+          "upper_mm": 0.02,
+          "ra_um": 1.6
+        },
+        "D1": {
+          "nominal_mm": 28,
+          "lower_mm": -0.05,
+          "upper_mm": 0.05,
+          "ra_um": 1.6
+        },
+        "D2": {
+          "nominal_mm": 36,
+          "lower_mm": -0.05,
+          "upper_mm": 0.05,
+          "ra_um": 3.2
+        },
+        "I": {
+          "nominal_mm": 20,
+          "lower_mm": 0.005,
+          "upper_mm": 0.021,
+          "ra_um": 0.8
+        },
+        "C": {
+          "nominal_mm": 0.6,
+          "lower_mm": -0.1,
+          "upper_mm": 0.1,
+          "ra_um": 3.2
+        }
+      },
+      "segments": [
+        {
+          "id": "Body",
+          "length": "L1",
+          "od": "D1",
+          "id_mm": "I"
+        },
+        {
+          "id": "Flange",
+          "length": "L2",
+          "od": "D2",
+          "id_mm": "I"
+        }
+      ],
+      "chamfer": "C",
+      "angle_tol_deg": 1,
+      "left_ra_um": 1.6,
+      "datum_axis": "I",
+      "datum_face": "right",
+      "perpendicularity_mm": 0.02,
+      "parallelism_mm": 0.025,
+      "runout_mm": 0.03,
+      "basis": "Example planning assumptions only",
+      "capability": {
+        "min_wall_mm": 1,
+        "min_land_mm": 1,
+        "min_width_mm": 0.01,
+        "best_ra_um": 0.8,
+        "min_gdt_mm": 0.015,
+        "tool_diameter_mm": 8,
+        "tool_reach_mm": 60,
+        "probe_diameter_mm": 4,
+        "probe_reach_mm": 80,
+        "radial_margin_mm": 0.5,
+        "resolution_mm": 0.001,
+        "resolution_deg": 0.1,
+        "resolution_ra_um": 0.05
+      }
+    }
+  ],
+  "fits": [
+    {
+      "id": "FIT",
+      "shaft": "AX.D2",
+      "hole": "BU.I",
+      "min_mm": 0.01,
+      "max_mm": 0.045
+    }
+  ],
+  "chains": [
+    {
+      "id": "END",
+      "terms": [
+        {
+          "ref": "AX.L2",
+          "sign": 1
+        },
+        {
+          "ref": "BU.L1",
+          "sign": -1
+        },
+        {
+          "ref": "BU.L2",
+          "sign": -1
+        }
+      ],
+      "min_mm": 0.08,
+      "max_mm": 0.22
+    }
+  ]
+}

@@ -2,6 +2,14 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.41.0 预发行版 / Pre-release · 回转件审图与极限尺寸链 / Review turned parts and worst-case stacks
+
+对照阶梯轴和通孔套的同一份分段尺寸定义，检查直径间隙、轴向尺寸链、刀具和量具可达性。用可选 OCP 生成 STEP、剖视图和检验计划，按原摘要复验。工艺能力由调用者给出，审图结果不能代替工厂确认或制造放行。
+
+Check diameter clearances, signed axial stacks and tool and gauge access against one definition of each stepped shaft or through sleeve. With OCP, build STEP geometry, section drawings and an inspection plan. Verify with the original digest. Capability inputs require shop confirmation. Review does not authorize production.
+
+[调用与验收 / Usage and checks](examples/turning/README.md) · `python -B -m mechrunbook turning build examples/turning/pair.json --out turned`
+
 ## v0.40.0 预发行版 / Pre-release · 盲验记录与交付复核 / Blind study and delivery review
 
 - 新增 `blind pin`、`review`、`verify`。登记冻结与独立抽取记录，检查全量样本、角色、历史排重、原理标签和历次校核，按原清单重建设计与核对证据。公开样例仅为合成协议数据。

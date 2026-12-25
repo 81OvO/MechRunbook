@@ -27,6 +27,7 @@ def tools(*, registry=None):
         "tool": "tools", "status": "OK", "version": __version__, "schema": 1,
         "tools": {
             "tools": "tools",
+            "turning": "turning build INPUT --out DIR -> turned solids, toleranced drawings, fits and stack limits",
             "blind": "blind tools -> commit a draw, replay all cases and verify evidence and designs",
             "system": "system review INPUT -> verify interfaces, shared supply, substitutions, performance and maintenance",
             "diagnose": "diagnose search INPUT -> trace failed checks, test corrections and rebuild linked designs",

@@ -4,7 +4,18 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.40.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.41.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Review turned parts and worst-case stacks
+
+Check diameter clearances, signed axial stacks and tool and gauge access against one definition of each stepped shaft or through sleeve. With OCP, build STEP geometry, section drawings and an inspection plan. Verify with the original digest. Capability inputs require shop confirmation. Review does not authorize production.
+
+~~~sh
+python -B -m mechrunbook turning tools
+python -B -m mechrunbook turning build examples/turning/pair.json --out turned
+~~~
+
+[Inputs, example and verification](examples/turning/README.md)
 
 ## Audit a blind study and its deliveries
 

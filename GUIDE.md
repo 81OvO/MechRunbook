@@ -2,6 +2,14 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.41.0 回转件审图与极限尺寸链 / Review turned parts and worst-case stacks
+
+对照阶梯轴和通孔套的同一份分段尺寸定义，检查直径间隙、轴向尺寸链、刀具和量具可达性。用可选 OCP 生成 STEP、剖视图和检验计划，按原摘要复验。工艺能力由调用者给出，审图结果不能代替工厂确认或制造放行。
+
+Check diameter clearances, signed axial stacks and tool and gauge access against one definition of each stepped shaft or through sleeve. With OCP, build STEP geometry, section drawings and an inspection plan. Verify with the original digest. Capability inputs require shop confirmation. Review does not authorize production.
+
+[调用与验收 / Usage and checks](examples/turning/README.md) · `python -B -m mechrunbook turning build examples/turning/pair.json --out turned`
+
 ## 0.40.0 盲验记录与交付复核 / Blind study and delivery review
 
 冻结通用能力和规则后由独立方抽取。设计前以 `blind pin` 登记全部样本，独立留存摘要。用 `blind review` 复算原始判据、历次输入和最终结果，用 `blind verify` 核对每个交付包和原件。保留失败与未覆盖项。示例均为合成数据。

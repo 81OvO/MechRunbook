@@ -4,7 +4,18 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.42.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.43.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 接触动力学与循环寿命
+
+计算直线运动件的载荷、摩擦、接触压缩和回弹。用能量收支和步长减半检查时程，按每次载荷循环估算损伤。材料曲线、边界和实测校准决定结论适用范围。
+
+~~~sh
+python -B -m mechrunbook impact tools
+python -B -m mechrunbook impact solve examples/impact/stop.json
+~~~
+
+[输入、示例与复核](examples/impact/README.md)
 
 ## 六类目录件联动选型
 

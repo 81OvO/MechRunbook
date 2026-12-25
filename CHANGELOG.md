@@ -2,6 +2,14 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.43.0 预发行版 / Pre-release · 接触动力学与循环寿命 / Compliant contact and cyclic life
+
+计算直线运动件的载荷、摩擦、接触压缩和回弹。用能量收支和步长减半检查时程，按每次载荷循环估算损伤。材料曲线、边界和实测校准决定结论适用范围。
+
+Integrate guided motion with friction, contact compression and rebound. Check the energy balance and step refinement. Assess damage per load cycle within the supplied material model. Check assumptions against measurements.
+
+[调用与验收 / Usage and checks](examples/impact/README.md) · `python -B -m mechrunbook impact solve examples/impact/stop.json`
+
 ## v0.42.0 预发行版 / Pre-release · 六类目录件联动选型 / Match six component classes to a duty point
 
 用有出处的规格和运行工况筛查电机、减速机、轴承、导轨、气缸与紧固件。比较配套型号、安装接口、降额裕量、寿命和替代组合。核对资料适用条件后再解释 BOM，工程缺少安全或制造证据时只作技术参考，课设去价择简。

@@ -2,6 +2,14 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.43.0 接触动力学与循环寿命 / Compliant contact and cyclic life
+
+计算直线运动件的载荷、摩擦、接触压缩和回弹。用能量收支和步长减半检查时程，按每次载荷循环估算损伤。材料曲线、边界和实测校准决定结论适用范围。
+
+Integrate guided motion with friction, contact compression and rebound. Check the energy balance and step refinement. Assess damage per load cycle within the supplied material model. Check assumptions against measurements.
+
+[调用与验收 / Usage and checks](examples/impact/README.md) · `python -B -m mechrunbook impact solve examples/impact/stop.json`
+
 ## 0.42.0 六类目录件联动选型 / Match six component classes to a duty point
 
 用有出处的规格和运行工况筛查电机、减速机、轴承、导轨、气缸与紧固件。比较配套型号、安装接口、降额裕量、寿命和替代组合。核对资料适用条件后再解释 BOM，工程缺少安全或制造证据时只作技术参考，课设去价择简。

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "basis": "assumed",
+  "source": "Synthetic constant-load test, one impact per reset",
+  "mass_kg": 3,
+  "speed_mm_s": 200,
+  "gap_mm": 1,
+  "drive_N": 2,
+  "normal_N": 30,
+  "mu_k": 0.08,
+  "mu_s": 0.12,
+  "viscous_Ns_m": 1,
+  "damper_Ns_m": 40,
+  "beam": {
+    "length_mm": 80,
+    "width_mm": 24,
+    "thickness_mm": 4,
+    "E_MPa": 206000,
+    "yield_MPa": 350
+  },
+  "fatigue": {
+    "basis": "assumed",
+    "source": "Synthetic fully reversed Basquin line, no endurance plateau",
+    "ultimate_MPa": 600,
+    "reference_amplitude_MPa": 140,
+    "reference_cycles": 1000000,
+    "slope": 5,
+    "min_amplitude_MPa": 35,
+    "max_amplitude_MPa": 260
+  },
+  "cycles": 1000000,
+  "limits": {
+    "yield_factor": 1.5,
+    "max_reaction_N": 180,
+    "max_compression_mm": 1.2,
+    "max_acceleration_m_s2": 65,
+    "max_rebound_mm_s": 210,
+    "max_damage": 0.8
+  },
+  "integration": {
+    "step_s": 0.00005,
+    "horizon_s": 0.05,
+    "relative_tol": 0.001,
+    "energy_tol": 0.00001
+  }
+}

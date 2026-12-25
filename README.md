@@ -4,7 +4,18 @@
 
 [English](README.en.md) · [Agent 调用说明](.agents/skills/mechrunbook/SKILL.md) · [完整使用指南](GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.36.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+**v0.37.0 预发行版** · Python 3.12 · 可选 OCP · JSON 命令行与 Python API · 可选 Adams 和 SOLIDWORKS 集成
+
+## 多原理方案生成与优化
+
+从功能需求出发，由外部 Agent 提出不同原理、结构和可调尺寸。工具穷举各族组合，按同一组工况和功能、安全、制造限值筛选，比较最坏性能、复杂度和邻近尺寸的影响。保留失败组合和选择依据。
+
+~~~sh
+python -B -m mechrunbook concept explore examples/concept/course.json
+python -B -m mechrunbook concept explore examples/concept/engineering.json
+~~~
+
+[两种模式的示例](examples/concept/README.md)均返回 UNVERIFIED，退出码 3。课设去价择简。工程示例缺少报价，只提供技术参考。公式、来源和实物性能仍需独立核实。
 
 ## 原生装配、工程图与明细表交付核对
 

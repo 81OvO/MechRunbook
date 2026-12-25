@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 
 from . import api, artifacts
+from .concept import cli as concept_cli
 from .delivery import cli as delivery_cli
 from .dynamics import cli as dynamics_cli
 from .synthesis import cli as synthesis_cli
@@ -43,6 +44,7 @@ def parse():
         command.add_argument("--out", required=True, help="new directory")
         if name == "check":
             command.add_argument("--limits", required=True, help="limits JSON file, or -")
+    concept_cli.register(commands)
     delivery_cli.register(commands)
     dynamics_cli.register(commands)
     synthesis_cli.register(commands)
@@ -65,6 +67,8 @@ def parse():
 
 def dispatch(args):
     tool = args.tool
+    if tool == "concept":
+        return concept_cli.dispatch(args)
     if tool == "delivery":
         return delivery_cli.dispatch(args)
     if tool == "dynamics":
@@ -132,7 +136,7 @@ def main():
             subprocess.SubprocessError) as exc:
         result = {"tool": sys.argv[1] if len(sys.argv) > 1 else None, "status": "ERROR",
                   "error": {"type": type(exc).__name__, "message": str(exc)}}
-        if result["tool"] in ("sw","adams","sizing","fea","manufacture","agent","verification","machine","knowledge","assembly","design","solid","drawing","optimize","synthesis","dynamics","delivery"):
+        if result["tool"] in ("sw","adams","sizing","fea","manufacture","agent","verification","machine","knowledge","assembly","design","solid","drawing","optimize","synthesis","dynamics","delivery","concept"):
             op = sys.argv[2] if len(sys.argv) > 2 else None
             group = result["tool"]
             result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)

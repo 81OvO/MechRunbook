@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "mode": "engineering",
+  "function": "Transmit force and motion through a short stroke in a planar test fixture.",
+  "basis": "Ideal lossless transfer. Compare first-order travel and required transverse space. Trial dimensions and counts are assumptions.",
+  "constants": {
+    "input_travel": {
+      "value": 10,
+      "unit": "mm",
+      "source": "trial stroke"
+    }
+  },
+  "cases": [
+    {
+      "id": "lower",
+      "values": {
+        "effort": {
+          "value": 100,
+          "unit": "N",
+          "source": "assumed input range"
+        }
+      }
+    },
+    {
+      "id": "upper",
+      "values": {
+        "effort": {
+          "value": 120,
+          "unit": "N",
+          "source": "assumed input range"
+        }
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "id": "force",
+      "kind": "function",
+      "unit": "N",
+      "op": ">=",
+      "limit": 250,
+      "source": "illustrative design requirement"
+    },
+    {
+      "id": "travel",
+      "kind": "function",
+      "unit": "mm",
+      "op": ">=",
+      "limit": 2.5,
+      "source": "illustrative design requirement"
+    },
+    {
+      "id": "reaction",
+      "kind": "safety",
+      "unit": "N",
+      "op": "<=",
+      "limit": 540,
+      "source": "illustrative design requirement"
+    },
+    {
+      "id": "width",
+      "kind": "manufacture",
+      "unit": "mm",
+      "op": "<=",
+      "limit": 105,
+      "source": "illustrative design requirement"
+    }
+  ],
+  "objectives": [
+    {
+      "id": "force",
+      "unit": "N",
+      "goal": "max"
+    },
+    {
+      "id": "width",
+      "unit": "mm",
+      "goal": "min"
+    }
+  ],
+  "families": [
+    {
+      "id": "rocker",
+      "principle": "Balance of moments",
+      "structure": "Opposed arms with a fixed fulcrum. Tangential forces and arc strokes. Allow 5 mm beyond each end.",
+      "source": "Ideal statics and virtual work. Assumed piece counts including supports.",
+      "parameters": {
+        "arm": {
+          "unit": "mm",
+          "values": [
+            60,
+            80
+          ],
+          "source": "trial grid"
+        },
+        "tip": {
+          "unit": "mm",
+          "values": [
+            15,
+            20,
+            25
+          ],
+          "source": "trial grid"
+        }
+      },
+      "equations": [
+        {
+          "id": "gain",
+          "unit": "1",
+          "expr": "arm/tip"
+        },
+        {
+          "id": "force",
+          "unit": "N",
+          "expr": "effort*gain"
+        },
+        {
+          "id": "travel",
+          "unit": "mm",
+          "expr": "input_travel/gain"
+        },
+        {
+          "id": "reaction",
+          "unit": "N",
+          "expr": "force+effort"
+        },
+        {
+          "id": "width",
+          "unit": "mm",
+          "expr": "arm+tip+10"
+        },
+        {
+          "id": "complexity",
+          "unit": "1",
+          "expr": "3"
+        }
+      ]
+    },
+    {
+      "id": "fluid",
+      "principle": "Equal pressure and displaced volume",
+      "structure": "Two side-by-side pistons. Allow 20 mm beyond the sum of bores. Neglect leakage and compliance.",
+      "source": "Ideal statics and virtual work. Assumed piece counts including supports.",
+      "parameters": {
+        "master": {
+          "unit": "mm",
+          "values": [
+            10,
+            12
+          ],
+          "source": "trial grid"
+        },
+        "slave": {
+          "unit": "mm",
+          "values": [
+            18,
+            20,
+            24
+          ],
+          "source": "trial grid"
+        }
+      },
+      "equations": [
+        {
+          "id": "gain",
+          "unit": "1",
+          "expr": "(slave/master)**2"
+        },
+        {
+          "id": "force",
+          "unit": "N",
+          "expr": "effort*gain"
+        },
+        {
+          "id": "travel",
+          "unit": "mm",
+          "expr": "input_travel/gain"
+        },
+        {
+          "id": "reaction",
+          "unit": "N",
+          "expr": "force+effort"
+        },
+        {
+          "id": "width",
+          "unit": "mm",
+          "expr": "master+slave+20"
+        },
+        {
+          "id": "complexity",
+          "unit": "1",
+          "expr": "7"
+        }
+      ]
+    }
+  ],
+  "market": {
+    "as_of": "2026-01-15",
+    "basis": "Delivered total for one complete fixture, including tax and freight",
+    "currency": "CNY",
+    "quotes": []
+  }
+}

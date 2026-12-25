@@ -4,7 +4,18 @@ Mechanical engineering tools for AI agents and engineers. Compare measurements, 
 
 [中文](README.md) · [Agent instructions](.agents/skills/mechrunbook/SKILL.md) · [Detailed guide in Chinese](GUIDE.md) · [Contributing](CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-**v0.36.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+**v0.37.0 pre-release** · Python 3.12 · Optional OCP · JSON CLI and Python API · Optional Adams and SOLIDWORKS integrations
+
+## Generate and optimize design alternatives
+
+From a functional brief the external agent proposes principles, structures and adjustable dimensions. The tool generates combinations for each family and checks common performance, safety and manufacturing limits across cases. Compare worst-case performance, complexity and neighboring dimensions. Rejected alternatives remain available for review.
+
+~~~sh
+python -B -m mechrunbook concept explore examples/concept/course.json
+python -B -m mechrunbook concept explore examples/concept/engineering.json
+~~~
+
+[Both examples](examples/concept/README.md) return UNVERIFIED with exit code 3. Course mode selects for simplicity without using prices. The engineering example has no offers and provides a technical reference only. Review equations, sources and physical performance separately.
 
 ## Native assembly, drawing and bill of materials review
 

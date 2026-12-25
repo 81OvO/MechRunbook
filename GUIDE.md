@@ -2,6 +2,14 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.37.0 多原理方案生成与优化 / Concept generation and optimization
+
+外部 Agent 从功能与边界条件出发建立不同原理的方程，记录假设和单位。按同一组硬门槛筛选生成的组合，读取 `families`、`frontier` 和 `sensitivity` 比较最坏工况与相邻尺寸。课设在合格者中择简。工程须另核 `commercial.audit` 及原始供货证明。缺价时 `reference` 仅供技术比较，`selected` 为空。
+
+The external agent formulates alternative models from functional constraints and records assumptions and units. Apply common hard limits to every generated combination. Compare families, the Pareto frontier and sensitivity to nearby dimensions. Course mode favors simplicity among feasible rows. Review original offers and availability separately in engineering mode. Missing offers leave `selected` empty and `reference` available for technical comparison.
+
+`python -B -m mechrunbook concept explore examples/concept/course.json` · [输入与示例 / Inputs and examples](examples/concept/README.md)
+
 ## 0.36.0 原生装配与图纸交付核对 / Native assembly and drawing review
 
 用独立的意图、尺寸、文件与原生读回记录核对平面机构。检查 `changed_files`、`edit`、`motion.positions`、`failed` 与 `unresolved`，逐件追查差异。原生五杆配对记录可由专用转换脚本转入同一审查入口。严格退出、程序视口拖动、真人操作和工程放行分列。

@@ -2,6 +2,13 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.37.0 预发行版 / Pre-release · 多原理方案生成与优化 / Concept generation and optimization
+
+- 新增 `concept explore`。按不同原理的结构方程和离散尺寸生成组合，逐工况检查共同硬约束，保留失败、非支配解和单参数敏感性。工程按规格核对报价与供货，缺项不作商业选择。课设去价择简。
+- Added `concept explore` to generate combinations from alternative models and discrete dimensions. Apply common limits across cases, retain failures and compare nondominated rows and one-parameter changes. Engineering mode checks offer coverage and supply against each specification. Course mode selects for simplicity without prices.
+
+[示例和输入 / Examples and inputs](examples/concept/README.md)
+
 ## v0.36.0 预发行版 / Pre-release · 原生 CAD 交付核对 / Native CAD delivery checks
 
 - 新增平面机构交付审查和五杆记录转换，核对引用、参数试改、装配约束、正反向拖动、保存位姿和迁移。按叶件实例核对关联视图和原生 BOM。受控五杆样例新增交付、重开及父记录复审入口。

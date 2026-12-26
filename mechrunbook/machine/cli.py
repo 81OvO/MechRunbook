@@ -4,6 +4,7 @@ from pathlib import Path
 from .. import __version__
 from .bundle import read, run, verify
 from .operations import OPERATIONS
+from .reviews import GROUPS
 
 
 def register(commands):
@@ -26,9 +27,15 @@ def dispatch(args):
     if op == "tools":
         return dict(base, status="OK", commands=["run INPUT [--out NEW_DIR] [--previous DIR [--expect-sha256 HEX]]",
                     "verify DIR [--expect-sha256 HEX]"], operations=sorted(OPERATIONS),
-                    api=["mechrunbook.machine.run", "mechrunbook.machine.verify"],
+                    api=["mechrunbook.machine.run", "mechrunbook.machine.verify",
+                         "mechrunbook.machine.model", "mechrunbook.machine.review_binding"],
                     guide="examples/machine/graph.md", example="examples/machine/graph.json",
-                    exit_codes={"0": "pass or tools", "1": "failed or incomplete", "2": "invalid request or evidence"})
+                    integrated_guide="examples/machine/integrated.md",
+                    integrated_example="examples/machine/integrated.json",
+                    reviews=list(GROUPS), model_dependency="OCP",
+                    sweep="legacy planar discs", sweep_review="continuous serial boxes or installation",
+                    exit_codes={"0": "scoped pass or tools", "1": "failed or legacy incomplete",
+                                "2": "invalid input, evidence or host error", "3": "unverified review"})
     if op == "verify":
         result = verify(args.folder, expect_sha256=args.expect_sha256)
         base["verified"] = True
@@ -39,4 +46,8 @@ def dispatch(args):
         if folder is None:
             return {**base, **result}
     fields = ("mode", "status", "issues", "checks", "recomputed", "reused", "manifest_sha256")
-    return dict(base, **{k: result[k] for k in fields}, artifact=str(Path(folder)/"results.json"))
+    summary = {k: result[k] for k in fields}
+    if "reviews" in result:
+        summary.update({k: result[k] for k in ("integration", "reviews", "continuous_reviews",
+                                              "host_status", "safety_release") if k in result})
+    return dict(base, **summary, artifact=str(Path(folder)/"results.json"))

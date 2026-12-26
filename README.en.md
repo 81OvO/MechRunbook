@@ -63,7 +63,9 @@ Run `python -B docs/demo/render.py` at the project root to regenerate both SVGs 
 
 Use [reopen](examples/reopen/README.md) for package, relocation and host exit checks, [articulation](examples/articulation/README.md) for spatial motion and bidirectional stops, [sweep](examples/sweep/README.md) for domains, loaded paths and installation order, and [structural](examples/structural/README.md) for loads, local stress, fatigue, modal evidence and stale revisions.
 
-**v0.46.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
+**v0.47.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
+
+Use [integrated reviews](examples/machine/integrated.md) to see how an edit affects the assembly, drawings and four evidence checks. Inspect invalidated results and replay the revised design.
 
 ## Give an agent one question
 

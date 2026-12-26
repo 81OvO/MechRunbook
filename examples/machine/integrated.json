@@ -1,0 +1,1190 @@
+{
+  "schema": 1,
+  "mode": "engineering",
+  "assumptions": [
+    "Synthetic rotary fixture at zero joint displacement. The mounting interfaces, physical stop detail and transmission are idealised.",
+    "Unloaded path with no workpiece. Separate prescribed 3 kg tip case for inertial and stress arithmetic only.",
+    "Two synthetic TET4 stress witnesses, simulated stop records and synthetic flat-file readbacks cover only their named subsets.",
+    "No measured CAD session, field solution, tool access, fabrication, safety or procurement approval."
+  ],
+  "requirements": {
+    "alpha_rad_s2": 8,
+    "torque_Nm": 0.4,
+    "mass_kg": 6,
+    "index_s": 1.5
+  },
+  "inputs": {
+    "arm_mm": 20,
+    "stop_z_mm": 86,
+    "payload_kg": 3,
+    "revision": "A",
+    "pivot": {
+      "schema": 1,
+      "basis": "synthetic",
+      "links": [
+        "Bed",
+        "Yoke"
+      ],
+      "joints": [
+        {
+          "id": "Pan",
+          "center_mm": [25, -15, 42],
+          "axis": [0, 0, 1],
+          "radial": [1, 0, 0],
+          "home_deg": -72,
+          "hard_deg": [-131.5, 111.5],
+          "work_deg": [-130, 110],
+          "stop": {
+            "slot_mm": [10, 18, 3],
+            "key_mm": [11, 17, 2.3],
+            "slot_deg": [-137.5, 117.5],
+            "key_deg": [-6, 6],
+            "pins_mm": [
+              [3.0535908943, -13.4653575776, 41.4],
+              [31.9145229323, -30.5302727799, 39.7]
+            ],
+            "vertices_mm": [
+              [
+                [17.6272266319, -21.7559020762, 42.0],
+                [17.6272266319, -21.7559020762, 39.0],
+                [11.7290079374, -27.1606237371, 42.0],
+                [11.7290079374, -27.1606237371, 39.0],
+                [20.3825138676, -6.1298916682, 42.0],
+                [20.3825138676, -6.1298916682, 39.0],
+                [16.6885249618, 0.9661949972, 42.0],
+                [16.6885249618, 0.9661949972, 39.0],
+                [3.0535908943, -13.4653575776, 41.4]
+              ],
+              [
+                [27.287028599, -25.7596236081, 42.0],
+                [27.287028599, -25.7596236081, 39.7],
+                [28.5344987439, -31.6285092125, 42.0],
+                [28.5344987439, -31.6285092125, 39.7],
+                [29.4741030738, -25.0490000341, 42.0],
+                [29.4741030738, -25.0490000341, 39.7],
+                [31.9145229323, -30.5302727799, 42.0],
+                [31.9145229323, -30.5302727799, 39.7]
+              ]
+            ],
+            "sections": [
+              {
+                "angle_deg": -130,
+                "chord_mm": 20.047194317436908,
+                "overlap_mm3": 0.0,
+                "gap_mm": 0.2879464313866047,
+                "contact_mm2": 0
+              },
+              {
+                "angle_deg": -131.5,
+                "chord_mm": 19.622973107904603,
+                "overlap_mm3": 0.0,
+                "gap_mm": 0,
+                "contact_mm2": 13.8
+              },
+              {
+                "angle_deg": -132,
+                "chord_mm": 19.48102641943284,
+                "overlap_mm3": 1.6859880574265222,
+                "gap_mm": null,
+                "contact_mm2": null
+              },
+              {
+                "angle_deg": 110,
+                "chord_mm": 20.047194317353906,
+                "overlap_mm3": 0.0,
+                "gap_mm": 0.2879464313866047,
+                "contact_mm2": 0
+              },
+              {
+                "angle_deg": 111.5,
+                "chord_mm": 19.622973107821114,
+                "overlap_mm3": 0.0,
+                "gap_mm": 0,
+                "contact_mm2": 13.8
+              },
+              {
+                "angle_deg": 112,
+                "chord_mm": 19.481026419349188,
+                "overlap_mm3": 1.6859880574265222,
+                "gap_mm": null,
+                "contact_mm2": null
+              }
+            ]
+          }
+        }
+      ],
+      "stages": [
+        {
+          "phase": "built",
+          "fixed": {
+            "Bed": true,
+            "Yoke": false
+          },
+          "poses": {
+            "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            "Yoke": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+          },
+          "mates": [
+            {
+              "id": "Pan_concentric",
+              "kind": "concentric",
+              "refs": [
+                "Bed",
+                "Yoke"
+              ],
+              "locked": false,
+              "healthy": true
+            },
+            {
+              "id": "Pan_coincident",
+              "kind": "coincident",
+              "refs": [
+                "Bed",
+                "Yoke"
+              ],
+              "locked": false,
+              "healthy": true
+            },
+            {
+              "id": "Pan_limit_distance",
+              "kind": "limit_distance",
+              "refs": [
+                "Bed",
+                "Yoke"
+              ],
+              "locked": false,
+              "healthy": true
+            }
+          ],
+          "limits": [
+            {
+              "id": "Pan_limit_distance",
+              "advanced": true,
+              "min_mm": 20.047194317436908,
+              "max_mm": 39.33703369875251,
+              "distance_mm": 33.57163578027952
+            }
+          ]
+        },
+        {
+          "phase": "reopened",
+          "fixed": {
+            "Bed": true,
+            "Yoke": false
+          },
+          "poses": {
+            "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            "Yoke": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+          },
+          "mates": [
+            {
+              "id": "Pan_concentric",
+              "kind": "concentric",
+              "refs": [
+                "Bed",
+                "Yoke"
+              ],
+              "locked": false,
+              "healthy": true
+            },
+            {
+              "id": "Pan_coincident",
+              "kind": "coincident",
+              "refs": [
+                "Bed",
+                "Yoke"
+              ],
+              "locked": false,
+              "healthy": true
+            },
+            {
+              "id": "Pan_limit_distance",
+              "kind": "limit_distance",
+              "refs": [
+                "Bed",
+                "Yoke"
+              ],
+              "locked": false,
+              "healthy": true
+            }
+          ],
+          "limits": [
+            {
+              "id": "Pan_limit_distance",
+              "advanced": true,
+              "min_mm": 20.047194317436908,
+              "max_mm": 39.33703369875251,
+              "distance_mm": 33.57163578027952
+            }
+          ]
+        },
+        {
+          "phase": "final",
+          "fixed": {
+            "Bed": true,
+            "Yoke": false
+          },
+          "poses": {
+            "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            "Yoke": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+          },
+          "mates": [
+            {
+              "id": "Pan_concentric",
+              "kind": "concentric",
+              "refs": [
+                "Bed",
+                "Yoke"
+              ],
+              "locked": false,
+              "healthy": true
+            },
+            {
+              "id": "Pan_coincident",
+              "kind": "coincident",
+              "refs": [
+                "Bed",
+                "Yoke"
+              ],
+              "locked": false,
+              "healthy": true
+            },
+            {
+              "id": "Pan_limit_distance",
+              "kind": "limit_distance",
+              "refs": [
+                "Bed",
+                "Yoke"
+              ],
+              "locked": false,
+              "healthy": true
+            }
+          ],
+          "limits": [
+            {
+              "id": "Pan_limit_distance",
+              "advanced": true,
+              "min_mm": 20.047194317436908,
+              "max_mm": 39.33703369875251,
+              "distance_mm": 33.57163578027952
+            }
+          ]
+        }
+      ],
+      "added_limits": [
+        {
+          "id": "Pan_limit_distance",
+          "advanced": true,
+          "min_mm": 20.047194317436908,
+          "max_mm": 39.33703369875251,
+          "distance_mm": 33.57163578027952
+        }
+      ],
+      "trials": [
+        {
+          "joint": "Pan",
+          "direction": -1,
+          "begin": true,
+          "end": true,
+          "replies": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "samples": [
+            {
+              "phase": "start",
+              "step": 0,
+              "command_deg": -72,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+              }
+            },
+            {
+              "phase": "held",
+              "step": 1,
+              "command_deg": -91.33333333333333,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [0.94360850639, -0.33106341788, 0.0, 0.33106341788, 0.94360850639, 0.0, 0.0, 0.0, 1.0, 6.37573860843, 7.43071304303, -0.0]
+              }
+            },
+            {
+              "phase": "held",
+              "step": 2,
+              "command_deg": -110.66666666666666,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [0.78079402668, -0.62478851454, 0.0, 0.62478851454, 0.78079402668, 0.0, 0.0, 0.0, 1.0, 14.85197705124, 12.33162326375, -0.0]
+              }
+            },
+            {
+              "phase": "held",
+              "step": 3,
+              "command_deg": -130,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [0.52991926423, -0.84804809616, 0.0, 0.84804809616, 0.52991926423, 0.0, 0.0, 0.0, 1.0, 24.47273983652, 14.14999136741, 0.0]
+              }
+            },
+            {
+              "phase": "held",
+              "step": 4,
+              "command_deg": -130.5,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [0.52991926423, -0.84804809616, 0.0, 0.84804809616, 0.52991926423, 0.0, 0.0, 0.0, 1.0, 24.47273983652, 14.14999136741, 0.0]
+              }
+            },
+            {
+              "phase": "held",
+              "step": 5,
+              "command_deg": -132.5,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [0.52991926423, -0.84804809616, 0.0, 0.84804809616, 0.52991926423, 0.0, 0.0, 0.0, 1.0, 24.47273983652, 14.14999136741, 0.0]
+              }
+            },
+            {
+              "phase": "release",
+              "step": 5,
+              "command_deg": -132.5,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [0.52991926423, -0.84804809616, 0.0, 0.84804809616, 0.52991926423, 0.0, 0.0, 0.0, 1.0, 24.47273983652, 14.14999136741, 0.0]
+              }
+            },
+            {
+              "phase": "rebuild",
+              "step": 5,
+              "command_deg": -132.5,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [0.52991926423, -0.84804809616, 0.0, 0.84804809616, 0.52991926423, 0.0, 0.0, 0.0, 1.0, 24.47273983652, 14.14999136741, 0.0]
+              }
+            }
+          ],
+          "limit": {
+            "id": "Pan_limit_distance",
+            "advanced": true,
+            "min_mm": 20.047194317436908,
+            "max_mm": 39.33703369875251,
+            "distance_mm": 20.047194317436908
+          }
+        },
+        {
+          "joint": "Pan",
+          "direction": 1,
+          "begin": true,
+          "end": true,
+          "replies": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "samples": [
+            {
+              "phase": "start",
+              "step": 0,
+              "command_deg": -72,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+              }
+            },
+            {
+              "phase": "held",
+              "step": 1,
+              "command_deg": -11.333333333333336,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [0.48988971824, 0.8717844137, 0.0, -0.8717844137, 0.48988971824, 0.0, 0.0, 0.0, 1.0, -0.3240091614, -29.44626456885, 0.0]
+              }
+            },
+            {
+              "phase": "held",
+              "step": 2,
+              "command_deg": 49.33333333333333,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [-0.52001612793, 0.85415644158, 0.0, -0.85415644158, -0.52001612793, 0.0, 0.0, 0.0, 1.0, 25.18805657452, -44.15415295845, 0.0]
+              }
+            },
+            {
+              "phase": "held",
+              "step": 3,
+              "command_deg": 110,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [-0.99939082702, -0.0348994967, 0.0, 0.0348994967, -0.99939082702, 0.0, 0.0, 0.0, 1.0, 50.50826312601, -29.11837498772, 0.0]
+              }
+            },
+            {
+              "phase": "held",
+              "step": 4,
+              "command_deg": 110.5,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [-0.99939082702, -0.0348994967, 0.0, 0.0348994967, -0.99939082702, 0.0, 0.0, 0.0, 1.0, 50.50826312601, -29.11837498772, 0.0]
+              }
+            },
+            {
+              "phase": "held",
+              "step": 5,
+              "command_deg": 112.5,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [-0.99939082702, -0.0348994967, 0.0, 0.0348994967, -0.99939082702, 0.0, 0.0, 0.0, 1.0, 50.50826312601, -29.11837498772, 0.0]
+              }
+            },
+            {
+              "phase": "release",
+              "step": 5,
+              "command_deg": 112.5,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [-0.99939082702, -0.0348994967, 0.0, 0.0348994967, -0.99939082702, 0.0, 0.0, 0.0, 1.0, 50.50826312601, -29.11837498772, 0.0]
+              }
+            },
+            {
+              "phase": "rebuild",
+              "step": 5,
+              "command_deg": 112.5,
+              "poses": {
+                "Bed": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+                "Yoke": [-0.99939082702, -0.0348994967, 0.0, 0.0348994967, -0.99939082702, 0.0, 0.0, 0.0, 1.0, 50.50826312601, -29.11837498772, 0.0]
+              }
+            }
+          ],
+          "limit": {
+            "id": "Pan_limit_distance",
+            "advanced": true,
+            "min_mm": 20.047194317436908,
+            "max_mm": 39.33703369875251,
+            "distance_mm": 20.047194317353906
+          }
+        }
+      ],
+      "host": null
+    },
+    "pivot_binding": "54dcf421f757a7296baa05ecb41464f50bd846dc00e8bcf7134872dbedd53656",
+    "strength": {
+      "schema": 1,
+      "plan": {
+        "revision": "A",
+        "geometry": {
+          "base": "306a1a8d93893092149ea3231a61293b4e2451bd6c12e8fb71a05fd9aa31c61d",
+          "arm": "98b322b03437d0abe14156ea185f6d135c284eeafa8a4cf1349aba209e69931f",
+          "tool": "99a62521de1bb1468a32d835c1d50d9a5a725698b87798dfd98bfcecb168cd20"
+        },
+        "material": {
+          "id": "illustrative",
+          "E_MPa": 200000,
+          "nu": 0.25,
+          "elastic_MPa": 240,
+          "ultimate_MPa": 450,
+          "sn": [
+            [1000, 220, 180],
+            [1000000, 100, 80],
+            [100000000, 40, 30]
+          ]
+        },
+        "boundary": "Fixed base, synthetic tip loading cycle separate from the unloaded traverse",
+        "solver": "Illustrative uniaxial TET4 and two-mode witnesses, no whole-solid solution",
+        "loads": {
+          "items": [
+            [
+              "base",
+              "structure",
+              4.0
+            ],
+            [
+              "arm",
+              "adapter",
+              0.25
+            ],
+            [
+              "tool",
+              "tool",
+              0.6
+            ]
+          ],
+          "payload_kg": 3,
+          "gravity_m_s2": [0, 0, -10]
+        },
+        "spectrum": {
+          "transfer": {
+            "kind": "cycle",
+            "hours": 1800,
+            "path": [
+              [
+                0,
+                false,
+                [121, -15, 2],
+                [0, 0, 0],
+                [0, 0, 0]
+              ],
+              [
+                1,
+                true,
+                [121, -15, 2],
+                [0, 0, 0],
+                [0, 0, 0]
+              ],
+              [
+                2,
+                true,
+                [121, -15, 2],
+                [0, 0, 0],
+                [0, 0, 0]
+              ],
+              [
+                3,
+                false,
+                [121, -15, 2],
+                [0, 0, 0],
+                [0, 0, 0]
+              ],
+              [
+                4,
+                false,
+                [121, -15, 2],
+                [0, 0, 0],
+                [0, 0, 0]
+              ]
+            ]
+          }
+        },
+        "regions": {
+          "body": {
+            "part": "base",
+            "scope": "global",
+            "points": 1
+          },
+          "corner": {
+            "part": "base",
+            "scope": "local",
+            "points": 1
+          }
+        },
+        "contacts": [
+          "rail"
+        ],
+        "limits": {
+          "displacement_mm": 0.7,
+          "first_Hz": 40,
+          "relative_change": 0.03
+        }
+      },
+      "evidence": {
+        "binding": {
+          "revision": "798640599597df7a8daa32b1132f07850a68b5e71bd295650399a38074f52804",
+          "geometry": "bba427a087f87df03094ff537482f168da51490cc83e8701b8a0eca80f5806cc",
+          "material": "b08cf6db464ba4f4400665c86d81371df9bf9543a279ad9389bb29fd564fea91",
+          "boundary": "89d24ca439e817d77d5f235f98025b74b268750194ecf5bbb9f18388ec2458c1",
+          "solver": "99acecaf87091529aca64e1e199a5db3bed89bcf8de5b0ca3213e3f613750907",
+          "loads": "ae39ef1ef2532dbaf5c453d6f9936c4e4cbc1f8142ccfe1b0f6ed96209cfc02f",
+          "spectrum": "2dc872f1f11391acfcf472209679b358be4850d5666d2cd18a36c7798156f3af",
+          "regions": "b646ab97bf10b18cbc985adf870f520ceb313797acc14acf6e331ca4e46017ee",
+          "contacts": "0b16b173e9176435f09e1d7a0bdea067f8133c266044b7b7ff5c3b19f62c8a6a",
+          "limits": "85f60142cd920ed9ed76f2cec0f73ab7d8d608cf90bc4c56eb6149b4a579970d",
+          "previous": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "source": "solid3d",
+        "pressure": {
+          "rail": [
+            [10, 3.9],
+            [20, 3.95],
+            [40, 4.0]
+          ]
+        },
+        "cases": {
+          "transfer": {
+            "response": [
+              [
+                0,
+                0,
+                [0, 0, -6.0],
+                [0, 0, -0.5],
+                [60.0, 90]
+              ],
+              [
+                1,
+                3,
+                [0, 0, -36.0],
+                [0, 0, -0.2],
+                [48.98979485566357, 90]
+              ],
+              [
+                2,
+                3,
+                [0, 0, -36.0],
+                [0, 0, -0.1],
+                [48.98979485566357, 90]
+              ],
+              [
+                3,
+                0,
+                [0, 0, -6.0],
+                [0, 0, -0.2],
+                [60.0, 90]
+              ],
+              [
+                4,
+                0,
+                [0, 0, -6.0],
+                [0, 0, -0.5],
+                [60.0, 90]
+              ]
+            ],
+            "mode": {
+              "frame": 1,
+              "K": [
+                [142122.30337568672, 0],
+                [0, 319775.1825952952]
+              ],
+              "M": [
+                [1.5, 0],
+                [0, 1]
+              ],
+              "shape": [1, 0]
+            },
+            "regions": {
+              "body": {
+                "samples": [
+                  {
+                    "id": "cell1-g1",
+                    "element": {
+                      "frame": 1,
+                      "nodes_mm": [
+                        [0, 0, 0],
+                        [10, 0, 0],
+                        [0, 10, 0],
+                        [0, 0, 10]
+                      ],
+                      "barycentric": [0.25, 0.25, 0.25, 0.25],
+                      "u_mm": [
+                        [0.0, 0.0, 0.0],
+                        [0.0005, 0.0, 0.0],
+                        [0.0, -0.000125, 0.0],
+                        [0.0, 0.0, -0.000125]
+                      ]
+                    },
+                    "extra_directions": [],
+                    "stress_MPa": [
+                      [0, 0, 0, 0, 0, 0],
+                      [10, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0],
+                      [-10, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0]
+                    ]
+                  }
+                ],
+                "refinement": [
+                  [8, 9.8],
+                  [64, 9.9],
+                  [512, 10]
+                ],
+                "bounds": null
+              },
+              "corner": {
+                "samples": [
+                  {
+                    "id": "cell1-g1",
+                    "element": {
+                      "frame": 1,
+                      "nodes_mm": [
+                        [0, 0, 0],
+                        [10, 0, 0],
+                        [0, 10, 0],
+                        [0, 0, 10]
+                      ],
+                      "barycentric": [0.25, 0.25, 0.25, 0.25],
+                      "u_mm": [
+                        [0.0, 0.0, 0.0],
+                        [0.001, 0.0, 0.0],
+                        [0.0, -0.00025, 0.0],
+                        [0.0, 0.0, -0.00025]
+                      ]
+                    },
+                    "extra_directions": [],
+                    "stress_MPa": [
+                      [0, 0, 0, 0, 0, 0],
+                      [20, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0],
+                      [-20, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0]
+                    ]
+                  }
+                ],
+                "refinement": [
+                  [8, 19.6],
+                  [64, 19.8],
+                  [512, 20]
+                ],
+                "bounds": null
+              }
+            }
+          }
+        }
+      },
+      "history": []
+    },
+    "strength_binding": "96e9ab8d9fd784d7f7463aeb2f7750568680eb882b36455bd9fff94cad0bb99d",
+    "open": {
+      "revision": "A",
+      "kind": "assembly",
+      "purpose": "geometry",
+      "entry": "fixture.SLDASM",
+      "files": {
+        "base.SLDPRT": "6597595141ec41f60c5fce33076f363dea58fc128d73d77cc768ed5373ac04ff",
+        "rotor.SLDPRT": "f99ba75396b10078b536131f9a5f222db1af45071bc8ed5c7b6ff9d83558df38",
+        "fixture.SLDASM": "bc5cf1fa9e31604a2d53965db9b589c89803e319f253f412038480cf6e244132"
+      },
+      "fixed": {
+        "base.SLDPRT": true,
+        "rotor.SLDPRT": false
+      },
+      "poses": {
+        "base.SLDPRT": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+        "rotor.SLDPRT": [1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -15, 42]
+      },
+      "bodies": {
+        "bed": {
+          "center_mm": [25, -15, -26],
+          "volume_mm3": 512000,
+          "faces": 6
+        },
+        "plate": {
+          "center_mm": [65, -15, 42],
+          "volume_mm3": 32000,
+          "faces": 6
+        }
+      },
+      "relocation": true,
+      "center_mm": 0.01,
+      "relative_volume": 0.0001,
+      "runs": [
+        {
+          "id": "0",
+          "revision": "A",
+          "directory": "X:/line/draft",
+          "files": {
+            "base.SLDPRT": "6597595141ec41f60c5fce33076f363dea58fc128d73d77cc768ed5373ac04ff",
+            "rotor.SLDPRT": "f99ba75396b10078b536131f9a5f222db1af45071bc8ed5c7b6ff9d83558df38",
+            "fixture.SLDASM": "bc5cf1fa9e31604a2d53965db9b589c89803e319f253f412038480cf6e244132"
+          },
+          "opens": [
+            {
+              "file": "fixture.SLDASM",
+              "error": 0,
+              "warning": 32
+            }
+          ],
+          "rebuilds": [
+            {
+              "ok": true,
+              "pending": 0
+            }
+          ],
+          "references": [
+            "X:/line/draft/base.SLDPRT",
+            "X:/line/draft/rotor.SLDPRT"
+          ],
+          "poses": {
+            "base.SLDPRT": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            "rotor.SLDPRT": [1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -15, 42]
+          },
+          "fixed": {
+            "base.SLDPRT": true,
+            "rotor.SLDPRT": false
+          },
+          "bodies": {
+            "bed": {
+              "center_mm": [25, -15, -26],
+              "volume_mm3": 512000,
+              "faces": 6
+            },
+            "plate": {
+              "center_mm": [65, -15, 42],
+              "volume_mm3": 32000,
+              "faces": 6
+            }
+          },
+          "host": {
+            "exit": 0,
+            "worker": 0,
+            "closed": true,
+            "events": []
+          }
+        },
+        {
+          "id": "1",
+          "revision": "A",
+          "directory": "X:/check/moved",
+          "files": {
+            "base.SLDPRT": "6597595141ec41f60c5fce33076f363dea58fc128d73d77cc768ed5373ac04ff",
+            "rotor.SLDPRT": "f99ba75396b10078b536131f9a5f222db1af45071bc8ed5c7b6ff9d83558df38",
+            "fixture.SLDASM": "bc5cf1fa9e31604a2d53965db9b589c89803e319f253f412038480cf6e244132"
+          },
+          "opens": [
+            {
+              "file": "fixture.SLDASM",
+              "error": 0,
+              "warning": 32
+            }
+          ],
+          "rebuilds": [
+            {
+              "ok": true,
+              "pending": 0
+            }
+          ],
+          "references": [
+            "X:/check/moved/base.SLDPRT",
+            "X:/check/moved/rotor.SLDPRT"
+          ],
+          "poses": {
+            "base.SLDPRT": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            "rotor.SLDPRT": [1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -15, 42]
+          },
+          "fixed": {
+            "base.SLDPRT": true,
+            "rotor.SLDPRT": false
+          },
+          "bodies": {
+            "bed": {
+              "center_mm": [25, -15, -26],
+              "volume_mm3": 512000,
+              "faces": 6
+            },
+            "plate": {
+              "center_mm": [65, -15, 42],
+              "volume_mm3": 32000,
+              "faces": 6
+            }
+          },
+          "host": {
+            "exit": 0,
+            "worker": 0,
+            "closed": true,
+            "events": []
+          }
+        }
+      ]
+    },
+    "open_binding": "a511200c0b60635840e04ed9acd38447397c585e752a895d7292006201b9cc4b"
+  },
+  "nodes": {
+    "plant": {
+      "op": "model",
+      "args": {
+        "revision": "$inputs.revision",
+        "units": {
+          "length": "mm",
+          "angle": "deg",
+          "mass": "kg",
+          "time": "s",
+          "force": "N"
+        },
+        "frame": "world",
+        "parts": {
+          "Bed": {
+            "solid": {
+              "schema": 1,
+              "features": [
+                {
+                  "id": "body",
+                  "op": "box",
+                  "size": [100, 80, 64],
+                  "origin": [-25, -55, -58]
+                }
+              ],
+              "result": "body"
+            },
+            "density_kg_m3": 7812.5
+          },
+          "Arm": {
+            "solid": {
+              "schema": 1,
+              "features": [
+                {
+                  "id": "body",
+                  "op": "box",
+                  "size": [
+                    80,
+                    20,
+                    "$inputs.arm_mm"
+                  ],
+                  "origin": [
+                    0,
+                    -10,
+                    "=-$inputs.arm_mm/2"
+                  ]
+                }
+              ],
+              "result": "body"
+            },
+            "density_kg_m3": 7812.5
+          },
+          "Tip": {
+            "solid": {
+              "schema": 1,
+              "features": [
+                {
+                  "id": "body",
+                  "op": "box",
+                  "size": [30, 32, 80],
+                  "origin": [-15, -16, -40]
+                }
+              ],
+              "result": "body"
+            },
+            "density_kg_m3": 7812.5
+          },
+          "Post": {
+            "solid": {
+              "schema": 1,
+              "features": [
+                {
+                  "id": "body",
+                  "op": "box",
+                  "size": [10, 10, 12],
+                  "origin": [-5, -5, -6]
+                }
+              ],
+              "result": "body"
+            },
+            "density_kg_m3": 7812.5
+          }
+        },
+        "nodes": [
+          {
+            "id": "base",
+            "part": "Bed",
+            "parent": null
+          },
+          {
+            "id": "arm",
+            "part": "Arm",
+            "parent": "base",
+            "xyz": [25, -15, 42],
+            "joint": {
+              "type": "turn",
+              "axis": [0, 0, 1],
+              "limits": [-58, 182]
+            }
+          },
+          {
+            "id": "tool",
+            "part": "Tip",
+            "parent": "arm",
+            "xyz": [96, 0, 0]
+          },
+          {
+            "id": "post",
+            "part": "Post",
+            "parent": "base",
+            "xyz": [
+              25,
+              45,
+              "$inputs.stop_z_mm"
+            ]
+          }
+        ]
+      }
+    },
+    "route": {
+      "op": "sweep_review",
+      "args": {
+        "mode": "path",
+        "joints": [
+          {
+            "axis": [0, 0, 1],
+            "offset_mm": [25, -15, 42],
+            "limits_deg": [-58, 182]
+          }
+        ],
+        "bodies": [
+          {
+            "id": "base",
+            "kind": "box",
+            "frame": 0,
+            "center_mm": [25, -15, -26],
+            "size_mm": [100, 80, 64]
+          },
+          {
+            "id": "arm",
+            "kind": "box",
+            "frame": 1,
+            "center_mm": [40, 0, 0],
+            "size_mm": [
+              80,
+              20,
+              "$inputs.arm_mm"
+            ]
+          },
+          {
+            "id": "tool",
+            "kind": "box",
+            "frame": 1,
+            "center_mm": [96, 0, 0],
+            "size_mm": [30, 32, 80]
+          }
+        ],
+        "stations": [
+          {
+            "id": "post",
+            "kind": "box",
+            "center_mm": [
+              25,
+              45,
+              "$inputs.stop_z_mm"
+            ],
+            "size_mm": [10, 10, 12]
+          }
+        ],
+        "states": [
+          "none"
+        ],
+        "scope": [
+          "self",
+          "station"
+        ],
+        "path_deg": [
+          [0],
+          [180]
+        ],
+        "bidirectional": true,
+        "clearance_mm": 0.1,
+        "budget": 3000
+      }
+    },
+    "rotor": {
+      "op": "calc",
+      "args": {
+        "J_kg_m2": "=$plant.instances.arm.inertia_kg_m2.2.2 + $plant.instances.arm.mass_kg*0.04**2 + $plant.instances.tool.inertia_kg_m2.2.2 + ($plant.instances.tool.mass_kg+$inputs.payload_kg)*0.096**2"
+      }
+    },
+    "drive": {
+      "op": "calc",
+      "args": {
+        "torque_Nm": "=$rotor.J_kg_m2*$requirements.alpha_rad_s2"
+      }
+    },
+    "index": {
+      "op": "calc",
+      "args": {
+        "duration_s": "=2*sqrt(pi/$requirements.alpha_rad_s2)"
+      }
+    },
+    "pivot": {
+      "op": "articulation",
+      "args": "$inputs.pivot"
+    },
+    "strength": {
+      "op": "structural",
+      "args": "$inputs.strength"
+    },
+    "open": {
+      "op": "reopen",
+      "args": "$inputs.open"
+    }
+  },
+  "checks": {
+    "drive": {
+      "actual": "$drive.torque_Nm",
+      "limit": "$requirements.torque_Nm",
+      "unit": "N m",
+      "cmp": "<="
+    },
+    "mass": {
+      "actual": "$plant.mass_kg",
+      "limit": "$requirements.mass_kg",
+      "unit": "kg",
+      "cmp": "<="
+    },
+    "time": {
+      "actual": "$index.duration_s",
+      "limit": "$requirements.index_s",
+      "unit": "s",
+      "cmp": "<="
+    }
+  },
+  "integration": {
+    "model": "plant",
+    "required": [
+      "sweep_review",
+      "articulation",
+      "structural",
+      "reopen"
+    ],
+    "reviews": {
+      "route": {
+        "instances": {
+          "base": "base",
+          "arm": "arm",
+          "tool": "tool",
+          "post": "post"
+        },
+        "mode": "path",
+        "scope": [
+          "self",
+          "station"
+        ],
+        "require_all": true,
+        "expect": {
+          "path_deg": [
+            [0],
+            [180]
+          ],
+          "bidirectional": true
+        }
+      },
+      "pivot": {
+        "instances": {
+          "Bed": "base",
+          "Yoke": "arm"
+        },
+        "binding": "$inputs.pivot_binding",
+        "expect": {
+          "basis": "synthetic"
+        }
+      },
+      "strength": {
+        "instances": {
+          "base": "base",
+          "arm": "arm",
+          "tool": "tool"
+        },
+        "binding": "$inputs.strength_binding",
+        "expect": {
+          "plan.loads.payload_kg": "$inputs.payload_kg"
+        },
+        "context": {
+          "payload_kg": "$inputs.payload_kg"
+        }
+      },
+      "open": {
+        "instances": {
+          "bed": "base",
+          "plate": "arm"
+        },
+        "binding": "$inputs.open_binding",
+        "peers": {
+          "base.SLDPRT": "base",
+          "rotor.SLDPRT": "arm"
+        },
+        "expect": {
+          "purpose": "geometry",
+          "relocation": true
+        }
+      }
+    }
+  }
+}

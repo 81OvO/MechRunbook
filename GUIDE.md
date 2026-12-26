@@ -2,6 +2,12 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.47.0 整机数据与复验 / Integrated model and replay
+
+[整机复核](examples/machine/integrated.md)把实体定义、空间基准、实例、单位和版次连入计算图。图中用 `sweep_review` 检查带件路径，用 `sweep` 检查原有圆盘运动。结构、关节与复开各保留单项结果。用 `--previous` 复算修改后的设计，核对哪些上游输入变化、哪些证据仍缺失。没有打开记录的复开请求可以显式提供空数组，文件匹配不能代替实测。
+
+[Integrated reviews](examples/machine/integrated.md) bind part definitions, frames, instances, units and revisions to a calculation graph. Use `sweep_review` for loaded paths and `sweep` for the original disks. Structural, joint and reopen results remain visible. Replay design edits with `--previous` to trace changed inputs and missing evidence. An empty array represents absent opening records. Even matching files leave opening unverified.
+
 ## 0.46.0 空间装配与结构复核 / Spatial assemblies and structural review
 
 用 [reopen](examples/reopen/README.md) 分开核验装配打开、异目录复开和宿主退出。用 [articulation](examples/articulation/README.md) 从空间位姿复核自由度与双向止挡。用 [sweep](examples/sweep/README.md) 检查关节角域、带件连续路径和装入顺序。用 [structural](examples/structural/README.md) 复算载荷、局部应力、疲劳与模态证据，追查改件后的过期结果。

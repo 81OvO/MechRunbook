@@ -63,7 +63,9 @@ python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
 
 用 [reopen](examples/reopen/README.md) 分开核验装配打开、异目录复开和宿主退出。用 [articulation](examples/articulation/README.md) 从空间位姿复核自由度与双向止挡。用 [sweep](examples/sweep/README.md) 检查关节角域、带件连续路径和装入顺序。用 [structural](examples/structural/README.md) 复算载荷、局部应力、疲劳与模态证据，追查改件后的过期结果。
 
-**v0.46.0 预发行版** · 部分几何功能可选 OCP。原生集成另需授权软件和独立会话。SOLIDWORKS 曾在退出时异常，请先读[验证范围](#验证范围)。计算结果不构成制造或安全放行。
+**v0.47.0 预发行版** · 部分几何功能可选 OCP。原生集成另需授权软件和独立会话。SOLIDWORKS 曾在退出时异常，请先读[验证范围](#验证范围)。计算结果不构成制造或安全放行。
+
+用[整机复核](examples/machine/integrated.md)把改动传到装配、图纸和四项复核。先看哪些结果失效，再看复算后的整机结论。
 
 ## 看一份完整报告
 

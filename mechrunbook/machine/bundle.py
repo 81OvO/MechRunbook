@@ -64,10 +64,18 @@ def _files(spec, history, prior):
     files = {"input.json": encode(spec), "results.json": encode(result), "history.json": encode(history)}
     if len(history) > 32 or len(files["history.json"]) > 16*1024*1024:
         raise ValueError("at most 32 previous input sets totaling 16 MiB")
+    env = dict(result["nodes"], inputs=spec["inputs"], requirements=spec["requirements"])
+    review_bytes = 0
+    for name, row in result.get("reviews", {}).items():
+        if "request_sha256" in row:
+            data = encode(resolve(spec["nodes"][name]["args"], env))
+            review_bytes += len(data)
+            if review_bytes > 64*1024*1024 or sha256(data).hexdigest() != row["request_sha256"]:
+                raise ValueError("expanded reviews exceed 64 MiB or changed during evaluation")
+            files["reviews/request_"+name+".json"] = data
     for name, node in spec["nodes"].items():
         if node["op"] == "scene" and result["nodes"][name]["status"] in ("PASS", "FAIL"):
             from .scene import render
-            env = dict(result["nodes"], inputs=spec["inputs"], requirements=spec["requirements"])
             scene = resolve(node["args"], env)
             for path, data in render(scene, result["nodes"][name]).items():
                 if not re.fullmatch(r"[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+", path):

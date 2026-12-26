@@ -4,6 +4,8 @@ import re
 
 from .. import api, fea, optimize, sizing, verification
 from .expressions import number
+from .model import model
+from .reviews import OPERATIONS as REVIEWS
 
 
 def _calc(args, mode):
@@ -99,6 +101,8 @@ def _mode(fn, args, mode):
 
 
 OPERATIONS = {
+    **REVIEWS,
+    "model": lambda a, m: model(a),
     "calc": _calc,
     "select": _select,
     "scene": _scene,

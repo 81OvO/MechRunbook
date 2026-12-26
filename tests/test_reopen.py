@@ -12,6 +12,24 @@ def sample():
 
 
 class Reopen(unittest.TestCase):
+    def test_unobserved(self):
+        d = dict(sample(), runs=[], relocation=False)
+        r = review(d)
+        self.assertEqual(r["sessions"], [])
+        self.assertEqual(r["verified_directories"], 0)
+        self.assertFalse(r["orientation_checked"])
+        for key in ("status", "open_status", "host_status", "functional_status", "relocation_status"):
+            self.assertEqual(r[key], "UNVERIFIED")
+        with tempfile.TemporaryDirectory() as td:
+            self.assertEqual(review(d, package=td)["status"], "FAIL")
+            for k in d["files"]:
+                (Path(td)/k).write_bytes(("synthetic-"+k).encode())
+            self.assertEqual(review(d, package=td)["status"], "UNVERIFIED")
+        d["fixed"] = dict.fromkeys(d["fixed"], True)
+        self.assertEqual(review(dict(d, purpose="motion"))["status"], "FAIL")
+        with self.assertRaises(ValueError):
+            review(dict(d, runs=None))
+
     def test_same_directory(self):
         d = sample()
         self.assertEqual(review(d)["status"], "PASS")

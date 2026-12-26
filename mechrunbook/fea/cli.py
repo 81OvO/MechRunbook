@@ -19,7 +19,9 @@ def register(commands):
     run = ops.add_parser("solve", allow_abbrev=False, help="run two meshes and analytical checks")
     run.add_argument("source", help="input JSON file, or - for stdin")
     run.add_argument("--out", help="new directory for the complete study")
-    ops.add_parser("verify", allow_abbrev=False, help="recompute all seven files").add_argument("folder")
+    verify = ops.add_parser("verify", allow_abbrev=False, help="recompute all seven files")
+    verify.add_argument("folder")
+    verify.add_argument("--expect-sha256", help="independently retained manifest digest")
 
 
 def _json(value):
@@ -90,13 +92,16 @@ def dispatch(args):
     op = args.operation
     answer = dict(tool="fea "+op, schema=1, version=__version__, mode="offline", native_status="NOT_RUN")
     if op == "tools":
-        return dict(answer, status="OK", commands=["fea solve INPUT [--out NEW_DIR]", "fea verify DIR"],
+        return dict(answer, status="OK", commands=["fea solve INPUT [--out NEW_DIR]",
+                    "fea verify DIR [--expect-sha256 HEX]"],
                     example="examples/fea/cantilever.json", method="examples/fea/METHOD.md",
                     api="mechrunbook.fea.solve", files=list(FILES),
                     scope="Euler-Bernoulli rectangular cantilever on +Z. Two uncoupled bending planes.",
                     exit_codes={"0": "OK or solved", "1": "numerical checks failed", "2": "input or file error"})
     if op == "verify":
         result, records = _verify(Path(args.folder))
+        if args.expect_sha256 is not None and sha256(records["manifest.json"]).hexdigest() != args.expect_sha256.lower():
+            raise ValueError("fea manifest digest differs from independent pin")
         answer["verified"] = True
     else:
         request = _read(args.source)

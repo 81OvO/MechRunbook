@@ -93,7 +93,7 @@ def _host(row):
 
 
 def _roll(values):
-    return max(values, key=("PASS", "UNVERIFIED", "FAIL", "ERROR").index)
+    return max(values, key=("PASS", "UNVERIFIED", "FAIL", "ERROR").index, default="UNVERIFIED")
 
 
 def review(data, *, package=None):
@@ -122,7 +122,7 @@ def review(data, *, package=None):
     require(center >= 0 and 0 <= volume < 1, "invalid tolerances")
     disk = inventory(package, files) if package is not None else None
     rows, roots, ids = [], set(), set()
-    for run in seq(data["runs"], 1, 1000):
+    for run in seq(data["runs"], 0, 1000):
         fields(run, "id revision directory files opens rebuilds references bodies poses fixed host")
         token = name(run["id"])
         require(token not in ids, "duplicate session")
@@ -200,6 +200,8 @@ def review(data, *, package=None):
     open_status = _roll([x["open_status"] for x in rows])
     host = _roll([x["host_status"] for x in rows])
     motion = _roll([x["motion_status"] for x in rows])
+    if not rows and (not native or all(fixed.values())):
+        motion = "FAIL"
     relocation = "PASS" if len(roots) >= 2 else "UNVERIFIED"
     package_status = "NOT_RUN" if disk is None else "PASS" if disk == files else "FAIL"
     criteria = [open_status]

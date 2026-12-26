@@ -4,6 +4,8 @@
 
 The [input](review.json) reuses the deck, wheel and block in the [assembly example](../assembly/drive.json). It connects calculations, selection, assembly, solids and drawings in one review package. The motion constraint is imposed mathematically. A physical transmission and its performance remain outside this exercise.
 
+带版次与四组证据的设计修订见[整机复核](../machine/integrated.md)。See [integrated reviews](../machine/integrated.md) for revisions tied to geometry and evidence.
+
 ## 运行 / Run
 
 从源码根目录执行。使用已配置可选 OCP 的 Python 3.12+ 环境。每次选择新目录，并独立留存返回的清单摘要。

@@ -2,6 +2,12 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.53.0 同版实体的剖面、尺寸与明细 / Sections, dimensions and bills tied to a model
+
+用 [sheets](examples/sheets/README.md) 从同版模型选方向、生成零件图、剖面与局部详图、装配图和明细，检查基准、几何公差、粗糙度、尺寸和图面冲突。重算后逐张检查渲染效果。缺项仍须工程确认。
+
+Use [sheets](examples/sheets/README.md) to regenerate part views, sections, details, an assembly drawing and bill. Review feature links, dimensions, datum references, controls and graphical conflicts. Inspect the rendered sheets and resolve missing information before any manufacturing review.
+
 ## 0.52.0 受限回转副的换件与复开 / Replacing and reopening a rotary joint
 
 用 [rotary](examples/rotary/README.md) 复算可编辑摆臂、实体止挡和限距。普通命令只读输入，计划不证明执行。仅在受控宿主中另行核验建模、重建、换件、配合修复、异目录重开和双向程序拖动。请分别报告功能、退出和宿主证据。

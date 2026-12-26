@@ -1,0 +1,124 @@
+{
+  "revision": "B",
+  "units": {
+    "length": "mm",
+    "angle": "deg",
+    "mass": "kg",
+    "time": "s",
+    "force": "N"
+  },
+  "frame": "world",
+  "parts": {
+    "Bearing": {
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "blank",
+            "op": "box",
+            "size": [
+              112,
+              54,
+              14
+            ]
+          },
+          {
+            "id": "tool0",
+            "op": "cylinder",
+            "origin": [
+              20,
+              27,
+              -1
+            ],
+            "radius": 6.0,
+            "height": 16
+          },
+          {
+            "id": "cut0",
+            "op": "cut",
+            "base": "blank",
+            "tool": "tool0"
+          },
+          {
+            "id": "tool1",
+            "op": "cylinder",
+            "origin": [
+              92,
+              27,
+              -1
+            ],
+            "radius": 6.0,
+            "height": 16
+          },
+          {
+            "id": "cut1",
+            "op": "cut",
+            "base": "cut0",
+            "tool": "tool1"
+          },
+          {
+            "id": "tool2",
+            "op": "cylinder",
+            "origin": [
+              20,
+              27,
+              10
+            ],
+            "radius": 10.0,
+            "height": 5
+          },
+          {
+            "id": "cut2",
+            "op": "cut",
+            "base": "cut1",
+            "tool": "tool2"
+          }
+        ],
+        "result": "cut2"
+      },
+      "density_kg_m3": 7850
+    },
+    "Pin": {
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "rod",
+            "op": "cylinder",
+            "radius": 5.9,
+            "height": 30
+          }
+        ],
+        "result": "rod"
+      },
+      "density_kg_m3": 7850
+    }
+  },
+  "nodes": [
+    {
+      "id": "bed",
+      "part": "Bearing",
+      "parent": null
+    },
+    {
+      "id": "guide1",
+      "part": "Pin",
+      "parent": "bed",
+      "xyz": [
+        20,
+        27,
+        -6
+      ]
+    },
+    {
+      "id": "guide2",
+      "part": "Pin",
+      "parent": "bed",
+      "xyz": [
+        92,
+        27,
+        -6
+      ]
+    }
+  ]
+}

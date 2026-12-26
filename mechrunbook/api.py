@@ -44,6 +44,7 @@ def tools(*, registry=None):
             "assembly": "assembly tools -> coupled motion, DOF, interference and insertion order",
             "design": "design tools -> revise and replay calculations, integrated reviews, parts, sheets and assembly",
             "solid": "solid tools -> parametric B-rep modeling, STEP exchange and verification",
+            "sheets": "sheets tools -> assembly bill, sections, detail views and geometric controls",
             "drawing": "drawing tools -> projected views and dimensions for solid review",
             "knowledge": "knowledge tools -> source records, unit checks, citations, machine binding and experience",
             "machine": "machine tools -> assembly graphs, structural, articulation, sweep_review and reopen, revision replay",

@@ -11,6 +11,7 @@ GROUPS = {
     "reopen": ("fixture", "check packaged references, body readback, relocation and host exit"),
     "articulation": ("indexer", "reconstruct spatial joint motion, both travel stops and overpush"),
     "sweep": ("transfer", "bound joint domains, loaded paths and staged installation"),
+    "contact": ("bore", "check continuous solid motion, fixture handoffs and service routes"),
     "structural": ("press", "review loads, solid stress histories, local fatigue and modal evidence"),
 }
 
@@ -21,10 +22,15 @@ def descriptions():
 
 def tools(name):
     example, summary = GROUPS[name]
+    extra = {}
+    if name == "contact":
+        extra = dict(modes=["path", "domain", "route"], dependency="optional Open CASCADE (OCP 8)",
+                     units=["mm", "deg", "s"], operations=["install", "remove", "service"],
+                     scope="continuous nominal solid pairs, finite grid routing")
     return dict(tool=f"{name} tools", status="OK", version=__version__, schema=1,
                 purpose=summary, commands=["review INPUT [--expect-sha256 HEX]" + (" [--package DIR]" if name=="reopen" else "")],
                 api=f"mechrunbook.{name}.review", example=f"examples/{name}/{example}.json",
-                guide=f"examples/{name}/README.md", native_status="NOT_RUN",
+                guide=f"examples/{name}/README.md", native_status="NOT_RUN", **extra,
                 safety_release=False, engineering_release=False,
                 exit_codes={"0": "tools or scoped pass", "1": "failed criterion",
                             "2": "input or execution error", "3": "unverified"})
@@ -66,6 +72,8 @@ def dispatch(args):
         from .articulation import review
     elif name == "structural":
         from .structural import review
+    elif name == "contact":
+        from .contact import review
     else:
         from .sweep import review
     size = 64 * 1024 * 1024

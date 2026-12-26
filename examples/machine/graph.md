@@ -44,6 +44,7 @@ assert machine.verify("test-b", expect_sha256=fixed["manifest_sha256"])["verifie
 | spatial | [复算运动](../spatial/README.md)，需要 NumPy。结论限于样本 | Recompute [spatial](../spatial/README.md) with NumPy. Inspect sampled results and unresolved cases. |
 | multibody | [复算动力与载荷](../multibody/README.md)，需要 NumPy。结论限于样本 | Recompute [multibody](../multibody/README.md) with NumPy. Inspect sampled results and unresolved cases. |
 | [fem3d](../fem3d/README.md) | 参数体和显式网格，返回摘要。STEP 另走专用命令 | Summary for parameter solids and explicit meshes. Use the dedicated command for STEP and full fields |
+| [contact](../contact/README.md) | 调用完整检查，范围限于本节点的输入 | Explicit nominal solids and path only. Separate from assembly evidence |
 | calc | 任意非空具名输出，保留字段 status 除外 | Resolve named values, excluding the reserved key status |
 | select | 逐项核验容量，按模式比较可行方案 | Screen capacities, then rank feasible options |
 | scene | 最多一个[场景](scene.md)，计算质量、运动及离散位姿干涉 | One optional [scene](scene.md) for mass, motion and sampled interference |

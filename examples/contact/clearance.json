@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "revision": "R2",
+  "world_frame": "cell",
+  "mode": "path",
+  "joints": [
+    {
+      "id": "feed",
+      "parent": 0,
+      "offset_mm": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "limits_mm": [
+        -10,
+        10
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "id": "bush",
+      "role": "fixture",
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "stock",
+            "op": "cylinder",
+            "radius": 10,
+            "height": 6,
+            "origin": [
+              0,
+              0,
+              -3
+            ]
+          },
+          {
+            "id": "bore",
+            "op": "cylinder",
+            "radius": 5,
+            "height": 8,
+            "origin": [
+              0,
+              0,
+              -4
+            ]
+          },
+          {
+            "id": "bush",
+            "op": "cut",
+            "base": "stock",
+            "tool": "bore"
+          }
+        ],
+        "result": "bush"
+      },
+      "mount": {
+        "frame": 0,
+        "origin_mm": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "pin",
+      "role": "part",
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "round",
+            "op": "cylinder",
+            "radius": 3,
+            "height": 4,
+            "origin": [
+              0,
+              0,
+              -2.0
+            ]
+          }
+        ],
+        "result": "round"
+      },
+      "mount": {
+        "frame": 1,
+        "origin_mm": [
+          1.5,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "states": [
+    "feed"
+  ],
+  "clearance_mm": 1,
+  "budget": 4000,
+  "path": [
+    [
+      -8
+    ],
+    [
+      8
+    ]
+  ],
+  "time_s": [
+    0,
+    2
+  ]
+}

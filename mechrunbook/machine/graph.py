@@ -227,7 +227,7 @@ def evaluate(spec, prior=None):
                   recomputed=[n for n in order if n in dirty], reused=[n for n in order if n not in dirty])
     if reviews:
         _summary(result, reviews, integration)
-    elif any(row["status"] in ("UNVERIFIED", "ERROR") and spec["nodes"][key]["op"] in ("spatial", "multibody", "fem3d")
+    elif any(row["status"] in ("UNVERIFIED", "ERROR") and spec["nodes"][key]["op"] in ("spatial", "multibody", "fem3d", "contact")
              for key, row in nodes.items()):
         result["status"] = review_tools.grade(i["status"] for i in issues)
     if prior:

@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "revision": "R1",
+  "world_frame": "cell",
+  "mode": "path",
+  "joints": [
+    {
+      "id": "turn",
+      "parent": 0,
+      "offset_mm": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "limits_deg": [
+        -180,
+        180
+      ]
+    },
+    {
+      "id": "lift",
+      "parent": 1,
+      "offset_mm": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "limits_mm": [
+        -5,
+        5
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "id": "stud",
+      "role": "fixture",
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "round",
+            "op": "cylinder",
+            "radius": 1,
+            "height": 4,
+            "origin": [
+              0,
+              0,
+              -2.0
+            ]
+          }
+        ],
+        "result": "round"
+      },
+      "mount": {
+        "frame": 0,
+        "origin_mm": [
+          14.142135623730951,
+          -14.142135623730951,
+          -1
+        ]
+      }
+    },
+    {
+      "id": "finger",
+      "role": "tool",
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "round",
+            "op": "cylinder",
+            "radius": 1,
+            "height": 4,
+            "origin": [
+              0,
+              0,
+              -2.0
+            ]
+          }
+        ],
+        "result": "round"
+      },
+      "mount": {
+        "frame": 2,
+        "origin_mm": [
+          20,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "states": [
+    "working"
+  ],
+  "clearance_mm": 0.25,
+  "budget": 4000,
+  "path": [
+    [
+      -90,
+      -2
+    ],
+    [
+      90,
+      2
+    ]
+  ],
+  "time_s": [
+    0,
+    4
+  ]
+}

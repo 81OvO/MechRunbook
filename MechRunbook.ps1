@@ -35,7 +35,7 @@ try {
     }
     $bootstrap = "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('mechrunbook',run_name='__main__')"
     # Only a caller-selected, trusted dependency directory for geometry.
-    if ($cliArgs.Count -and $cliArgs[0] -cin @('assembly','design','machine','solid','drawing','diagnose','turning','blind') -and $env:MECHRUNBOOK_OCP) {
+    if ($cliArgs.Count -and $cliArgs[0] -cin @('contact','assembly','design','machine','solid','drawing','diagnose','turning','blind') -and $env:MECHRUNBOOK_OCP) {
         $bootstrap = "import os,sys;d=os.environ['MECHRUNBOOK_OCP'];sys.path.append(d) if os.path.isabs(d) and os.path.isdir(d) else sys.exit('Use an absolute MECHRUNBOOK_OCP directory');" + $bootstrap
     }
     # Only opt in to an explicitly supplied dependency folder for the numerical solvers.

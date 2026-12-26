@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "revision": "R1",
+  "world_frame": "cell",
+  "mode": "route",
+  "joints": [
+    {
+      "id": "feed",
+      "parent": 0,
+      "offset_mm": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "limits_mm": [
+        -15,
+        15
+      ]
+    },
+    {
+      "id": "cross",
+      "parent": 1,
+      "offset_mm": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limits_mm": [
+        0,
+        10
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "id": "wall",
+      "role": "fixture",
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "blank",
+            "op": "box",
+            "size": [
+              2,
+              8,
+              12
+            ],
+            "origin": [
+              -1.0,
+              -4.0,
+              -6.0
+            ]
+          }
+        ],
+        "result": "blank"
+      },
+      "mount": {
+        "frame": 0,
+        "origin_mm": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "socket",
+      "role": "part",
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "round",
+            "op": "cylinder",
+            "radius": 1.5,
+            "height": 6,
+            "origin": [
+              0,
+              0,
+              -3.0
+            ]
+          }
+        ],
+        "result": "round"
+      },
+      "mount": {
+        "frame": 2,
+        "origin_mm": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "states": [
+    "move"
+  ],
+  "clearance_mm": 0.25,
+  "budget": 4000,
+  "operation": "remove",
+  "waypoints": [
+    [
+      15,
+      0
+    ],
+    [
+      -15,
+      0
+    ]
+  ],
+  "grid": [
+    [
+      -15,
+      -5,
+      5,
+      15
+    ],
+    [
+      0,
+      7
+    ]
+  ]
+}

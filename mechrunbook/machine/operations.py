@@ -118,7 +118,13 @@ def _fem3d(args, mode):
     return report
 
 
+def _contact(args, mode):
+    from ..contact import review
+    return review(args)
+
+
 OPERATIONS = {
+    "contact": _contact,
     "fem3d": _fem3d,
     "multibody": _multibody,
     "spatial": _spatial,

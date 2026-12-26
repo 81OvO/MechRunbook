@@ -2,6 +2,12 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.51.0 预发行版 / Pre-release · 连续实体检查与维修路径 / Continuous solid checks and service paths
+
+用 [contact](examples/contact/README.md) 对照刚体路径、关节角域、装夹交接和工具进出路线。先检查外包，再复算名义实体间隙或相交体积。核对最早未决区间、相交见证、接触范围和预算。离散搜索无路只能说明给定网格无路。
+
+Use [contact](examples/contact/README.md) for rigid paths, coordinate ranges, handoffs and service access. Broad-phase separation and solid checks identify unresolved intervals, collision witnesses, face contacts and budget limits. A failed route search is limited to the specified grid.
+
 ## v0.50.0 预发行版 / Pre-release · 三维实体分析 / 3D solid analysis
 
 新增 [fem3d](examples/fem3d/README.md)。从参数实体或 STEP 生成四面体，映射力与力矩，求解静力、弹性间隙接触和无载振型。逐单元核算变幅损伤，检查局部细化并复算设计修订。保留原有梁求解与结构复核命令。

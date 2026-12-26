@@ -2,6 +2,12 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.51.0 连续实体检查与维修路径 / Continuous solid checks and service paths
+
+用 [contact](examples/contact/README.md) 对照刚体路径、关节角域、装夹交接和工具进出路线。先检查外包，再复算名义实体间隙或相交体积。核对最早未决区间、相交见证、接触范围和预算。离散搜索无路只能说明给定网格无路。
+
+Use [contact](examples/contact/README.md) for rigid paths, coordinate ranges, handoffs and service access. Broad-phase separation and solid checks identify unresolved intervals, collision witnesses, face contacts and budget limits. A failed route search is limited to the specified grid.
+
 ## 0.50.0 三维实体求解 / Three-dimensional solids
 
 用 [fem3d](examples/fem3d/README.md) 从参数实体、STEP 或四面体网格计算位移、反力、应力、振型与变幅损伤。先核对坐标和载荷作用方，再查细化历史、支承与接触反力、局部峰值和失效项。保存原始输入摘要。在新目录改件，保留历次解。整机图也可用 fem3d 节点求参数实体和显式网格的摘要，使用同一组数值依赖。

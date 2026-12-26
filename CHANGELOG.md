@@ -2,6 +2,12 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.54.0 预发行版 / Pre-release · 加工、检验与检修 / Machining, inspection and service
+
+用 [process](examples/process/README.md) 核验三二一定位、刀具和量具接近、截线壁厚、折弯与焊接、装拆与维修通道、极限尺寸链。固定零件、工厂能力假设和要求，比较改变工序前后的相交与缺项。
+
+Use [process](examples/process/README.md) for locating constraints, tool and gauge sweeps, wall sections, bend and weld checks, assembly and maintenance access, and tolerance stack-ups. Compare routes with fixed requirements. A local pass does not qualify a shop or its procedures.
+
 ## v0.53.0 预发行版 / Pre-release · 同版实体的剖面、尺寸与明细 / Sections, dimensions and bills tied to a model
 
 用 [sheets](examples/sheets/README.md) 从同版模型选方向、生成零件图、剖面与局部详图、装配图和明细，检查基准、几何公差、粗糙度、尺寸和图面冲突。重算后逐张检查渲染效果。缺项仍须工程确认。

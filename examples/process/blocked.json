@@ -1,0 +1,574 @@
+{
+  "choices": {
+    "adjust": {
+      "diameter_mm": 8,
+      "holder_diameter_mm": 25,
+      "holder_length_mm": 20,
+      "port": 0,
+      "reach_mm": 25
+    },
+    "drill": {
+      "diameter_mm": 12,
+      "flute_mm": 8,
+      "holder_diameter_mm": 25,
+      "holder_length_mm": 20,
+      "method": "drill",
+      "reach_mm": 18,
+      "side": "+"
+    },
+    "extract": {
+      "offsets_mm": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -25
+        ],
+        [
+          60,
+          0,
+          -25
+        ]
+      ]
+    },
+    "fillet": {
+      "leg_mm": 0.25,
+      "stand_off_mm": 1,
+      "torch_diameter_mm": 6,
+      "torch_length_mm": 20
+    },
+    "fold": {
+      "die_opening_mm": 12,
+      "k_factor": 0.4,
+      "radius_mm": 1
+    },
+    "locate": {
+      "locators": [
+        {
+          "face": "Z-",
+          "point_mm": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "face": "Z-",
+          "point_mm": [
+            20,
+            20,
+            0
+          ]
+        },
+        {
+          "face": "Z-",
+          "point_mm": [
+            5,
+            35,
+            0
+          ]
+        },
+        {
+          "face": "Y-",
+          "point_mm": [
+            5,
+            0,
+            7
+          ]
+        },
+        {
+          "face": "Y-",
+          "point_mm": [
+            55,
+            0,
+            7
+          ]
+        },
+        {
+          "face": "X-",
+          "point_mm": [
+            0,
+            20,
+            7
+          ]
+        }
+      ]
+    },
+    "probe": {
+      "diameter_mm": 10,
+      "holder_diameter_mm": 25,
+      "holder_length_mm": 20,
+      "reach_mm": 25,
+      "resolution_mm": 0.01,
+      "side": "+"
+    },
+    "web": {}
+  },
+  "model": {
+    "frame": "world",
+    "nodes": [
+      {
+        "id": "block",
+        "parent": null,
+        "part": "Block",
+        "xyz": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "pin",
+        "parent": "block",
+        "part": "Pin",
+        "xyz": [
+          120,
+          20,
+          0
+        ]
+      },
+      {
+        "id": "guard",
+        "parent": "block",
+        "part": "Guard",
+        "xyz": [
+          30,
+          10,
+          25
+        ]
+      },
+      {
+        "id": "blank",
+        "parent": "block",
+        "part": "Blank",
+        "xyz": [
+          180,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "foot",
+        "parent": "block",
+        "part": "Foot",
+        "xyz": [
+          300,
+          0,
+          -5
+        ]
+      },
+      {
+        "id": "fin",
+        "parent": "block",
+        "part": "Fin",
+        "xyz": [
+          320,
+          0,
+          0
+        ]
+      }
+    ],
+    "parts": {
+      "Blank": {
+        "density_kg_m3": 7850,
+        "solid": {
+          "features": [
+            {
+              "id": "stock",
+              "op": "box",
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "size": [
+                100,
+                30,
+                2
+              ]
+            }
+          ],
+          "parameters": {},
+          "result": "stock",
+          "schema": 1
+        }
+      },
+      "Block": {
+        "density_kg_m3": 7850,
+        "solid": {
+          "features": [
+            {
+              "id": "stock",
+              "op": "box",
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "size": [
+                60,
+                40,
+                14
+              ]
+            },
+            {
+              "height": 16,
+              "id": "tool",
+              "op": "cylinder",
+              "origin": [
+                20,
+                20,
+                -1
+              ],
+              "radius": 6.0
+            },
+            {
+              "base": "stock",
+              "id": "bored",
+              "op": "cut",
+              "tool": "tool"
+            }
+          ],
+          "parameters": {},
+          "result": "bored",
+          "schema": 1
+        }
+      },
+      "Fin": {
+        "density_kg_m3": 7850,
+        "solid": {
+          "features": [
+            {
+              "id": "stock",
+              "op": "box",
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "size": [
+                5,
+                40,
+                25
+              ]
+            }
+          ],
+          "parameters": {},
+          "result": "stock",
+          "schema": 1
+        }
+      },
+      "Foot": {
+        "density_kg_m3": 7850,
+        "solid": {
+          "features": [
+            {
+              "id": "stock",
+              "op": "box",
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "size": [
+                60,
+                40,
+                5
+              ]
+            }
+          ],
+          "parameters": {},
+          "result": "stock",
+          "schema": 1
+        }
+      },
+      "Guard": {
+        "density_kg_m3": 7850,
+        "solid": {
+          "features": [
+            {
+              "id": "stock",
+              "op": "box",
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "size": [
+                20,
+                20,
+                5
+              ]
+            }
+          ],
+          "parameters": {},
+          "result": "stock",
+          "schema": 1
+        }
+      },
+      "Pin": {
+        "density_kg_m3": 7850,
+        "solid": {
+          "features": [
+            {
+              "height": 30,
+              "id": "stock",
+              "op": "cylinder",
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "radius": 5.9
+            }
+          ],
+          "parameters": {},
+          "result": "stock",
+          "schema": 1
+        }
+      }
+    },
+    "revision": "A",
+    "units": {
+      "angle": "deg",
+      "force": "N",
+      "length": "mm",
+      "mass": "kg",
+      "time": "s"
+    }
+  },
+  "model_sha256": "c4934b9f7b51c70c2a60b18b5837041b92e27d43f667a546fafb12851e2b7801",
+  "profile": {
+    "basis": "Synthetic capability floor for this example only.",
+    "max_hole_ratio": 3,
+    "min_bend_ratio": 1,
+    "min_flange_mm": 5,
+    "min_ra_um": 0.8,
+    "min_tolerance_mm": 0.01,
+    "min_wall_mm": 2,
+    "resolution_mm": 0.001,
+    "source": "assumed",
+    "weld_allowable_MPa": 70
+  },
+  "requirements": {
+    "budget": 512,
+    "chains": {
+      "clearance": {
+        "max_mm": 0.23,
+        "min_mm": 0.17,
+        "terms": [
+          [
+            "Bore",
+            1
+          ],
+          [
+            "PinOD",
+            -1
+          ]
+        ]
+      }
+    },
+    "clearance_mm": 0.15,
+    "dimensions": {
+      "Bore": {
+        "deviations_mm": [
+          -0.02,
+          0.02
+        ],
+        "feature": "C1.D",
+        "nominal_mm": 12,
+        "ra_um": 1.6,
+        "target": "block"
+      },
+      "PinOD": {
+        "deviations_mm": [
+          -0.01,
+          0.01
+        ],
+        "feature": "C1.D",
+        "nominal_mm": 11.8,
+        "ra_um": 1.6,
+        "target": "pin"
+      },
+      "Sheet": {
+        "deviations_mm": [
+          -0.05,
+          0.05
+        ],
+        "feature": "Z",
+        "nominal_mm": 2,
+        "ra_um": 3.2,
+        "target": "blank"
+      }
+    },
+    "operations": [
+      {
+        "after": [],
+        "id": "locate",
+        "kind": "fixture",
+        "obstacles": [],
+        "rule": {},
+        "setup": "bench",
+        "target": "block"
+      },
+      {
+        "after": [],
+        "id": "web",
+        "kind": "wall",
+        "obstacles": [],
+        "rule": {
+          "rays": [
+            {
+              "axis": [
+                1,
+                0,
+                0
+              ],
+              "point_mm": [
+                0,
+                20,
+                7
+              ],
+              "segments": 2
+            }
+          ]
+        },
+        "setup": "bench",
+        "target": "block"
+      },
+      {
+        "after": [
+          "locate",
+          "web"
+        ],
+        "id": "drill",
+        "kind": "bore",
+        "obstacles": [
+          "guard"
+        ],
+        "rule": {
+          "approach_mm": 10,
+          "breakout_mm": 0.5,
+          "dimension": "Bore"
+        },
+        "setup": "bench",
+        "target": "block"
+      },
+      {
+        "after": [
+          "drill"
+        ],
+        "id": "probe",
+        "kind": "gauge",
+        "obstacles": [],
+        "rule": {
+          "approach_mm": 10,
+          "breakout_mm": 0.5,
+          "dimension": "Bore"
+        },
+        "setup": "assembly",
+        "target": "block"
+      },
+      {
+        "after": [],
+        "id": "adjust",
+        "kind": "service",
+        "obstacles": [],
+        "rule": {
+          "approach_mm": 10,
+          "ports": [
+            {
+              "face": "Z+",
+              "point_mm": [
+                40,
+                20,
+                14
+              ]
+            },
+            {
+              "face": "Z-",
+              "point_mm": [
+                40,
+                20,
+                0
+              ]
+            }
+          ]
+        },
+        "setup": "assembly",
+        "target": "block"
+      },
+      {
+        "after": [
+          "adjust"
+        ],
+        "id": "extract",
+        "kind": "removal",
+        "obstacles": [],
+        "rule": {
+          "direction": [
+            1,
+            0,
+            0
+          ],
+          "minimum_travel_mm": 50,
+          "seats": []
+        },
+        "setup": "assembly",
+        "target": "guard"
+      },
+      {
+        "after": [],
+        "id": "fold",
+        "kind": "bend",
+        "obstacles": [],
+        "rule": {
+          "angle_deg": 90,
+          "length_axis": "X",
+          "length_tolerance_mm": 0.05,
+          "outside_legs_mm": [
+            40,
+            64.03097395817939
+          ],
+          "thickness_axis": "Z"
+        },
+        "setup": "bench",
+        "target": "blank"
+      },
+      {
+        "after": [],
+        "id": "fillet",
+        "kind": "weld",
+        "obstacles": [
+          "fin"
+        ],
+        "rule": {
+          "end_mm": [
+            325,
+            40,
+            0
+          ],
+          "face": "Z+",
+          "mate": "fin",
+          "mate_face": "X+",
+          "shear_N": 1000,
+          "start_mm": [
+            325,
+            0,
+            0
+          ]
+        },
+        "setup": "bench",
+        "target": "foot"
+      }
+    ],
+    "pending": [],
+    "resolution_fraction": 0.1
+  },
+  "revision": "A",
+  "schema": 1
+}

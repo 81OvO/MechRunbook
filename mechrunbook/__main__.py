@@ -33,6 +33,7 @@ from .assembly import cli as assembly_cli
 from .design import cli as design_cli
 from .solid import cli as solid_cli
 from .sheets import cli as sheets_cli
+from .process import cli as process_cli
 from .drawing import cli as drawing_cli
 from .knowledge import cli as knowledge_cli
 from .optimize import cli as optimize_cli
@@ -81,6 +82,7 @@ def parse():
     design_cli.register(commands)
     solid_cli.register(commands)
     sheets_cli.register(commands)
+    process_cli.register(commands)
     drawing_cli.register(commands)
     knowledge_cli.register(commands)
     optimize_cli.register(commands)
@@ -135,6 +137,8 @@ def dispatch(args):
         return solid_cli.dispatch(args)
     if tool == "sheets":
         return sheets_cli.dispatch(args)
+    if tool == "process":
+        return process_cli.dispatch(args)
     if tool == "drawing":
         return drawing_cli.dispatch(args)
     if tool == "knowledge":
@@ -182,7 +186,7 @@ def main():
             subprocess.SubprocessError) as exc:
         result = {"tool": sys.argv[1] if len(sys.argv) > 1 else None, "status": "ERROR",
                   "error": {"type": type(exc).__name__, "message": str(exc)}}
-        if result["tool"] in ("sw","adams","sizing","fea","fem3d","manufacture","agent","verification","machine","knowledge","assembly","design","sheets","solid","drawing","optimize","synthesis","dynamics","delivery","concept","diagnose","system","turning","catalog","impact","cycle","exam","blind",*review_cli.GROUPS,*motion_cli.GROUPS):
+        if result["tool"] in ("sw","adams","sizing","fea","fem3d","manufacture","agent","verification","machine","knowledge","assembly","design","sheets","process","solid","drawing","optimize","synthesis","dynamics","delivery","concept","diagnose","system","turning","catalog","impact","cycle","exam","blind",*review_cli.GROUPS,*motion_cli.GROUPS):
             op = sys.argv[2] if len(sys.argv) > 2 else None
             group = result["tool"]
             result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)

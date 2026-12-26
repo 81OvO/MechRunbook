@@ -2,6 +2,12 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.54.0 加工、检验与检修 / Machining, inspection and service
+
+用 [process](examples/process/README.md) 核验三二一定位、刀具和量具接近、截线壁厚、折弯与焊接、装拆与维修通道、极限尺寸链。固定零件、工厂能力假设和要求，比较改变工序前后的相交与缺项。
+
+Use [process](examples/process/README.md) for locating constraints, tool and gauge sweeps, wall sections, bend and weld checks, assembly and maintenance access, and tolerance stack-ups. Compare routes with fixed requirements. A local pass does not qualify a shop or its procedures.
+
 ## 0.53.0 同版实体的剖面、尺寸与明细 / Sections, dimensions and bills tied to a model
 
 用 [sheets](examples/sheets/README.md) 从同版模型选方向、生成零件图、剖面与局部详图、装配图和明细，检查基准、几何公差、粗糙度、尺寸和图面冲突。重算后逐张检查渲染效果。缺项仍须工程确认。

@@ -13,7 +13,7 @@
 
 ## Try it offline
 
-Use **Python 3.12**. The examples below require no CAD or third-party packages. If you extracted a [source archive](https://github.com/81OvO/MechRunbook/releases), run just the third line in the directory containing `mechrunbook/` and `examples/`. With Git, run all three lines.
+Use **Python 3.12**. The first two comparisons require no CAD or third-party packages. If you extracted a [source archive](https://github.com/81OvO/MechRunbook/releases), run just the third line in the directory containing `mechrunbook/` and `examples/`. With Git, run all three lines.
 
 ~~~sh
 git clone https://github.com/81OvO/MechRunbook.git
@@ -56,6 +56,7 @@ Run `python -B docs/demo/render.py` at the project root to regenerate both SVGs 
 
 | Engineering question | Start here |
 | --- | --- |
+| Can the mechanism follow one branch through the target poses? | [Spatial kinematics](examples/spatial/README.md) · `spatial solve INPUT` with NumPy |
 | Which checks change when a dimension changes? | [Revise a design](#diagnose-a-failure-and-revise-linked-parts) · [Tolerance stacks](#review-turned-parts-and-worst-case-stacks) |
 | Can the motor and gearbox meet the same duty point? | [Component selection](#match-six-component-classes-to-a-duty-point) · [Fault response](#multi-axis-process-and-fault-review) |
 | How can I check deflection and clearance? | [Beam FEA](examples/fea/README.md) · [Five-bar dynamics](#five-bar-dynamics-continuous-clearance-and-probe-fea) |
@@ -63,7 +64,7 @@ Run `python -B docs/demo/render.py` at the project root to regenerate both SVGs 
 
 Use [reopen](examples/reopen/README.md) for package, relocation and host exit checks, [articulation](examples/articulation/README.md) for spatial motion and bidirectional stops, [sweep](examples/sweep/README.md) for domains, loaded paths and installation order, and [structural](examples/structural/README.md) for loads, local stress, fatigue, modal evidence and stale revisions.
 
-**v0.47.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
+**v0.48.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
 
 Use [integrated reviews](examples/machine/integrated.md) to see how an edit affects the assembly, drawings and four evidence checks. Inspect invalidated results and replay the revised design.
 

@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 import sys
 
-from . import api, artifacts, review_cli
+from . import api, artifacts, motion_cli, review_cli
 from .turning import cli as turning_cli
 from .catalog import cli as catalog_cli
 from .impact import cli as impact_cli
@@ -56,6 +56,7 @@ def parse():
     catalog_cli.register(commands)
     impact_cli.register(commands)
     cycle_cli.register(commands)
+    motion_cli.register(commands)
     review_cli.register(commands)
     exam_cli.register(commands)
     blind_cli.register(commands)
@@ -84,6 +85,8 @@ def parse():
 
 def dispatch(args):
     tool = args.tool
+    if tool in motion_cli.GROUPS:
+        return motion_cli.dispatch(args)
     if tool in review_cli.GROUPS:
         return review_cli.dispatch(args)
     if tool == "turning":
@@ -171,7 +174,7 @@ def main():
             subprocess.SubprocessError) as exc:
         result = {"tool": sys.argv[1] if len(sys.argv) > 1 else None, "status": "ERROR",
                   "error": {"type": type(exc).__name__, "message": str(exc)}}
-        if result["tool"] in ("sw","adams","sizing","fea","manufacture","agent","verification","machine","knowledge","assembly","design","solid","drawing","optimize","synthesis","dynamics","delivery","concept","diagnose","system","turning","catalog","impact","cycle","exam","blind",*review_cli.GROUPS):
+        if result["tool"] in ("sw","adams","sizing","fea","manufacture","agent","verification","machine","knowledge","assembly","design","solid","drawing","optimize","synthesis","dynamics","delivery","concept","diagnose","system","turning","catalog","impact","cycle","exam","blind",*review_cli.GROUPS,*motion_cli.GROUPS):
             op = sys.argv[2] if len(sys.argv) > 2 else None
             group = result["tool"]
             result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)

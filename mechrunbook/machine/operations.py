@@ -100,7 +100,13 @@ def _mode(fn, args, mode):
     return fn(args)
 
 
+def _spatial(args, mode):
+    from ..spatial import solve
+    return solve(args)
+
+
 OPERATIONS = {
+    "spatial": _spatial,
     **REVIEWS,
     "model": lambda a, m: model(a),
     "calc": _calc,

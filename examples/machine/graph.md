@@ -41,6 +41,7 @@ assert machine.verify("test-b", expect_sha256=fixed["manifest_sha256"])["verifie
 
 | op | 输入和作用 | Input and purpose |
 | --- | --- | --- |
+| spatial | [复算运动](../spatial/README.md)，需要 NumPy。结论限于样本 | Recompute [spatial](../spatial/README.md) with NumPy. Inspect sampled results and unresolved cases. |
 | calc | 任意非空具名输出，保留字段 status 除外 | Resolve named values, excluding the reserved key status |
 | select | 逐项核验容量，按模式比较可行方案 | Screen capacities, then rank feasible options |
 | scene | 最多一个[场景](scene.md)，计算质量、运动及离散位姿干涉 | One optional [scene](scene.md) for mass, motion and sampled interference |

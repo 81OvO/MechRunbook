@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "units": {
+    "length": "m",
+    "angle": "rad",
+    "time": "s"
+  },
+  "joints": [
+    {
+      "id": "x",
+      "parent": "world",
+      "child": "railX",
+      "type": "P",
+      "origin_m": [0, 0, 0],
+      "axis": [1, 0, 0],
+      "limits": [-1, 1],
+      "max_step": 0.15,
+      "max_speed": 0.8
+    },
+    {
+      "id": "y",
+      "parent": "railX",
+      "child": "railY",
+      "type": "P",
+      "origin_m": [0, 0, 0],
+      "axis": [0, 1, 0],
+      "limits": [-1, 1],
+      "max_step": 0.15,
+      "max_speed": 0.8
+    },
+    {
+      "id": "z",
+      "parent": "railY",
+      "child": "carriage",
+      "type": "P",
+      "origin_m": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "limits": [-1, 1],
+      "max_step": 0.15,
+      "max_speed": 0.8
+    },
+    {
+      "id": "yaw",
+      "parent": "carriage",
+      "child": "head",
+      "type": "R",
+      "origin_m": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "limits": [-2.7, 2.7],
+      "max_step": 0.4,
+      "max_speed": 2.2
+    },
+    {
+      "id": "pitch",
+      "parent": "head",
+      "child": "joint",
+      "type": "R",
+      "origin_m": [0, 0, 0],
+      "axis": [0, 1, 0],
+      "limits": [-2.7, 2.7],
+      "max_step": 0.4,
+      "max_speed": 2.2
+    },
+    {
+      "id": "roll",
+      "parent": "joint",
+      "child": "chuck",
+      "type": "R",
+      "origin_m": [0, 0, 0],
+      "axis": [1, 0, 0],
+      "limits": [-2.7, 2.7],
+      "max_step": 0.4,
+      "max_speed": 2.2
+    },
+    {
+      "id": "spin",
+      "parent": "chuck",
+      "child": "sensor",
+      "type": "R",
+      "origin_m": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "limits": [-2.7, 2.7],
+      "max_step": 0.4,
+      "max_speed": 2.2
+    },
+    {
+      "id": "lens",
+      "parent": "sensor",
+      "child": "tip",
+      "type": "fixed",
+      "origin_m": [0.08, 0.04, 0.17]
+    }
+  ],
+  "allow_redundancy": true,
+  "frames": [
+    {
+      "time_s": 0,
+      "targets": [
+        {
+          "id": "scan",
+          "body": "tip",
+          "position_m": [0.36440576767976074, 0.055291512191382855, 0.5202002654678832],
+          "rotation": [
+            [0.8970632312800773, -0.43784649880703236, 0.05973275958609337],
+            [0.3737457759981619, 0.8238636822246501, 0.4261017813090817],
+            [-0.23577882434365988, -0.3599153742113056, 0.90270109637546]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import json
 from hashlib import sha256
 import re
 
-from . import __version__, review_cli
+from . import __version__, motion_cli, review_cli
 from .mechanisms import DEFAULTS
 from .comparison import compare
 from .model import compare as compare_metric, rollup, validate
@@ -27,6 +27,7 @@ def tools(*, registry=None):
         "tool": "tools", "status": "OK", "version": __version__, "schema": 1,
         "tools": {
             "tools": "tools",
+            **motion_cli.descriptions(),
             **review_cli.descriptions(),
             "turning": "turning build INPUT --out DIR -> turned solids, toleranced drawings, fits and stack limits",
             "catalog": "catalog review INPUT -> check catalog evidence, matching interfaces, loads, alternatives and BOM",

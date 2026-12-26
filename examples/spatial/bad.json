@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "units": {
+    "length": "m",
+    "angle": "rad",
+    "time": "s"
+  },
+  "joints": [
+    {
+      "id": "azimuth",
+      "parent": "world",
+      "child": "pan",
+      "type": "R",
+      "origin_m": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "limits": [-2.7, 2.7],
+      "max_step": 0.4,
+      "max_speed": 2.2
+    },
+    {
+      "id": "elevation",
+      "parent": "pan",
+      "child": "link",
+      "type": "R",
+      "origin_m": [0.3, 0, 0],
+      "axis": [0, 1, 0],
+      "limits": [-2.7, 2.7],
+      "max_step": 0.4,
+      "max_speed": 2.2
+    },
+    {
+      "id": "mount",
+      "parent": "link",
+      "child": "tip",
+      "type": "fixed",
+      "origin_m": [0.2, 0, 0]
+    }
+  ],
+  "frames": [
+    {
+      "time_s": 0,
+      "given": {
+        "azimuth": 0,
+        "elevation": 0
+      }
+    },
+    {
+      "time_s": 1,
+      "targets": [
+        {
+          "id": "reach",
+          "body": "tip",
+          "position_m": [0.6, 0.02, 0.1]
+        }
+      ]
+    }
+  ]
+}

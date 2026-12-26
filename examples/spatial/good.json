@@ -1,0 +1,241 @@
+{
+  "schema": 1,
+  "units": {
+    "length": "m",
+    "angle": "rad",
+    "time": "s"
+  },
+  "joints": [
+    {
+      "id": "u",
+      "parent": "world",
+      "child": "northEast",
+      "type": "P",
+      "origin_m": [0.31, 0.04, 0],
+      "axis": [0, 0, 1],
+      "limits": [-0.1, 0.3],
+      "max_step": 0.15,
+      "max_speed": 0.8
+    },
+    {
+      "id": "v",
+      "parent": "world",
+      "child": "northWest",
+      "type": "P",
+      "origin_m": [-0.18, 0.29, 0],
+      "axis": [0, 0, 1],
+      "limits": [-0.1, 0.3],
+      "max_step": 0.15,
+      "max_speed": 0.8
+    },
+    {
+      "id": "w",
+      "parent": "world",
+      "child": "south",
+      "type": "P",
+      "origin_m": [-0.2, -0.24, 0],
+      "axis": [0, 0, 1],
+      "limits": [-0.1, 0.3],
+      "max_step": 0.15,
+      "max_speed": 0.8
+    },
+    {
+      "id": "x",
+      "parent": "world",
+      "child": "railX",
+      "type": "P",
+      "origin_m": [0, 0, 0],
+      "axis": [1, 0, 0],
+      "limits": [-0.16, 0.16],
+      "max_step": 0.15,
+      "max_speed": 0.8
+    },
+    {
+      "id": "y",
+      "parent": "railX",
+      "child": "railY",
+      "type": "P",
+      "origin_m": [0, 0, 0],
+      "axis": [0, 1, 0],
+      "limits": [-0.16, 0.16],
+      "max_step": 0.15,
+      "max_speed": 0.8
+    },
+    {
+      "id": "z",
+      "parent": "railY",
+      "child": "carriage",
+      "type": "P",
+      "origin_m": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "limits": [-0.7, 0.8],
+      "max_step": 0.15,
+      "max_speed": 0.8
+    },
+    {
+      "id": "yaw",
+      "parent": "carriage",
+      "child": "yoke",
+      "type": "R",
+      "origin_m": [0, 0, 0.035],
+      "axis": [0, 0, 1],
+      "limits": [-2.7, 2.7],
+      "max_step": 0.4,
+      "max_speed": 2.2
+    },
+    {
+      "id": "pitch",
+      "parent": "yoke",
+      "child": "wrist",
+      "type": "R",
+      "origin_m": [0.055, 0, 0.025],
+      "axis": [0, 1, 0],
+      "limits": [-2.7, 2.7],
+      "max_step": 0.4,
+      "max_speed": 2.2
+    },
+    {
+      "id": "flange",
+      "parent": "wrist",
+      "child": "tip",
+      "type": "fixed",
+      "origin_m": [0.1, 0, 0.03]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "rod_u",
+      "type": "distance",
+      "a": {
+        "body": "carriage",
+        "point_m": [0.045, 0.008, 0]
+      },
+      "b": {
+        "body": "northEast",
+        "point_m": [0, 0, 0]
+      },
+      "length_m": 0.52
+    },
+    {
+      "id": "rod_v",
+      "type": "distance",
+      "a": {
+        "body": "carriage",
+        "point_m": [-0.026, 0.036, 0]
+      },
+      "b": {
+        "body": "northWest",
+        "point_m": [0, 0, 0]
+      },
+      "length_m": 0.52
+    },
+    {
+      "id": "rod_w",
+      "type": "distance",
+      "a": {
+        "body": "carriage",
+        "point_m": [-0.022, -0.041, 0]
+      },
+      "b": {
+        "body": "south",
+        "point_m": [0, 0, 0]
+      },
+      "length_m": 0.535
+    }
+  ],
+  "branches": [
+    {
+      "a": {
+        "body": "northEast",
+        "point_m": [-0.045, -0.008, 0]
+      },
+      "b": {
+        "body": "northWest",
+        "point_m": [0.026, -0.036, 0]
+      },
+      "c": {
+        "body": "south",
+        "point_m": [0.022, 0.041, 0]
+      },
+      "id": "upper",
+      "d": {
+        "body": "carriage",
+        "point_m": [0, 0, 0]
+      },
+      "sign": 1
+    }
+  ],
+  "monitors": [
+    {
+      "id": "tcp",
+      "body": "tip",
+      "type": "pose",
+      "expected_rank": 5
+    }
+  ],
+  "seed": {
+    "z": -0.35
+  },
+  "seeds": [
+    {
+      "z": 0.45
+    }
+  ],
+  "frames": [
+    {
+      "time_s": 0.0,
+      "given": {
+        "u": 0.04488902452258964,
+        "v": 0.09715635787566401,
+        "w": 0.034441195980572215,
+        "yaw": 0.1,
+        "pitch": -0.2
+      }
+    },
+    {
+      "time_s": 0.2,
+      "given": {
+        "u": 0.04956542267114644,
+        "v": 0.10771278916674465,
+        "w": 0.05028813371852148,
+        "yaw": 0.2,
+        "pitch": -0.1
+      }
+    },
+    {
+      "time_s": 0.4,
+      "targets": [
+        {
+          "id": "pick",
+          "body": "tip",
+          "position_m": [0.2002844686066757, 0.03321494903968391, 0.6049645908847812],
+          "rotation": [
+            [0.9598543692668808, -0.27635564856411376, 0.048032752429839974],
+            [0.2760102759650284, 0.9610554383107709, 0.013812025738493935],
+            [-0.04997916927067833, 0, 0.9987502603949663]
+          ]
+        }
+      ]
+    },
+    {
+      "time_s": 0.6,
+      "given": {
+        "u": 0.04956542267114644,
+        "v": 0.10771278916674465,
+        "w": 0.05028813371852148,
+        "yaw": 0.2,
+        "pitch": -0.1
+      }
+    },
+    {
+      "time_s": 0.8,
+      "given": {
+        "u": 0.04488902452258964,
+        "v": 0.09715635787566401,
+        "w": 0.034441195980572215,
+        "yaw": 0.1,
+        "pitch": -0.2
+      }
+    }
+  ]
+}

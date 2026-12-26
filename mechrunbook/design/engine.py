@@ -231,6 +231,8 @@ def _produce(request, history=None, before=None):
                   part_count=len(parts), instance_count=len(assy["nodes"]),
                   mass_kg=assembly["mass_kg"], dof=assembly["motion"]["dof"],
                   samples=len(assembly["motion"]["frames"]), order=assembly["collision"]["order"])
+    if calculation["status"] in ("UNVERIFIED", "ERROR"):
+        result["status"] = grade([calculation["status"], assembly["status"]])
     if "reviews" in calculation:
         result.update({k: calculation[k] for k in ("reviews", "host_status", "integration",
                                                     "continuous_reviews", "safety_release") if k in calculation})

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "units": {
+    "length": "m",
+    "angle": "rad",
+    "time": "s"
+  },
+  "joints": [
+    {
+      "id": "slide",
+      "parent": "world",
+      "child": "carriage",
+      "type": "P",
+      "origin_m": [0, 0, 0],
+      "axis": [1, 0, 0],
+      "limits": [-0.1, 0.1],
+      "max_step": 0.15,
+      "max_speed": 0.8
+    }
+  ],
+  "frames": [
+    {
+      "time_s": 0,
+      "given": {
+        "slide": -0.09
+      }
+    },
+    {
+      "time_s": 0.1,
+      "given": {
+        "slide": 0.09
+      }
+    }
+  ]
+}

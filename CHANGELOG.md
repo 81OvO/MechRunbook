@@ -2,6 +2,20 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## 0.48.0 空间机构运动学 / Spatial kinematics
+
+用串联关节树和闭环约束求空间位姿，跟踪轨迹分支、约束秩、冗余、奇异裕量与限位。局部求解失败须保留未确定性。
+
+Solve for spatial poses on a joint tree with loop closures. Track branches, rank, redundancy, singularity margins and travel limits. Retain inconclusive local searches.
+
+[输入与判读 / Input and interpretation](examples/spatial/README.md) · `mechrunbook.spatial.solve(request)`
+
+~~~sh
+python -B -m mechrunbook spatial tools
+python -B -m mechrunbook spatial solve examples/spatial/good.json
+python -B -m mechrunbook spatial solve examples/spatial/bad.json
+~~~
+
 ## v0.47.0 预发行版 / Pre-release · 整机数据与复验 / Integrated model and replay
 
 [整机复核](examples/machine/integrated.md)把实体定义、空间基准、实例、单位和版次连入计算图。图中用 `sweep_review` 检查带件路径，用 `sweep` 检查原有圆盘运动。结构、关节与复开各保留单项结果。用 `--previous` 复算修改后的设计，核对哪些上游输入变化、哪些证据仍缺失。没有打开记录的复开请求可以显式提供空数组，文件匹配不能代替实测。

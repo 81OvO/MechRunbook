@@ -38,6 +38,15 @@ try {
     if ($cliArgs.Count -and $cliArgs[0] -cin @('assembly','design','machine','solid','drawing','diagnose','turning','blind') -and $env:MECHRUNBOOK_OCP) {
         $bootstrap = "import os,sys;d=os.environ['MECHRUNBOOK_OCP'];sys.path.append(d) if os.path.isabs(d) and os.path.isdir(d) else sys.exit('Use an absolute MECHRUNBOOK_OCP directory');" + $bootstrap
     }
+    # Only opt in to an explicitly supplied dependency folder for the numerical solvers.
+    if ($cliArgs.Count -ge 2 -and $cliArgs[0] -cin @('spatial','machine','design') -and
+        $cliArgs[1] -cin @('solve','run','verify') -and $env:MECHRUNBOOK_NUMPY) {
+        if ($env:MECHRUNBOOK_NUMPY -notmatch '^(?:[A-Za-z]:[\\/]|[\\/]{2})' -or
+            -not (Test-Path -LiteralPath $env:MECHRUNBOOK_NUMPY -PathType Container)) {
+            throw 'Set MECHRUNBOOK_NUMPY to an absolute directory containing the numpy package.'
+        }
+        $bootstrap = "import os,sys;sys.path.append(os.environ['MECHRUNBOOK_NUMPY']);" + $bootstrap
+    }
     if ($pipeInput) {
         $input | & $interpreter -I -B -S -X utf8 -c $bootstrap $PSScriptRoot @cliArgs
     } else {

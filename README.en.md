@@ -56,6 +56,7 @@ Run `python -B docs/demo/render.py` at the project root to regenerate both SVGs 
 
 | Engineering question | Start here |
 | --- | --- |
+| How can I compute solid stresses, modes or fatigue? | [3D finite elements](examples/fem3d/README.md) · [Structural evidence review](examples/structural/README.md) |
 | What effort does each axis need and what reaches the supports? | [Multibody dynamics and drive sizing](examples/multibody/README.md) · `multibody solve INPUT` with NumPy |
 | Can the mechanism follow one branch through the target poses? | [Spatial kinematics](examples/spatial/README.md) · `spatial solve INPUT` with NumPy |
 | Which checks change when a dimension changes? | [Revise a design](#diagnose-a-failure-and-revise-linked-parts) · [Tolerance stacks](#review-turned-parts-and-worst-case-stacks) |
@@ -65,7 +66,7 @@ Run `python -B docs/demo/render.py` at the project root to regenerate both SVGs 
 
 Use [reopen](examples/reopen/README.md) for package, relocation and host exit checks, [articulation](examples/articulation/README.md) for spatial motion and bidirectional stops, [sweep](examples/sweep/README.md) for domains, loaded paths and installation order, and [structural](examples/structural/README.md) for loads, local stress, fatigue, modal evidence and stale revisions.
 
-**v0.49.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
+**v0.50.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
 
 Use [integrated reviews](examples/machine/integrated.md) to see how an edit affects the assembly, drawings and four evidence checks. Inspect invalidated results and replay the revised design.
 

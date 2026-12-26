@@ -2,6 +2,17 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.50.0 三维实体求解 / Three-dimensional solids
+
+用 [fem3d](examples/fem3d/README.md) 从参数实体、STEP 或四面体网格计算位移、反力、应力、振型与变幅损伤。先核对坐标和载荷作用方，再查细化历史、支承与接触反力、局部峰值和失效项。保存原始输入摘要。在新目录改件，保留历次解。整机图也可用 fem3d 节点求参数实体和显式网格的摘要，使用同一组数值依赖。
+
+Use [fem3d](examples/fem3d/README.md) to solve solid studies with NumPy and SciPy. STEP and bored boxes also need Gmsh. Check the load recipient, reference point, units, reactions, contact branch and refinement history. Keep each design and its original input digest for replay. The machine graph can return a summary for parametric solids and explicit meshes with the same numerical dependencies.
+
+~~~sh
+python -B -m mechrunbook fem3d tools
+python -B -m mechrunbook fem3d solve examples/fem3d/axial.json --out bar-b
+~~~
+
 ## 0.49.0 多刚体动力学与选型 / Multibody dynamics and drive sizing
 
 按空间运动请求重算反力与驱动力，比较电机和减速器的峰值、持续、保持、转速与惯量约束。逐帧输出受体、界面、参考点、力和力矩。

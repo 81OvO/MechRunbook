@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "revision": "bar-A",
+  "solver": "scipy_tet4",
+  "units": {"length": "mm", "force": "N", "stress": "MPa", "density": "kg/m3", "time": "s"},
+  "frame": "world",
+  "geometry": {"kind": "box", "origin_mm": [0, 0, 2], "size_mm": [40, 10, 4]},
+  "material": {
+    "id": "synthetic-A",
+    "E_MPa": 200000,
+    "nu": 0,
+    "density_kg_m3": 7800,
+    "elastic_MPa": 180,
+    "ultimate_MPa": 400,
+    "sn": [[1000, 100, 80], [100000, 10, 8], [10000000, 1, 0.8]]
+  },
+  "meshes": [
+    {"divisions": [8, 2, 2], "refine": {"axis": "x", "range_mm": [0, 10], "factor": 2}},
+    {"divisions": [12, 3, 3], "refine": {"axis": "x", "range_mm": [0, 10], "factor": 2}},
+    {"divisions": [16, 4, 4], "refine": {"axis": "x", "range_mm": [0, 10], "factor": 2}}
+  ],
+  "supports": [{"patch": {"face": "x_min"}, "axes": "xyz"}],
+  "connections": [],
+  "interfaces": [{"body": "coupon", "interface": "tip", "patch": {"face": "x_max"}}],
+  "loads": [
+    {
+      "time_s": 0,
+      "body": "coupon",
+      "interface": "tip",
+      "frame": "world",
+      "point_m": [0.04, 0.005, 0.004],
+      "force_N": [800, 0, 0],
+      "moment_Nm": [0, 0, 0],
+      "units": {"time": "s", "point": "m", "force": "N", "moment": "N*m"}
+    },
+    {
+      "time_s": 1,
+      "body": "coupon",
+      "interface": "tip",
+      "frame": "world",
+      "point_m": [0.04, 0.005, 0.004],
+      "force_N": [-400, 0, 0],
+      "moment_Nm": [0, 0, 0],
+      "units": {"time": "s", "point": "m", "force": "N", "moment": "N*m"}
+    },
+    {
+      "time_s": 2,
+      "body": "coupon",
+      "interface": "tip",
+      "frame": "world",
+      "point_m": [0.04, 0.005, 0.004],
+      "force_N": [400, 0, 0],
+      "moment_Nm": [0, 0, 0],
+      "units": {"time": "s", "point": "m", "force": "N", "moment": "N*m"}
+    },
+    {
+      "time_s": 3,
+      "body": "coupon",
+      "interface": "tip",
+      "frame": "world",
+      "point_m": [0.04, 0.005, 0.004],
+      "force_N": [-800, 0, 0],
+      "moment_Nm": [0, 0, 0],
+      "units": {"time": "s", "point": "m", "force": "N", "moment": "N*m"}
+    },
+    {
+      "time_s": 4,
+      "body": "coupon",
+      "interface": "tip",
+      "frame": "world",
+      "point_m": [0.04, 0.005, 0.004],
+      "force_N": [800, 0, 0],
+      "moment_Nm": [0, 0, 0],
+      "units": {"time": "s", "point": "m", "force": "N", "moment": "N*m"}
+    }
+  ],
+  "modes": 2,
+  "repeats": 1000,
+  "limits": {"displacement_mm": 0.0025, "stress_MPa": 12, "minimum_frequency_Hz": 1000, "relative_change": 0.2},
+  "watch_mm": [[0, 0, 0], [10, 10, 8]]
+}

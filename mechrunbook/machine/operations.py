@@ -110,7 +110,16 @@ def _multibody(args, mode):
     return solve(args)
 
 
+def _fem3d(args, mode):
+    from ..fem3d import solve
+    report = solve(args)
+    # Mesh and field files are available via the dedicated solve command.
+    report.pop("fields")
+    return report
+
+
 OPERATIONS = {
+    "fem3d": _fem3d,
     "multibody": _multibody,
     "spatial": _spatial,
     **REVIEWS,

@@ -51,6 +51,7 @@ def tools(*, registry=None):
             "verification": "verification tools -> radial bearing selection, shaft and post load transfer, combined shaft loads, fatigue, swept disks and axial stop clearance",
             "agent": "agent run INPUT --out NEW_DIR -> design, validate, revise and deliver a cantilever",
             "optimize": "optimize solve INPUT [--out NEW_DIR] -> engineering or course cantilever design search",
+            "fem3d": "fem3d tools -> mesh, solve, verify and compare 3D solid load histories, modes and fatigue",
             "fea": "fea solve INPUT [--out NEW_DIR] -> cantilever stress, deflection, modes and buckling",
             "sizing": "sizing select INPUT [--out NEW_DIR] -> motor, screw, bearing and reducer combinations",
             "sw": "sw tools -> instance and geometry search, automatic joint planning and repair, native mate readback, native face mates, planar linkage poses and previews, movable assembly planning, hand-drag checks, preparation, controlled execution and audit",

@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "revision": "hole-A",
+  "solver": "scipy_tet4",
+  "units": {"length": "mm", "force": "N", "stress": "MPa", "density": "kg/m3", "time": "s"},
+  "frame": "world",
+  "geometry": {
+    "kind": "holed_box",
+    "origin_mm": [0, 0, 0],
+    "size_mm": [40, 10, 8],
+    "hole_xy_mm": [20, 5],
+    "radius_mm": 2
+  },
+  "material": {
+    "id": "synthetic-A",
+    "E_MPa": 200000,
+    "nu": 0.29,
+    "density_kg_m3": 7800,
+    "elastic_MPa": 180,
+    "ultimate_MPa": 400,
+    "sn": [[1000, 100, 80], [100000, 10, 8], [10000000, 1, 0.8]]
+  },
+  "meshes": [
+    {"size_mm": 4, "refine": {"center_mm": [20, 5, 4], "radius_mm": 5, "size_mm": 2.0}},
+    {"size_mm": 3, "refine": {"center_mm": [20, 5, 4], "radius_mm": 5, "size_mm": 1.5}},
+    {"size_mm": 2.5, "refine": {"center_mm": [20, 5, 4], "radius_mm": 5, "size_mm": 1.25}}
+  ],
+  "supports": [{"patch": {"face": "x_min"}, "axes": "xyz"}],
+  "connections": [],
+  "interfaces": [{"body": "coupon", "interface": "tip", "patch": {"face": "x_max"}}],
+  "loads": [
+    {
+      "time_s": 0,
+      "body": "coupon",
+      "interface": "tip",
+      "frame": "world",
+      "point_m": [0.04, 0.005, 0.004],
+      "force_N": [800, 0, 0],
+      "moment_Nm": [0, 0, 0],
+      "units": {"time": "s", "point": "m", "force": "N", "moment": "N*m"}
+    }
+  ],
+  "modes": 0,
+  "repeats": null,
+  "limits": {"displacement_mm": 0.0025, "stress_MPa": 12, "minimum_frequency_Hz": null, "relative_change": 0.05},
+  "watch_mm": [[15, 0, 0], [25, 10, 8]]
+}

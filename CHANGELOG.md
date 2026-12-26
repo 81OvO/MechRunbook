@@ -2,6 +2,12 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.50.0 预发行版 / Pre-release · 三维实体分析 / 3D solid analysis
+
+新增 [fem3d](examples/fem3d/README.md)。从参数实体或 STEP 生成四面体，映射力与力矩，求解静力、弹性间隙接触和无载振型。逐单元核算变幅损伤，检查局部细化并复算设计修订。保留原有梁求解与结构复核命令。
+
+[fem3d](examples/fem3d/README.md) adds meshing, distributed wrench transfer, sparse solid statics, compliant gap contact, unloaded modes, variable-amplitude fatigue, refinement checks and revision replay. Existing beam and evidence tools remain available.
+
 ## 0.49.0 多刚体动力学与选型 / Multibody dynamics and drive sizing
 
 按空间运动请求重算反力与驱动力，比较电机和减速器的峰值、持续、保持、转速与惯量约束。逐帧输出受体、界面、参考点、力和力矩。

@@ -1,3 +1,3 @@
 """Local mechanism studies. No automatic discovery of executable extensions."""
 
-__version__ = "0.49.0"
+__version__ = "0.50.0"

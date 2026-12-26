@@ -1,0 +1,95 @@
+{
+  "mode": "domain",
+  "joints": [
+    {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "offset_mm": [
+        0,
+        0,
+        170
+      ],
+      "limits_deg": [
+        -150,
+        150
+      ]
+    },
+    {
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "offset_mm": [
+        80,
+        0,
+        0
+      ],
+      "limits_deg": [
+        -25,
+        35
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "id": "pedestal",
+      "center_mm": [
+        0,
+        0,
+        70
+      ],
+      "size_mm": [
+        30,
+        30,
+        136
+      ],
+      "kind": "box",
+      "frame": 0
+    },
+    {
+      "id": "rail",
+      "center_mm": [
+        35,
+        0,
+        0
+      ],
+      "size_mm": [
+        66,
+        12,
+        14
+      ],
+      "kind": "box",
+      "frame": 1
+    },
+    {
+      "id": "grip",
+      "center_mm": [
+        40,
+        0,
+        0
+      ],
+      "size_mm": [
+        18,
+        16,
+        14
+      ],
+      "kind": "box",
+      "frame": 2
+    }
+  ],
+  "stations": [],
+  "scope": [
+    "self",
+    "floor"
+  ],
+  "floor_mm": 0,
+  "states": [
+    "none"
+  ],
+  "clearance_mm": 0.1,
+  "budget": 8000
+}

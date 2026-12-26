@@ -1,0 +1,154 @@
+{
+  "mode": "path",
+  "joints": [
+    {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "offset_mm": [
+        0,
+        0,
+        170
+      ],
+      "limits_deg": [
+        -150,
+        150
+      ]
+    },
+    {
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "offset_mm": [
+        80,
+        0,
+        0
+      ],
+      "limits_deg": [
+        -25,
+        35
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "id": "pedestal",
+      "center_mm": [
+        0,
+        0,
+        70
+      ],
+      "size_mm": [
+        30,
+        30,
+        136
+      ],
+      "kind": "box",
+      "frame": 0
+    },
+    {
+      "id": "rail",
+      "center_mm": [
+        35,
+        0,
+        0
+      ],
+      "size_mm": [
+        66,
+        12,
+        14
+      ],
+      "kind": "box",
+      "frame": 1
+    },
+    {
+      "id": "grip",
+      "center_mm": [
+        40,
+        0,
+        0
+      ],
+      "size_mm": [
+        18,
+        16,
+        14
+      ],
+      "kind": "box",
+      "frame": 2
+    }
+  ],
+  "stations": [
+    {
+      "id": "stop",
+      "center_mm": [
+        90,
+        -80,
+        142
+      ],
+      "size_mm": [
+        12,
+        10,
+        12
+      ],
+      "kind": "box"
+    }
+  ],
+  "scope": [
+    "self",
+    "station",
+    "floor",
+    "payload"
+  ],
+  "payload": {
+    "held": {
+      "id": "carton",
+      "center_mm": [
+        40,
+        0,
+        -20
+      ],
+      "size_mm": [
+        20,
+        20,
+        24
+      ],
+      "kind": "box",
+      "frame": 2
+    },
+    "docks": {}
+  },
+  "states": [
+    "held"
+  ],
+  "seats": [
+    {
+      "pair": [
+        "grip",
+        "carton"
+      ],
+      "faces": [
+        "-z",
+        "+z"
+      ],
+      "state": "held"
+    }
+  ],
+  "path_deg": [
+    [
+      -90,
+      0
+    ],
+    [
+      90,
+      0
+    ]
+  ],
+  "bidirectional": true,
+  "clearance_mm": 0.1,
+  "budget": 8000,
+  "floor_mm": 0
+}

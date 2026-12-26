@@ -48,7 +48,7 @@ python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
 - **复核 G001。** 两侧均用 32 mm 曲柄和 80 mm 连杆。4 组进入 `technical_matches`，`selected` 为 G001。图中两条曲线对应左右曲柄，49 帧来自同一个合成算例。[计算方法和复算示例](examples/synthesis/README.md) · [制图源码](docs/demo/render.py)
 - **读懂退出码。** `screening_status = PASS` 只覆盖本次筛选。输入含假设，碰撞、动态载荷、强度、制造、安全和实物仍待核验。整体 `status = UNVERIFIED`，预期退出码为 `3`。未启动 CAD。
 
-在当前主分支根目录运行 `python -B docs/demo/render.py` 可重新生成两幅 SVG。预发行版 v0.45.0 的原始附件含求解器和算例，制图脚本随本次首页更新提供。
+在项目根目录运行 `python -B docs/demo/render.py` 可用包内的求解器、算例和制图脚本重新生成两幅 SVG。
 
 ## 继续试用
 
@@ -61,7 +61,9 @@ python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
 | 如何检验变形和间隙？ | [悬臂梁有限元](examples/fea/README.md) · [五杆动力学与干涉](#五杆动力学连续干涉与探杆有限元) |
 | 怎样把装配意图交给 CAD？ | [离线推断配合](#从运动目标推断配合) · [SOLIDWORKS](examples/sw/live/README.md) · [Adams](examples/adams/README.md) |
 
-**v0.45.0 预发行版** · 部分几何功能可选 OCP。原生集成另需授权软件和独立会话。SOLIDWORKS 曾在退出时异常，请先读[验证范围](#验证范围)。计算结果不构成制造或安全放行。
+用 [reopen](examples/reopen/README.md) 分开核验装配打开、异目录复开和宿主退出。用 [articulation](examples/articulation/README.md) 从空间位姿复核自由度与双向止挡。用 [sweep](examples/sweep/README.md) 检查关节角域、带件连续路径和装入顺序。用 [structural](examples/structural/README.md) 复算载荷、局部应力、疲劳与模态证据，追查改件后的过期结果。
+
+**v0.46.0 预发行版** · 部分几何功能可选 OCP。原生集成另需授权软件和独立会话。SOLIDWORKS 曾在退出时异常，请先读[验证范围](#验证范围)。计算结果不构成制造或安全放行。
 
 ## 看一份完整报告
 

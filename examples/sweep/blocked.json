@@ -1,0 +1,70 @@
+{
+  "mode": "install",
+  "parts": [
+    {
+      "id": "wall",
+      "center_mm": [
+        -60,
+        0,
+        0
+      ],
+      "size_mm": [
+        2,
+        80,
+        70
+      ],
+      "kind": "box"
+    },
+    {
+      "id": "guide",
+      "center_mm": [
+        0,
+        0,
+        0
+      ],
+      "size_mm": [
+        36,
+        20,
+        20
+      ],
+      "kind": "box"
+    },
+    {
+      "id": "cap",
+      "center_mm": [
+        0,
+        0,
+        18
+      ],
+      "size_mm": [
+        36,
+        30,
+        6
+      ],
+      "kind": "box"
+    }
+  ],
+  "installed": [
+    "wall"
+  ],
+  "steps": [
+    {
+      "group": [
+        "guide",
+        "cap"
+      ],
+      "offsets_mm": [
+        [
+          -120,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  ]
+}

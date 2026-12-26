@@ -2,6 +2,12 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.46.0 预发行版 / Pre-release · 空间装配与结构复核 / Spatial assemblies and structural review
+
+用 [reopen](examples/reopen/README.md) 分开核验装配打开、异目录复开和宿主退出。用 [articulation](examples/articulation/README.md) 从空间位姿复核自由度与双向止挡。用 [sweep](examples/sweep/README.md) 检查关节角域、带件连续路径和装入顺序。用 [structural](examples/structural/README.md) 复算载荷、局部应力、疲劳与模态证据，追查改件后的过期结果。 四组均为离线入口。原有采样和梁计算保留。未增加实机防撞、真人试拖或生产放行。
+
+Use [reopen](examples/reopen/README.md) for package, relocation and host exit checks, [articulation](examples/articulation/README.md) for spatial motion and bidirectional stops, [sweep](examples/sweep/README.md) for domains, loaded paths and installation order, and [structural](examples/structural/README.md) for loads, local stress, fatigue, modal evidence and stale revisions. These commands operate offline. Existing sampling and beam tools remain available. Live collision prevention, human drag tests and production release are outside scope.
+
 ## v0.45.0 预发行版 / Pre-release · 冻结记录与首答记分 / Frozen records and first-attempt scoring
 
 核对规则、工具与环境摘要，复查来源、取题顺序、首答证据、复验和缺答。分别列出外部新需求、公开历史题、代理替代及合成测试。记录一致不能证明独立性或实物性能。

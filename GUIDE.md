@@ -2,6 +2,23 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.46.0 空间装配与结构复核 / Spatial assemblies and structural review
+
+用 [reopen](examples/reopen/README.md) 分开核验装配打开、异目录复开和宿主退出。用 [articulation](examples/articulation/README.md) 从空间位姿复核自由度与双向止挡。用 [sweep](examples/sweep/README.md) 检查关节角域、带件连续路径和装入顺序。用 [structural](examples/structural/README.md) 复算载荷、局部应力、疲劳与模态证据，追查改件后的过期结果。
+
+Use [reopen](examples/reopen/README.md) for package, relocation and host exit checks, [articulation](examples/articulation/README.md) for spatial motion and bidirectional stops, [sweep](examples/sweep/README.md) for domains, loaded paths and installation order, and [structural](examples/structural/README.md) for loads, local stress, fatigue, modal evidence and stale revisions.
+
+~~~sh
+python -B -m mechrunbook reopen review examples/reopen/fixture.json
+python -B -m mechrunbook articulation review examples/articulation/indexer.json
+python -B -m mechrunbook sweep review examples/sweep/transfer.json
+python -B -m mechrunbook structural review examples/structural/press.json
+~~~
+
+各组均提供 tools、标准输入 -、按原始字节绑定的 --expect-sha256 HEX 与 Python review(data)。请求上限 64 MiB。退出码 0 仅限发现或给定范围通过，1 失败，2 输入或宿主错误，3 未验证。按同一模型版本分别收集证据。只在全部所需范围有证据时汇总，任何未决项和宿主错误都须保留。用原始材料核实摘要来源与覆盖面，换件、换工位或改载荷后重新计算相应项目。
+
+Each group exposes tools, stdin via -, raw-byte pins via --expect-sha256 HEX and a Python review(data) function. Input is limited to 64 MiB. Exit 0 means discovery or scoped pass, 1 failure, 2 invalid input or host error, 3 unverified. Gather evidence from one revision. Retain all unresolved scopes and host errors, verify coverage against the originals and recalculate affected checks after changes to parts, stations or loads.
+
 ## 0.45.0 冻结记录与首答记分 / Frozen records and first-attempt scoring
 
 核对规则、工具与环境摘要，复查来源、取题顺序、首答证据、复验和缺答。分别列出外部新需求、公开历史题、代理替代及合成测试。记录一致不能证明独立性或实物性能。

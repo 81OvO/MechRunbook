@@ -48,7 +48,7 @@ python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
 - **Inspect G001.** Both sides use a 32 mm crank and an 80 mm rod. Four designs appear in `technical_matches`. The solver returns G001 in `selected`. The plot tracks both cranks across 49 frames of this synthetic example. [Method and worked example](examples/synthesis/README.md) · [Figure source](docs/demo/render.py)
 - **Read the exit code.** `screening_status = PASS` covers the stated screen. Inputs include assumptions. Collision, dynamic loads, strength, manufacturing, safety and hardware remain unchecked. Expect overall `status = UNVERIFIED` and exit code `3`. No CAD session starts.
 
-Run `python -B docs/demo/render.py` from the current main branch to regenerate both SVGs. The original v0.45.0 pre-release archive includes the solver and input. The figure script ships with this README update.
+Run `python -B docs/demo/render.py` at the project root to regenerate both SVGs with the included solver, input and rendering script.
 
 ## Explore by task
 
@@ -61,7 +61,9 @@ Run `python -B docs/demo/render.py` from the current main branch to regenerate b
 | How can I check deflection and clearance? | [Beam FEA](examples/fea/README.md) · [Five-bar dynamics](#five-bar-dynamics-continuous-clearance-and-probe-fea) |
 | How do I translate motion goals into mates? | [Plan offline](#infer-mates-from-motion-targets) · [SOLIDWORKS](examples/sw/live/README.md) · [Adams](examples/adams/README.md) |
 
-**v0.45.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
+Use [reopen](examples/reopen/README.md) for package, relocation and host exit checks, [articulation](examples/articulation/README.md) for spatial motion and bidirectional stops, [sweep](examples/sweep/README.md) for domains, loaded paths and installation order, and [structural](examples/structural/README.md) for loads, local stress, fatigue, modal evidence and stale revisions.
+
+**v0.46.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
 
 ## Give an agent one question
 

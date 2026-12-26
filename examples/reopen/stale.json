@@ -1,0 +1,244 @@
+{
+  "revision": "R3",
+  "kind": "assembly",
+  "purpose": "geometry",
+  "entry": "fixture.SLDASM",
+  "files": {
+    "fixture.SLDASM": "3a4e55f89a450009cd1f63806879e42cd1e44a87e1bc80a05a6f7dbb40cfbcb1",
+    "base.SLDPRT": "ac97cc1fd040d22b2a884101d68c23b193f8f723de89e8d9b976a020921685fe",
+    "rotor.SLDPRT": "4c5f64bed8a03749be378147aebe54343acc96d840aa0057be894ad90d419b6f"
+  },
+  "fixed": {
+    "base.SLDPRT": true,
+    "rotor.SLDPRT": false
+  },
+  "poses": {
+    "base.SLDPRT": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "rotor.SLDPRT": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      20
+    ]
+  },
+  "bodies": {
+    "bed": {
+      "center_mm": [
+        0,
+        0,
+        5
+      ],
+      "faces": 6,
+      "volume_mm3": 8000
+    },
+    "plate": {
+      "center_mm": [
+        0,
+        0,
+        30
+      ],
+      "faces": 6,
+      "volume_mm3": 4000
+    }
+  },
+  "relocation": true,
+  "center_mm": 0.01,
+  "relative_volume": 0.0001,
+  "runs": [
+    {
+      "id": "0",
+      "revision": "R3",
+      "directory": "X:/line/draft",
+      "files": {
+        "fixture.SLDASM": "3a4e55f89a450009cd1f63806879e42cd1e44a87e1bc80a05a6f7dbb40cfbcb1",
+        "base.SLDPRT": "ac97cc1fd040d22b2a884101d68c23b193f8f723de89e8d9b976a020921685fe",
+        "rotor.SLDPRT": "4c5f64bed8a03749be378147aebe54343acc96d840aa0057be894ad90d419b6f"
+      },
+      "opens": [
+        {
+          "file": "fixture.SLDASM",
+          "error": 0,
+          "warning": 32
+        }
+      ],
+      "rebuilds": [
+        {
+          "ok": true,
+          "pending": 0
+        }
+      ],
+      "references": [
+        "X:/line/draft/base.SLDPRT",
+        "X:/line/draft/rotor.SLDPRT"
+      ],
+      "poses": {
+        "base.SLDPRT": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "rotor.SLDPRT": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          20
+        ]
+      },
+      "fixed": {
+        "base.SLDPRT": true,
+        "rotor.SLDPRT": false
+      },
+      "bodies": {
+        "bed": {
+          "center_mm": [
+            0,
+            0,
+            5
+          ],
+          "faces": 6,
+          "volume_mm3": 8000
+        },
+        "plate": {
+          "center_mm": [
+            0,
+            0,
+            30
+          ],
+          "faces": 6,
+          "volume_mm3": 4000
+        }
+      },
+      "host": {
+        "exit": 0,
+        "worker": 0,
+        "closed": true,
+        "events": []
+      }
+    },
+    {
+      "id": "1",
+      "revision": "R3",
+      "directory": "X:/check/moved",
+      "files": {
+        "fixture.SLDASM": "3a4e55f89a450009cd1f63806879e42cd1e44a87e1bc80a05a6f7dbb40cfbcb1",
+        "base.SLDPRT": "ac97cc1fd040d22b2a884101d68c23b193f8f723de89e8d9b976a020921685fe",
+        "rotor.SLDPRT": "4c5f64bed8a03749be378147aebe54343acc96d840aa0057be894ad90d419b6f"
+      },
+      "opens": [
+        {
+          "file": "fixture.SLDASM",
+          "error": 0,
+          "warning": 32
+        }
+      ],
+      "rebuilds": [
+        {
+          "ok": true,
+          "pending": 0
+        }
+      ],
+      "references": [
+        "X:/line/draft/base.SLDPRT",
+        "X:/check/moved/rotor.SLDPRT"
+      ],
+      "poses": {
+        "base.SLDPRT": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "rotor.SLDPRT": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          20
+        ]
+      },
+      "fixed": {
+        "base.SLDPRT": true,
+        "rotor.SLDPRT": false
+      },
+      "bodies": {
+        "bed": {
+          "center_mm": [
+            0,
+            0,
+            5
+          ],
+          "faces": 6,
+          "volume_mm3": 8000
+        },
+        "plate": {
+          "center_mm": [
+            0,
+            0,
+            30
+          ],
+          "faces": 6,
+          "volume_mm3": 4000
+        }
+      },
+      "host": {
+        "exit": 0,
+        "worker": 0,
+        "closed": true,
+        "events": []
+      }
+    }
+  ]
+}

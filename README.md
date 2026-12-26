@@ -56,6 +56,7 @@ python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
 
 | 想确认什么 | 从这里开始 |
 | --- | --- |
+| 各关节要多大驱动力，载荷怎样传到支承？ | [多刚体动力学与选型](examples/multibody/README.md) · `multibody solve INPUT`，需 NumPy |
 | 闭环机构能沿所选分支到达目标位姿吗？ | [空间机构运动学](examples/spatial/README.md) · `spatial solve INPUT`，需 NumPy |
 | 修改尺寸后，哪些检查必须重算？ | [诊断失败并修正设计](#诊断失败并联动修正设计) · [回转件尺寸链](#回转件审图与极限尺寸链) |
 | 电机和减速机能否满足同一工况？ | [六类目录件选型](#六类目录件联动选型) · [故障停机](#多轴工序与故障停机审查) |
@@ -64,7 +65,7 @@ python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
 
 用 [reopen](examples/reopen/README.md) 分开核验装配打开、异目录复开和宿主退出。用 [articulation](examples/articulation/README.md) 从空间位姿复核自由度与双向止挡。用 [sweep](examples/sweep/README.md) 检查关节角域、带件连续路径和装入顺序。用 [structural](examples/structural/README.md) 复算载荷、局部应力、疲劳与模态证据，追查改件后的过期结果。
 
-**v0.48.0 预发行版** · 部分几何功能可选 OCP。原生集成另需授权软件和独立会话。SOLIDWORKS 曾在退出时异常，请先读[验证范围](#验证范围)。计算结果不构成制造或安全放行。
+**v0.49.0 预发行版** · 部分几何功能可选 OCP。原生集成另需授权软件和独立会话。SOLIDWORKS 曾在退出时异常，请先读[验证范围](#验证范围)。计算结果不构成制造或安全放行。
 
 用[整机复核](examples/machine/integrated.md)把改动传到装配、图纸和四项复核。先看哪些结果失效，再看复算后的整机结论。
 

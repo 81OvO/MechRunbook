@@ -105,7 +105,13 @@ def _spatial(args, mode):
     return solve(args)
 
 
+def _multibody(args, mode):
+    from ..multibody import solve
+    return solve(args)
+
+
 OPERATIONS = {
+    "multibody": _multibody,
     "spatial": _spatial,
     **REVIEWS,
     "model": lambda a, m: model(a),

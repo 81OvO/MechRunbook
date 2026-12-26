@@ -2,6 +2,24 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.49.0 多刚体动力学与选型 / Multibody dynamics and drive sizing
+
+按空间运动请求重算反力与驱动力，比较电机和减速器的峰值、持续、保持、转速与惯量约束。逐帧输出受体、界面、参考点、力和力矩。
+
+Recompute motion, reactions and joint efforts. Screen motor and reducer combinations for peak, RMS, holding torque, speed and inertia. Export each interface load with its recipient, reference point, force and moment.
+
+[输入与判读 / Input and interpretation](examples/multibody/README.md) · `mechrunbook.multibody.solve(request)`
+
+~~~sh
+python -B -m mechrunbook multibody tools
+python -B -m mechrunbook multibody solve examples/multibody/good.json
+python -B -m mechrunbook multibody solve examples/multibody/bad.json
+~~~
+
+求解需要 NumPy。使用隔离的 MechRunbook.ps1 时，把 MECHRUNBOOK_NUMPY 设为受信任的 numpy 包父目录的绝对路径。命令可从标准输入读 `-`，可用 `--expect-sha256 HEX` 核对原始字节，最多 64 MiB。退出码 0 为工具发现或已求解，1 为判据失败，2 为输入或执行错误，3 为未验证。结果限于模型与采样点。
+
+Solving requires NumPy. For the isolated MechRunbook.ps1 launcher, set MECHRUNBOOK_NUMPY to the absolute path of the trusted folder containing the numpy package. Use `-` for stdin and `--expect-sha256 HEX` to check the raw request, up to 64 MiB. Exit codes are 0 for discovery or a solution, 1 for a failed criterion, 2 for input or execution errors and 3 for unverified results. Scope is limited to the sampled model.
+
 ## 0.48.0 空间机构运动学 / Spatial kinematics
 
 用串联关节树和闭环约束求空间位姿，跟踪轨迹分支、约束秩、冗余、奇异裕量与限位。局部求解失败须保留未确定性。

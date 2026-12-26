@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "units": {
+    "length": "m",
+    "angle": "rad",
+    "time": "s",
+    "mass": "kg",
+    "force": "N",
+    "moment": "N*m",
+    "inertia": "kg*m^2"
+  },
+  "motion": {
+    "schema": 1,
+    "units": {
+      "length": "m",
+      "angle": "rad",
+      "time": "s"
+    },
+    "joints": [
+      {
+        "id": "x",
+        "type": "P",
+        "parent": "world",
+        "child": "drive",
+        "origin_m": [0, 0, 0],
+        "axis": [1, 0, 0],
+        "limits": [0, 0.8]
+      },
+      {
+        "id": "z",
+        "type": "P",
+        "parent": "world",
+        "child": "lift",
+        "origin_m": [0, 0, 0],
+        "axis": [0, 0, 1],
+        "limits": [0.4, 1.1]
+      }
+    ],
+    "frames": [
+      {
+        "time_s": 0,
+        "given": {
+          "x": 0.3
+        }
+      },
+      {
+        "time_s": 0.5,
+        "given": {
+          "x": 0.45
+        }
+      },
+      {
+        "time_s": 1,
+        "given": {
+          "x": 0.6
+        }
+      }
+    ],
+    "constraints": [
+      {
+        "id": "tie",
+        "type": "distance",
+        "length_m": 1,
+        "a": {
+          "body": "drive",
+          "point_m": [0, 0, 0]
+        },
+        "b": {
+          "body": "lift",
+          "point_m": [0, 0, 0]
+        }
+      }
+    ]
+  },
+  "gravity_m_s2": [0, 0, -9.81],
+  "bodies": {
+    "drive": {
+      "mass_kg": 2,
+      "com_m": [0, 0, 0],
+      "inertia_kg_m2": [
+        [0.02, 0, 0],
+        [0, 0.02, 0],
+        [0, 0, 0.02]
+      ]
+    },
+    "lift": {
+      "mass_kg": 3,
+      "com_m": [0, 0, 0],
+      "inertia_kg_m2": [
+        [0.03, 0, 0],
+        [0, 0.03, 0],
+        [0, 0, 0.03]
+      ]
+    }
+  },
+  "external": [],
+  "axes": {
+    "x": {
+      "coulomb": 0,
+      "viscous": 0,
+      "candidates": [
+        {
+          "id": "ball-15",
+          "ratio": 1.5,
+          "efficiency": 0.89,
+          "motor_inertia_kg_m2": 8e-05,
+          "gear_input_inertia_kg_m2": 2e-05,
+          "motor": {
+            "continuous_Nm": 0.8,
+            "peak_Nm": 2,
+            "hold_Nm": 1.1,
+            "max_rad_s": 195,
+            "max_inertia_ratio": 4
+          },
+          "reducer": {
+            "continuous_Nm": 1.5,
+            "peak_Nm": 3,
+            "hold_Nm": 2,
+            "max_rad_s": 130
+          },
+          "screw_inertia_kg_m2": 1e-05,
+          "lead_m_per_rev": 0.02,
+          "screw_efficiency": 0.92
+        }
+      ]
+    },
+    "z": {
+      "coulomb": 0,
+      "viscous": 0,
+      "candidates": []
+    }
+  }
+}

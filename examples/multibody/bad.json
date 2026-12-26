@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "units": {
+    "length": "m",
+    "angle": "rad",
+    "time": "s",
+    "mass": "kg",
+    "force": "N",
+    "moment": "N*m",
+    "inertia": "kg*m^2"
+  },
+  "motion": {
+    "schema": 1,
+    "units": {
+      "length": "m",
+      "angle": "rad",
+      "time": "s"
+    },
+    "joints": [
+      {
+        "id": "tilt",
+        "type": "R",
+        "parent": "world",
+        "child": "deck",
+        "origin_m": [0, 0, 0.6],
+        "axis": [0, 1, 0],
+        "limits": [-0.6, 0.6]
+      },
+      {
+        "id": "feed",
+        "type": "P",
+        "parent": "deck",
+        "child": "shuttle",
+        "origin_m": [0.22, 0.03, 0.02],
+        "axis": [1, 0, 0],
+        "limits": [0, 0.12]
+      },
+      {
+        "id": "clamp",
+        "type": "fixed",
+        "parent": "shuttle",
+        "child": "grip",
+        "origin_m": [0.09, 0.02, -0.03]
+      }
+    ],
+    "frames": [
+      {
+        "time_s": 0.0,
+        "given": {
+          "tilt": 0,
+          "feed": 0
+        }
+      },
+      {
+        "time_s": 0.25,
+        "given": {
+          "tilt": 0.12,
+          "feed": 0.05
+        }
+      },
+      {
+        "time_s": 0.5,
+        "given": {
+          "tilt": 0.24,
+          "feed": 0.08
+        }
+      },
+      {
+        "time_s": 0.75,
+        "given": {
+          "tilt": 0.24,
+          "feed": 0.05
+        }
+      },
+      {
+        "time_s": 1.0,
+        "given": {
+          "tilt": 0.12,
+          "feed": 0
+        }
+      }
+    ]
+  },
+  "gravity_m_s2": [0, 0, -9.81],
+  "bodies": {
+    "deck": {
+      "mass_kg": 5,
+      "com_m": [0.1, 0.01, 0.02],
+      "inertia_kg_m2": [
+        [0.02, 0, 0],
+        [0, 0.08, 0],
+        [0, 0, 0.08]
+      ]
+    },
+    "shuttle": {
+      "mass_kg": 2,
+      "com_m": [0.045, 0.02, 0.01],
+      "inertia_kg_m2": [
+        [0.004, 0, 0],
+        [0, 0.01, 0],
+        [0, 0, 0.01]
+      ]
+    },
+    "grip": {
+      "mass_kg": 0.8,
+      "com_m": [0.03, 0.02, -0.02],
+      "inertia_kg_m2": [
+        [0.001, 0, 0],
+        [0, 0.002, 0],
+        [0, 0, 0.002]
+      ]
+    }
+  },
+  "external": [
+    {
+      "id": "process",
+      "body": "grip",
+      "point_body_m": [0.04, 0.08, -0.02],
+      "frame": "world",
+      "force_N": [
+        [3, -2, -8],
+        [3, -2, -14],
+        [5, -4, -1800],
+        [3, -2, -14],
+        [3, -2, -8]
+      ],
+      "moment_Nm": [0, 0, 0]
+    },
+    {
+      "id": "tool",
+      "body": "grip",
+      "point_body_m": [0, 0, 0],
+      "frame": "body",
+      "force_N": [0, 0, 0],
+      "moment_Nm": [0, 0.75, 0.1]
+    }
+  ],
+  "axes": {
+    "tilt": {
+      "coulomb": 0.4,
+      "viscous": 0.1,
+      "candidates": [
+        {
+          "id": "light-6",
+          "ratio": 6,
+          "efficiency": 0.89,
+          "motor_inertia_kg_m2": 0.00012,
+          "gear_input_inertia_kg_m2": 2e-05,
+          "motor": {
+            "continuous_Nm": 0.4,
+            "peak_Nm": 0.7,
+            "hold_Nm": 0.5,
+            "max_rad_s": 100,
+            "max_inertia_ratio": 10
+          },
+          "reducer": {
+            "continuous_Nm": 7,
+            "peak_Nm": 12,
+            "hold_Nm": 8,
+            "max_rad_s": 12
+          }
+        },
+        {
+          "id": "heavy-24",
+          "ratio": 24,
+          "efficiency": 0.89,
+          "motor_inertia_kg_m2": 0.0003,
+          "gear_input_inertia_kg_m2": 2e-05,
+          "motor": {
+            "continuous_Nm": 2,
+            "peak_Nm": 5,
+            "hold_Nm": 3,
+            "max_rad_s": 100,
+            "max_inertia_ratio": 10
+          },
+          "reducer": {
+            "continuous_Nm": 40,
+            "peak_Nm": 65,
+            "hold_Nm": 55,
+            "max_rad_s": 12
+          }
+        }
+      ]
+    },
+    "feed": {
+      "coulomb": 5,
+      "viscous": 2.5,
+      "candidates": [
+        {
+          "id": "ball-15",
+          "ratio": 1.5,
+          "efficiency": 0.89,
+          "motor_inertia_kg_m2": 8e-05,
+          "gear_input_inertia_kg_m2": 2e-05,
+          "motor": {
+            "continuous_Nm": 0.8,
+            "peak_Nm": 2,
+            "hold_Nm": 1.1,
+            "max_rad_s": 195,
+            "max_inertia_ratio": 4
+          },
+          "reducer": {
+            "continuous_Nm": 1.5,
+            "peak_Nm": 3,
+            "hold_Nm": 2,
+            "max_rad_s": 130
+          },
+          "screw_inertia_kg_m2": 1e-05,
+          "lead_m_per_rev": 0.02,
+          "screw_efficiency": 0.92
+        }
+      ]
+    }
+  }
+}

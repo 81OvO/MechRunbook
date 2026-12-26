@@ -7,6 +7,7 @@ from . import __version__
 
 GROUPS = {
     "spatial": "solve spatial joint trajectories, closure constraints and pose targets",
+    "multibody": "compute inverse dynamics, interface loads and drive margins",
 }
 
 _LIMIT = 64 * 1024 * 1024
@@ -51,6 +52,8 @@ def dispatch(args):
     try:
         if args.tool == "spatial":
             from .spatial import solve
+        elif args.tool == "multibody":
+            from .multibody import solve
         else:
             raise ValueError("unknown solver")
         result = solve(obj)

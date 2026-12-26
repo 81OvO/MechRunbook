@@ -2,6 +2,20 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## 0.49.0 多刚体动力学与选型 / Multibody dynamics and drive sizing
+
+按空间运动请求重算反力与驱动力，比较电机和减速器的峰值、持续、保持、转速与惯量约束。逐帧输出受体、界面、参考点、力和力矩。
+
+Recompute motion, reactions and joint efforts. Screen motor and reducer combinations for peak, RMS, holding torque, speed and inertia. Export each interface load with its recipient, reference point, force and moment.
+
+[输入与判读 / Input and interpretation](examples/multibody/README.md) · `mechrunbook.multibody.solve(request)`
+
+~~~sh
+python -B -m mechrunbook multibody tools
+python -B -m mechrunbook multibody solve examples/multibody/good.json
+python -B -m mechrunbook multibody solve examples/multibody/bad.json
+~~~
+
 ## 0.48.0 空间机构运动学 / Spatial kinematics
 
 用串联关节树和闭环约束求空间位姿，跟踪轨迹分支、约束秩、冗余、奇异裕量与限位。局部求解失败须保留未确定性。

@@ -2,6 +2,12 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.57.0 受载装配及图纸联改 / Linked fixture study
+
+先用 [bridge build](examples/bridge/README.md) 复算桥板厚度、环高和上止点，保留原行程失败项。用 [pressline](examples/pressline/README.md) 比较工装与送料坐标、导柱、进出和回程、分流与停机。使用 bridge transfer 传递同版工位压力，随后用 [bolster](examples/bolster/README.md) 分别看位移、孔边应力、模态与连接拉力。数值解不证明普通支承可抗拉。[原生设计](examples/sw/bridge/README.md) 专属受控，输出另审，未经授权不得运行。
+
+Start from the edited plate dimensions. Check travel, supports, feed direction and fault loads before generating a solid study. Keep the original limits and digest. Inspect the section, native associations, transfer force and interface tensions. A software result does not qualify the hardware or the CAD host.
+
 ## 0.56.0 整机分度、检测分流和停机核查 / Indexed stations, inspection and stop checks
 
 用 [cell](examples/cell/README.md) 复算并发工位、占用冲突和逐件流转。检查力与位置窗口、逐件分流、在制品隔离、停机估算、排空换型和复位。计数节点须与各批件数对账。安全回路和制动能力需另行实证。

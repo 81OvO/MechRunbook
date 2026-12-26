@@ -56,6 +56,9 @@ Run `python -B docs/demo/render.py` at the project root to regenerate both SVGs 
 
 | Engineering question | Start here |
 | --- | --- |
+| Does a plate edit agree with the drawing, stroke and loading? | [Bridge study](examples/bridge/README.md) · [Controlled native issue](examples/sw/bridge/README.md) |
+| Will the gripper clear both posts and stop in time? | [Transfer and testing](examples/pressline/README.md) · pressline run INPUT |
+| Does the joint need tensile restraint? | [Three-body finite elements](examples/bolster/README.md) · bolster solve INPUT |
 | How do station timing, quarantine and routing interact? | [cell](examples/cell/README.md) · cell run INPUT --out NEW |
 | Which substitutions fit and what does the quote cover? | [supply](examples/supply/README.md) · supply review INPUT |
 | Can tools and gauges reach the work? Is there service access? | [process](examples/process/README.md) · process review INPUT --out NEW |
@@ -72,7 +75,7 @@ Run `python -B docs/demo/render.py` at the project root to regenerate both SVGs 
 
 Use [reopen](examples/reopen/README.md) for package, relocation and host exit checks, [articulation](examples/articulation/README.md) for spatial motion and bidirectional stops, [sweep](examples/sweep/README.md) for domains, loaded paths and installation order, and [structural](examples/structural/README.md) for loads, local stress, fatigue, modal evidence and stale revisions.
 
-**v0.56.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
+**v0.57.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
 
 Use [integrated reviews](examples/machine/integrated.md) to see how an edit affects the assembly, drawings and four evidence checks. Inspect invalidated results and replay the revised design.
 

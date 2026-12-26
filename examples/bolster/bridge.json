@@ -1,0 +1,16 @@
+{
+  "schema": 1, "revision": "demo-center-offset", "frame": "world",
+  "units": {"length":"mm","force":"N","stress":"MPa","density":"kg/m3","time":"s"},
+  "geometry": {
+    "length_mm": 118, "width_mm": 68, "thickness_mm": 18, "hole_diameter_mm": 14,
+    "support_length_mm": 15, "support_height_mm": 22
+  },
+  "materials": {
+    "plate": {"E_MPa":70000, "nu":0.32, "density_kg_m3":2700, "elastic_MPa":160},
+    "support": {"E_MPa":195000, "nu":0.29, "density_kg_m3":7900, "elastic_MPa":220}
+  },
+  "base": "clamped", "joint": {"kind":"tied"},
+  "load": {"inner_diameter_mm":30, "outer_diameter_mm":46, "down_N":800, "center_of_pressure_mm":[2,-1]},
+  "levels": [2,3,4],
+  "limits": {"displacement_mm":0.02, "hole_stress_MPa":50, "minimum_frequency_Hz":500, "relative_change":0.20}
+}

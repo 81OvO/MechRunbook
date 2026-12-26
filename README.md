@@ -56,6 +56,9 @@ python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
 
 | 想确认什么 | 从这里开始 |
 | --- | --- |
+| 改板厚后，图纸、行程和传给结构的载荷是否一致？ | [桥板联改](examples/bridge/README.md) · [受控原生设计](examples/sw/bridge/README.md) |
+| 送料会撞导柱吗，异常升压如何处理？ | [检测与分流](examples/pressline/README.md) · pressline run INPUT |
+| 支座界面会被拉开吗，网格加密后结果如何？ | [三体有限元](examples/bolster/README.md) · bolster solve INPUT |
 | 多工位节拍能否兑现，异常时如何追溯在制品？ | [同步分度与分流](examples/cell/README.md) · cell run INPUT --out NEW |
 | 候选能否替换，有效报价覆盖了哪些成本？ | [目录件替代与到厂价](examples/supply/README.md) · supply review INPUT |
 | 刀具与量具够得着吗，检修和装拆有无障碍？ | [制造工序和检修通道](examples/process/README.md) · process review INPUT --out NEW |
@@ -72,7 +75,7 @@ python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
 
 用 [reopen](examples/reopen/README.md) 分开核验装配打开、异目录复开和宿主退出。用 [articulation](examples/articulation/README.md) 从空间位姿复核自由度与双向止挡。用 [sweep](examples/sweep/README.md) 检查关节角域、带件连续路径和装入顺序。用 [structural](examples/structural/README.md) 复算载荷、局部应力、疲劳与模态证据，追查改件后的过期结果。
 
-**v0.56.0 预发行版** · 部分几何功能可选 OCP。原生集成另需授权软件和独立会话。SOLIDWORKS 曾在退出时异常，请先读[验证范围](#验证范围)。计算结果不构成制造或安全放行。
+**v0.57.0 预发行版** · 部分几何功能可选 OCP。原生集成另需授权软件和独立会话。SOLIDWORKS 曾在退出时异常，请先读[验证范围](#验证范围)。计算结果不构成制造或安全放行。
 
 用[整机复核](examples/machine/integrated.md)把改动传到装配、图纸和四项复核。先看哪些结果失效，再看复算后的整机结论。
 

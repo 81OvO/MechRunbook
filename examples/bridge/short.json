@@ -1,0 +1,40 @@
+{
+  "model": {
+    "schema": 1,
+    "revision": "Pilot-B",
+    "length_mm": 148,
+    "width_mm": 76,
+    "initial_mm": 10,
+    "gauge_mm": 16,
+    "hole_mm": 16,
+    "foot_width_mm": 18,
+    "foot_height_mm": 32,
+    "ring_od_mm": 54,
+    "ring_id_mm": 32,
+    "ring_height_mm": 25,
+    "ram_od_mm": 44,
+    "ram_height_mm": 55,
+    "stroke_mm": 24,
+    "cap_mm": 10,
+    "post_depth_mm": 24,
+    "sleeve_od_mm": 54,
+    "sleeve_clearance_mm": 0.2,
+    "sleeve_length_mm": 44
+  },
+  "checks": {
+    "minimum_reserve_mm": 3.5,
+    "proposed_travel_mm": 25,
+    "thickness_tol_mm": 0.05,
+    "ring_height_tol_mm": 0.1,
+    "assembly_tol_mm": 0.15,
+    "ram_diameter_tol_mm": 0.02,
+    "guide_diameter_tol_mm": 0.03,
+    "radial_runout_mm": 0.035,
+    "minimum_engagement_mm": 12,
+    "flatness_mm": 0.03,
+    "parallelism_mm": 0.04,
+    "roughness_um": 1.6,
+    "hole_tol_mm": 0.1,
+    "steel_kg_m3": 7850
+  }
+}

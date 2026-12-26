@@ -1,0 +1,30 @@
+{
+  "materials": {
+    "plate": {
+      "E_MPa": 205000,
+      "nu": 0.3,
+      "density_kg_m3": 7850,
+      "elastic_MPa": 215
+    },
+    "support": {
+      "E_MPa": 205000,
+      "nu": 0.3,
+      "density_kg_m3": 7850,
+      "elastic_MPa": 215
+    }
+  },
+  "joint": {
+    "kind": "tied"
+  },
+  "levels": [
+    2,
+    3,
+    4
+  ],
+  "limits": {
+    "displacement_mm": 0.02,
+    "hole_stress_MPa": 50,
+    "minimum_frequency_Hz": 500,
+    "relative_change": 0.2
+  }
+}

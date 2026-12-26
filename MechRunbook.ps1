@@ -47,7 +47,7 @@ try {
         }
         $bootstrap = "import os,sys;sys.path.append(os.environ['MECHRUNBOOK_NUMPY']);" + $bootstrap
     }
-    if ($cliArgs.Count -and $cliArgs[0] -cin @('fem3d','machine','design') -and $env:MECHRUNBOOK_FEM3D) {
+    if ($cliArgs.Count -and $cliArgs[0] -cin @('fem3d','machine','design','bolster') -and $env:MECHRUNBOOK_FEM3D) {
         $bootstrap = "import os,sys;ds=os.environ['MECHRUNBOOK_FEM3D'].split(os.pathsep);sys.path.extend(ds) if all(os.path.isabs(d) and os.path.isdir(d) for d in ds) else sys.exit('Use absolute MECHRUNBOOK_FEM3D directories');" + $bootstrap
     }
     if ($pipeInput) {

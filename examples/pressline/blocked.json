@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "revision": "BenchQ",
+  "units": {
+    "length": "mm",
+    "force": "N",
+    "pressure": "MPa",
+    "time": "s",
+    "mass": "kg",
+    "energy": "J"
+  },
+  "source_sha256": null,
+  "requirements": {
+    "force_N": 1100,
+    "offset_mm": [
+      3,
+      -2
+    ],
+    "period_s": 6.2,
+    "hold_s": 0.5,
+    "reserve_mm": 4,
+    "clearance_mm": 1.5,
+    "max_stop_s": 0.3,
+    "max_release_s": 0.5,
+    "accept_N": [
+      1040,
+      1160
+    ],
+    "trip_N": 1220,
+    "max_residual_J": 0.08
+  },
+  "geometry": {
+    "feed_axis": "X",
+    "guide_mm": [16, 24, 100],
+    "bridge_mm": [
+      136,
+      72,
+      16
+    ],
+    "bore_mm": 16,
+    "support_mm": [
+      18,
+      68,
+      32
+    ],
+    "spacing_mm": 116,
+    "ring_mm": [
+      28,
+      46,
+      24
+    ],
+    "ram_mm": [
+      38,
+      48
+    ],
+    "home_mm": 96,
+    "stroke_mm": 24,
+    "pitch_mm": 180,
+    "lane_mm": 70,
+    "opening_mm": 5,
+    "jaw_mm": [
+      28,
+      10,
+      14
+    ],
+    "jaw_bottom_mm": 3,
+    "deck_z_mm": 48,
+    "deck_width_mm": 220,
+    "deck_overhang_mm": 44,
+    "obstacles": [
+      {
+        "id": "Keeper",
+        "center_mm": [
+          85,
+          132,
+          80
+        ],
+        "size_mm": [
+          16,
+          16,
+          160
+        ]
+      },
+      {
+        "id": "Probe",
+        "center_mm": [
+          -95,
+          0,
+          58
+        ],
+        "size_mm": [
+          10,
+          10,
+          10
+        ]
+      }
+    ]
+  },
+  "drives": {
+    "x": {
+      "speed_mm_s": 390,
+      "accel_mm_s2": 2100,
+      "brake_mm_s2": 2700,
+      "travel_mm": 380
+    },
+    "y": {
+      "speed_mm_s": 300,
+      "accel_mm_s2": 1600,
+      "brake_mm_s2": 2100,
+      "travel_mm": 150
+    },
+    "jaw": {
+      "speed_mm_s": 65,
+      "accel_mm_s2": 1000,
+      "brake_mm_s2": 1200,
+      "travel_mm": 8
+    },
+    "z": {
+      "speed_mm_s": 80,
+      "accel_mm_s2": 800,
+      "brake_mm_s2": 1000
+    }
+  },
+  "capacity": {
+    "ram_N": 1600,
+    "frame_N": 1550,
+    "guide_Nmm": 8200,
+    "left_N": 120,
+    "right_N": 850,
+    "contact_MPa": 8,
+    "foot_MPa": 4,
+    "density_kg_m3": 7800,
+    "jaw_N": 48,
+    "jaw_limit_N": 75,
+    "grip_mu": 0.3,
+    "slide_mu": 0.2,
+    "carriage_N": 70
+  },
+  "plan": {
+    "feed_s": 0.13,
+    "locate_s": 0.14,
+    "hold_s": 0.55,
+    "inspect_s": 0.12,
+    "reset_s": 0.1,
+    "load_N_s": 4200,
+    "unload_N_s": 5200,
+    "permits": {
+      "guard_closed": true,
+      "seated": true,
+      "force_zero": true,
+      "ram_home": true,
+      "outlet_clear": true
+    }
+  },
+  "faults": {
+    "delay_s": 0.012,
+    "trip_rise_N_s": 4500,
+    "triggers": {
+      "infeed": 0.42,
+      "approach": 0.94,
+      "outfeed": 0.48,
+      "divert": 0.4,
+      "return_x": 0.6
+    }
+  },
+  "service": {
+    "front_mm": 200,
+    "reach_mm": 190,
+    "tool_mm": [
+      10,
+      200,
+      10
+    ],
+    "energy_J": 10,
+    "drain_W": 6,
+    "isolate_s": 0.4,
+    "measure_s": 2.5,
+    "access_s": 3,
+    "reset_s": 26,
+    "measured_J": 0.04,
+    "isolated": true,
+    "restrained": true,
+    "empty": true,
+    "manual_reset": true
+  },
+  "parts": [
+    {
+      "id": "A1",
+      "hold_N": 1108,
+      "uncertainty_N": 8,
+      "lane": "OK"
+    },
+    {
+      "id": "A2",
+      "hold_N": 960,
+      "uncertainty_N": 8,
+      "lane": "NG"
+    },
+    {
+      "id": "A3",
+      "hold_N": 1180,
+      "uncertainty_N": 8,
+      "lane": "NG"
+    }
+  ]
+}

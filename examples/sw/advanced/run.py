@@ -49,9 +49,10 @@ change = runpy.run_path(str(HERE.parent / "retrofit/change_set.py"))
 five = runpy.run_path(str(HERE.parent / "fivebar/package.py"))
 forms = runpy.run_path(str(HERE.parent / "forms/package.py"))
 rotary = runpy.run_path(str(HERE.parent / "rotary/package.py"))
+bridge = runpy.run_path(str(HERE.parent / "bridge/package.py"))
 SIMULATION = ("simulation-probe", "simulation-solve")
 FIXTURES = ("manufacture",) + SIMULATION
-AXIS_MODES = FIXTURES + rotary["MODES"] + forms["MODES"] + five["OPERATIONS"] + change["MODES"] + ("position", "position-check", "probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
+AXIS_MODES = FIXTURES + bridge["MODES"] + rotary["MODES"] + forms["MODES"] + five["OPERATIONS"] + change["MODES"] + ("position", "position-check", "probe", "build", "variant", "verify", "draw", "update", "inspect-drawings")
 
 
 def sealed_package(a, args):
@@ -156,6 +157,8 @@ def stage_pair(parents, folder, hashes):
 
 
 def axis_args(a, parents=None):
+    if a.axis in bridge["MODES"]:
+        return bridge["approval"](a)
     if a.axis in rotary["MODES"]:
         return rotary["approval"](a)
     if a.axis in FIXTURES:
@@ -253,6 +256,8 @@ def run(a):
     project = forms if a.axis in forms["MODES"] else five if a.axis in five["OPERATIONS"] else change
     if a.axis in rotary["MODES"]:
         project = rotary
+    if a.axis in bridge["MODES"]:
+        project = bridge
     tool = a.tool.resolve(strict=True)
     out = a.out.absolute()
     need(tool.name.lower() == "examplelab.exe" and not out.exists(), "fresh output and local example build required")
@@ -354,7 +359,9 @@ def run(a):
         required = {"MR-240-01.SLDPRT", "MR-240-02.SLDPRT", "MR-240-00.SLDASM"}
         required.update("MR-240-" + item + ext for item in ("00", "01") for ext in (".SLDDRW", ".pdf"))
         need(evidence["sha256"].keys() == required, "incomplete manufacturing example")
-    if a.axis in rotary["MODES"]:
+    if a.axis in bridge["MODES"]:
+        bridge["check_output"](out, evidence, source_hashes)
+    elif a.axis in rotary["MODES"]:
         rotary["check_output"](out, a.axis, evidence, source_hashes)
         rotary["check_function"](out, a.axis, evidence)
     elif a.axis in forms["MODES"]:

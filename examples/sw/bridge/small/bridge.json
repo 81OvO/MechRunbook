@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "revision": "Bench-C",
+  "length_mm": 142,
+  "width_mm": 72,
+  "initial_mm": 9,
+  "gauge_mm": 15,
+  "hole_mm": 16,
+  "foot_width_mm": 18,
+  "foot_height_mm": 32,
+  "ring_od_mm": 52,
+  "ring_id_mm": 34,
+  "ring_height_mm": 24,
+  "ram_od_mm": 43,
+  "ram_height_mm": 55,
+  "stroke_mm": 25,
+  "cap_mm": 9,
+  "post_depth_mm": 22,
+  "sleeve_od_mm": 54,
+  "sleeve_clearance_mm": 0.18,
+  "sleeve_length_mm": 42
+}

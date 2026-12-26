@@ -2,6 +2,14 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.57.0 预发行版 / Pre-release · 承压工装、联改和传载 / Fixture revisions and load transfer
+
+- [bridge](examples/bridge/README.md) 从孔板尺寸生成剖面、质量和余量。与[原生实验](examples/sw/bridge/README.md)分开复核。新增板厚方程、导架与限距、关联视图及明细的受控作业。离线检查不启动 CAD，不证明本机操作、异机重开或制造条件。
+- [pressline](examples/pressline/README.md) 按夹持、移送、施力、分流和停机阶段检查连续路径与工位接口。传载保留版次、几何与偏心。
+- [bolster](examples/bolster/README.md) 求解带孔桥板和两支座的三维静力、界面力及前两阶模态。检查网格变化，双向连接不能代表无拉力接触。
+- Generate a plate section and BOM, review a pinned native observation set, and transfer screened station loads. The optional supervised example adds a guided assembly, a driven thickness and associated drawings. Host results and field readiness require separate evidence.
+- Check both routing paths and stopping branches. Solve three connected solids under annular pressure, compare interface assumptions and track mesh convergence. Limits are explicit in the linked examples.
+
 ## v0.56.0 预发行版 / Pre-release · 整机分度、检测分流和停机核查 / Indexed stations, inspection and stop checks
 
 用 [cell](examples/cell/README.md) 复算并发工位、占用冲突和逐件流转。检查力与位置窗口、逐件分流、在制品隔离、停机估算、排空换型和复位。计数节点须与各批件数对账。安全回路和制动能力需另行实证。

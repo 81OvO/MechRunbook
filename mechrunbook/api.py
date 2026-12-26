@@ -46,6 +46,7 @@ def tools(*, registry=None):
             "solid": "solid tools -> parametric B-rep modeling, STEP exchange and verification",
             "sheets": "sheets tools -> assembly bill, sections, detail views and geometric controls",
             "process": "process tools -> manufacturing, inspection, stack-up and service checks on actual solids",
+            "cell": "cell tools -> trace lots, quality gates, shared reservations, stop containment and changeovers",
             "drawing": "drawing tools -> projected views and dimensions for solid review",
             "knowledge": "knowledge tools -> source records, unit checks, citations, machine binding and experience",
             "machine": "machine tools -> assembly graphs, structural, articulation, sweep_review and reopen, revision replay",

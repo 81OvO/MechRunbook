@@ -1,0 +1,577 @@
+{
+  "batches": [
+    {
+      "id": "A",
+      "parts": [
+        {
+          "id": "W1",
+          "readings": {
+            "form": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0.5,
+                5,
+                300
+              ],
+              [
+                1,
+                10,
+                100
+              ]
+            ],
+            "height": 0
+          }
+        },
+        {
+          "id": "W2",
+          "readings": {
+            "form": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0.5,
+                5,
+                150
+              ],
+              [
+                1,
+                10,
+                100
+              ]
+            ],
+            "height": 0
+          }
+        },
+        {
+          "id": "W3",
+          "readings": {
+            "form": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0.5,
+                5,
+                300
+              ],
+              [
+                1,
+                10,
+                100
+              ]
+            ],
+            "height": 0.2
+          }
+        },
+        {
+          "id": "W4",
+          "readings": {
+            "form": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0.5,
+                5,
+                300
+              ],
+              [
+                1,
+                10,
+                100
+              ]
+            ],
+            "height": 0
+          }
+        }
+      ],
+      "recipe": "Small"
+    },
+    {
+      "id": "B",
+      "parts": [
+        {
+          "id": "X1",
+          "readings": {
+            "form": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0.5,
+                5,
+                300
+              ],
+              [
+                1,
+                10,
+                100
+              ]
+            ],
+            "height": 0
+          }
+        }
+      ],
+      "recipe": "Large"
+    }
+  ],
+  "pending": [
+    "Validate stopping response, actual transport and gauge uncertainty."
+  ],
+  "plan": {
+    "changeovers": {
+      "B": [
+        {
+          "at_s": 1.1,
+          "energy": "air",
+          "op": "isolate"
+        },
+        {
+          "at_s": 1.2,
+          "energy": "air",
+          "op": "drain"
+        },
+        {
+          "at_s": 1.8,
+          "energy": "air",
+          "measured_J": 0.1,
+          "op": "verify"
+        },
+        {
+          "at_s": 2,
+          "op": "open_guard"
+        },
+        {
+          "at_s": 2,
+          "op": "service"
+        },
+        {
+          "at_s": 2.02,
+          "location": "die",
+          "op": "fit",
+          "part": "Wide"
+        },
+        {
+          "at_s": 2.05,
+          "location": "die",
+          "op": "check",
+          "tool": {
+            "offset_mm": 0,
+            "part": "Wide",
+            "uncertainty_mm": 0.01
+          }
+        },
+        {
+          "at_s": 2.1,
+          "op": "leave"
+        },
+        {
+          "at_s": 2.2,
+          "op": "close_guard"
+        },
+        {
+          "at_s": 2.3,
+          "energy": "air",
+          "op": "restore"
+        },
+        {
+          "at_s": 2.4,
+          "op": "clear"
+        },
+        {
+          "at_s": 2.5,
+          "manual": true,
+          "op": "reset"
+        }
+      ]
+    },
+    "containment": {
+      "button": {
+        "batch": "A",
+        "pitch": 3,
+        "quarantine": [
+          "W2"
+        ]
+      }
+    },
+    "cycle": {
+      "axes": {
+        "slide": {
+          "air_NL_min": 10,
+          "delay_s": 0.02,
+          "end_mm": 0,
+          "home_mm": 0,
+          "max_load_N": 400,
+          "max_mm": 12,
+          "max_speed_mm_s": 15,
+          "min_mm": 0,
+          "power_W": 500,
+          "stop_s": 0.1
+        }
+      },
+      "basis": "assumed",
+      "energies": {
+        "air": {
+          "drain_W": 20,
+          "initial_J": 10,
+          "limit_J": 0.2
+        }
+      },
+      "events": [
+        {
+          "at_s": 0,
+          "op": "start"
+        },
+        {
+          "after": [],
+          "air_NL_min": 0,
+          "at_s": 0,
+          "duration_s": 0.5,
+          "id": "advance",
+          "op": "process",
+          "power_W": 50,
+          "requires": {
+            "guard": true
+          },
+          "zones": [
+            "advance"
+          ]
+        },
+        {
+          "after": [
+            "advance"
+          ],
+          "air_NL_min": 0,
+          "at_s": 0.5,
+          "duration_s": 1,
+          "id": "load",
+          "op": "process",
+          "power_W": 50,
+          "requires": {
+            "guard": true
+          },
+          "zones": [
+            "load"
+          ]
+        },
+        {
+          "after": [
+            "advance"
+          ],
+          "at_s": 0.5,
+          "axis": "slide",
+          "id": "form",
+          "load_N": 400,
+          "op": "move",
+          "requires": {
+            "guard": true,
+            "seat": true
+          },
+          "speed_mm_s": 10,
+          "target_mm": 10,
+          "zones": [
+            "tool"
+          ]
+        },
+        {
+          "after": [
+            "advance"
+          ],
+          "air_NL_min": 0,
+          "at_s": 0.5,
+          "duration_s": 1.5,
+          "id": "divert",
+          "op": "process",
+          "power_W": 50,
+          "requires": {
+            "guard": true
+          },
+          "zones": [
+            "divert"
+          ]
+        },
+        {
+          "after": [
+            "form"
+          ],
+          "at_s": 1.5,
+          "axis": "slide",
+          "id": "return",
+          "load_N": 400,
+          "op": "move",
+          "requires": {
+            "guard": true,
+            "seat": true
+          },
+          "speed_mm_s": 10,
+          "target_mm": 0,
+          "zones": [
+            "tool"
+          ]
+        },
+        {
+          "after": [
+            "return"
+          ],
+          "air_NL_min": 0,
+          "at_s": 2.5,
+          "duration_s": 0.5,
+          "id": "height",
+          "op": "process",
+          "power_W": 50,
+          "requires": {
+            "guard": true
+          },
+          "zones": [
+            "height"
+          ]
+        },
+        {
+          "after": [
+            "load",
+            "divert",
+            "height"
+          ],
+          "air_NL_min": 0,
+          "at_s": 3,
+          "duration_s": 0.2,
+          "id": "ack",
+          "op": "process",
+          "power_W": 50,
+          "requires": {
+            "guard": true
+          },
+          "zones": [
+            "ack"
+          ]
+        },
+        {
+          "at_s": 3.2,
+          "op": "end"
+        }
+      ],
+      "faults": [
+        {
+          "actions": [
+            {
+              "at_s": 1.1,
+              "energy": "air",
+              "op": "isolate"
+            },
+            {
+              "at_s": 1.2,
+              "energy": "air",
+              "op": "drain"
+            },
+            {
+              "at_s": 1.8,
+              "energy": "air",
+              "measured_J": 0.1,
+              "op": "verify"
+            },
+            {
+              "at_s": 2,
+              "op": "open_guard"
+            },
+            {
+              "at_s": 2,
+              "op": "service"
+            },
+            {
+              "at_s": 2.1,
+              "op": "leave"
+            },
+            {
+              "at_s": 2.2,
+              "op": "close_guard"
+            },
+            {
+              "at_s": 2.3,
+              "energy": "air",
+              "op": "restore"
+            },
+            {
+              "at_s": 2.4,
+              "op": "clear"
+            },
+            {
+              "at_s": 2.5,
+              "manual": true,
+              "op": "reset"
+            }
+          ],
+          "at_s": 0.9,
+          "id": "button",
+          "kind": "estop"
+        }
+      ],
+      "limits": {
+        "cycle_s": 3.4,
+        "max_air_NL_min": 100,
+        "max_power_W": 1000,
+        "max_stop_s": 0.15
+      },
+      "schema": 1,
+      "sensors": {
+        "guard": true,
+        "seat": true
+      },
+      "source": "Synthetic parallel bushing line with two fixture options."
+    },
+    "routes": {
+      "W1": "OK",
+      "W2": "OK",
+      "W3": "NG",
+      "W4": "OK",
+      "X1": "OK"
+    },
+    "tooling": {
+      "die": {
+        "offset_mm": 0,
+        "part": "Narrow",
+        "uncertainty_mm": 0.01
+      }
+    }
+  },
+  "requirements": {
+    "barrier": [
+      "ack"
+    ],
+    "drills": {
+      "button": {
+        "job": "form",
+        "kind": "estop"
+      }
+    },
+    "index": [
+      "advance"
+    ],
+    "interlocks": {
+      "form": {
+        "seat": true
+      },
+      "return": {
+        "seat": true
+      }
+    },
+    "lanes": {
+      "NG": {
+        "capacity": 1,
+        "hold_s": 3.2
+      },
+      "OK": {
+        "capacity": 1,
+        "hold_s": 3.2
+      }
+    },
+    "permits": {
+      "guard": true
+    },
+    "recipes": {
+      "Large": {
+        "channels": {
+          "form": {
+            "force_uncertainty_N": 2,
+            "high_mm": 10.1,
+            "low_mm": 9.9,
+            "max_force_N": 400,
+            "max_gap_s": 0.5,
+            "min_peak_N": 200,
+            "type": "press",
+            "uncertainty_mm": 0.01
+          },
+          "height": {
+            "high_mm": 0.1,
+            "low_mm": -0.1,
+            "type": "measure",
+            "uncertainty_mm": 0.01
+          }
+        },
+        "tools": {
+          "die": {
+            "offset_mm": 0,
+            "part": "Wide",
+            "tolerance_mm": 0.05
+          }
+        }
+      },
+      "Small": {
+        "channels": {
+          "form": {
+            "force_uncertainty_N": 2,
+            "high_mm": 10.1,
+            "low_mm": 9.9,
+            "max_force_N": 400,
+            "max_gap_s": 0.5,
+            "min_peak_N": 200,
+            "type": "press",
+            "uncertainty_mm": 0.01
+          },
+          "height": {
+            "high_mm": 0.1,
+            "low_mm": -0.1,
+            "type": "measure",
+            "uncertainty_mm": 0.01
+          }
+        },
+        "tools": {
+          "die": {
+            "offset_mm": 0,
+            "part": "Narrow",
+            "tolerance_mm": 0.05
+          }
+        }
+      }
+    },
+    "resources": {
+      "nest": {
+        "capacity": 1,
+        "holds": [
+          {
+            "first": "form",
+            "last": "height",
+            "tail_s": 0.1
+          }
+        ]
+      }
+    },
+    "stations": [
+      {
+        "id": "Entry",
+        "jobs": [
+          "load"
+        ]
+      },
+      {
+        "id": "Nest",
+        "jobs": [
+          "form",
+          "return",
+          "height"
+        ]
+      },
+      {
+        "id": "Output",
+        "jobs": [
+          "divert"
+        ]
+      }
+    ],
+    "takt_s": 3.4
+  },
+  "revision": "A",
+  "schema": 1
+}

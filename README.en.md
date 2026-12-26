@@ -56,6 +56,7 @@ Run `python -B docs/demo/render.py` at the project root to regenerate both SVGs 
 
 | Engineering question | Start here |
 | --- | --- |
+| How do station timing, quarantine and routing interact? | [cell](examples/cell/README.md) · cell run INPUT --out NEW |
 | Which substitutions fit and what does the quote cover? | [supply](examples/supply/README.md) · supply review INPUT |
 | Can tools and gauges reach the work? Is there service access? | [process](examples/process/README.md) · process review INPUT --out NEW |
 | Are sections and dimensions tied to the same geometry? | [sheets](examples/sheets/README.md) · sheets build INPUT --out NEW |
@@ -71,7 +72,7 @@ Run `python -B docs/demo/render.py` at the project root to regenerate both SVGs 
 
 Use [reopen](examples/reopen/README.md) for package, relocation and host exit checks, [articulation](examples/articulation/README.md) for spatial motion and bidirectional stops, [sweep](examples/sweep/README.md) for domains, loaded paths and installation order, and [structural](examples/structural/README.md) for loads, local stress, fatigue, modal evidence and stale revisions.
 
-**v0.55.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
+**v0.56.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
 
 Use [integrated reviews](examples/machine/integrated.md) to see how an edit affects the assembly, drawings and four evidence checks. Inspect invalidated results and replay the revised design.
 

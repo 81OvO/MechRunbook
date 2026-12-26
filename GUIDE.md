@@ -2,6 +2,12 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.56.0 整机分度、检测分流和停机核查 / Indexed stations, inspection and stop checks
+
+用 [cell](examples/cell/README.md) 复算并发工位、占用冲突和逐件流转。检查力与位置窗口、逐件分流、在制品隔离、停机估算、排空换型和复位。计数节点须与各批件数对账。安全回路和制动能力需另行实证。
+
+Use [cell](examples/cell/README.md) to recompute concurrent operations and track each item. Audit resource conflicts, measurement windows, routing, stop estimates, quarantine and changeovers. Reconcile item counts with each lot. Actual stopping and protective functions require separate validation.
+
 ## 0.55.0 目录件、替代与到厂成本 / Components, substitutions and delivered cost
 
 以 [supply](examples/supply/README.md) 追溯型号、版本、条件和报价。在符合技术约束的方案中比较接口、交期和有效到厂成本，分别标明过期、缺项和不兼容。课设模式排除价格。

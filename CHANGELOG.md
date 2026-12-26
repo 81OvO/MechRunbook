@@ -2,6 +2,12 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.56.0 预发行版 / Pre-release · 整机分度、检测分流和停机核查 / Indexed stations, inspection and stop checks
+
+用 [cell](examples/cell/README.md) 复算并发工位、占用冲突和逐件流转。检查力与位置窗口、逐件分流、在制品隔离、停机估算、排空换型和复位。计数节点须与各批件数对账。安全回路和制动能力需另行实证。
+
+Use [cell](examples/cell/README.md) to recompute concurrent operations and track each item. Audit resource conflicts, measurement windows, routing, stop estimates, quarantine and changeovers. Reconcile item counts with each lot. Actual stopping and protective functions require separate validation.
+
 ## v0.55.0 预发行版 / Pre-release · 目录件、替代与到厂成本 / Components, substitutions and delivered cost
 
 以 [supply](examples/supply/README.md) 追溯型号、版本、条件和报价。在符合技术约束的方案中比较接口、交期和有效到厂成本，分别标明过期、缺项和不兼容。课设模式排除价格。

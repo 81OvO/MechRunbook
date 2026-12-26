@@ -1,0 +1,947 @@
+{
+  "schema": 1,
+  "mode": "engineering",
+  "scope": "Synthetic wash fixture R2, dry bench, one steady duty point",
+  "as_of": "2025-03-12",
+  "source": "brief",
+  "builds": 3,
+  "gates": {
+    "manufacturing": {
+      "status": "PASS",
+      "source": "brief"
+    },
+    "safety": {
+      "status": "PASS",
+      "source": "brief"
+    }
+  },
+  "sources": {
+    "brief": {
+      "basis": "assumed",
+      "maker": "Example workshop",
+      "title": "Fictional brief and gates",
+      "version": "R2",
+      "page": "p. 1",
+      "scope": "Synthetic wash fixture R2, dry bench, one steady duty point",
+      "conditions": "Training values. Dry bench at 20 C only.",
+      "origin": "Synthetic exercise",
+      "accessed": "2025-03-12",
+      "valid_from": "2025-03-01",
+      "valid_until": "2025-03-31"
+    },
+    "products": {
+      "basis": "assumed",
+      "maker": "Example works",
+      "title": "Fictional product and process sheets",
+      "version": "R2",
+      "page": "p. 1",
+      "scope": "Synthetic wash fixture R2, dry bench, one steady duty point",
+      "conditions": "Training values. Dry bench at 20 C only.",
+      "origin": "Synthetic exercise",
+      "accessed": "2025-03-12",
+      "valid_from": "2025-03-01",
+      "valid_until": "2025-03-31"
+    }
+  },
+  "lines": [
+    {
+      "id": "motor",
+      "kind": "drive",
+      "qty": 1,
+      "spares": 0,
+      "loss_bps": 0,
+      "interfaces": {
+        "mount": "F48"
+      },
+      "duty": {
+        "torque_Nm": 0.2,
+        "speed_rpm": 550,
+        "voltage_V": 24,
+        "derate": 0.9
+      },
+      "choices": [
+        "D1",
+        "D2",
+        "D3"
+      ]
+    },
+    {
+      "id": "head",
+      "kind": "transmission",
+      "qty": 1,
+      "spares": 0,
+      "loss_bps": 0,
+      "interfaces": {
+        "output": "P16",
+        "mount": "B90"
+      },
+      "duty": {
+        "torque_Nm": 4,
+        "speed_rpm": 65,
+        "ratio": 10,
+        "derate": 0.85
+      },
+      "choices": [
+        "G1",
+        "G2"
+      ]
+    },
+    {
+      "id": "journal",
+      "kind": "support",
+      "qty": 2,
+      "spares": 0,
+      "loss_bps": 0,
+      "interfaces": {
+        "mount": "H36"
+      },
+      "duty": {
+        "radial_N": 250,
+        "speed_rpm": 65,
+        "life_h": 7000,
+        "static_factor": 1.6,
+        "derate": 0.9
+      },
+      "choices": [
+        "B1"
+      ]
+    },
+    {
+      "id": "index",
+      "kind": "pneumatic",
+      "qty": 1,
+      "spares": 0,
+      "loss_bps": 0,
+      "interfaces": {
+        "mount": "M25",
+        "port": "pneumatic-hose"
+      },
+      "duty": {
+        "pressure_MPa": 0.55,
+        "stroke_mm": 50,
+        "extend_N": 300,
+        "retract_N": 250,
+        "speed_mm_s": 45,
+        "efficiency": 0.8
+      },
+      "choices": [
+        "A1"
+      ]
+    },
+    {
+      "id": "clamp",
+      "kind": "hydraulic",
+      "qty": 1,
+      "spares": 0,
+      "loss_bps": 0,
+      "interfaces": {
+        "mount": "M32",
+        "port": "hydraulic-hose"
+      },
+      "duty": {
+        "pressure_MPa": 5.5,
+        "stroke_mm": 50,
+        "extend_N": 1700,
+        "retract_N": 1200,
+        "speed_mm_s": 45,
+        "efficiency": 0.8
+      },
+      "choices": [
+        "H1"
+      ]
+    },
+    {
+      "id": "bolts",
+      "kind": "fastener",
+      "qty": 4,
+      "spares": 1,
+      "loss_bps": 500,
+      "interfaces": {
+        "thread": "Trial-6",
+        "grade": "Demo-8"
+      },
+      "duty": {
+        "grip_mm": 12,
+        "engagement_min_mm": 7,
+        "engagement_max_mm": 10,
+        "tension_N": 1400,
+        "safety": 2
+      },
+      "choices": [
+        "F1"
+      ]
+    },
+    {
+      "id": "cover",
+      "kind": "fastener",
+      "qty": 2,
+      "spares": 0,
+      "loss_bps": 0,
+      "interfaces": {
+        "thread": "Trial-6",
+        "grade": "Demo-8"
+      },
+      "duty": {
+        "grip_mm": 12,
+        "engagement_min_mm": 7,
+        "engagement_max_mm": 10,
+        "tension_N": 1400,
+        "safety": 2
+      },
+      "choices": [
+        "F1"
+      ]
+    },
+    {
+      "id": "stock",
+      "kind": "material",
+      "qty": 1,
+      "spares": 0,
+      "loss_bps": 1000,
+      "interfaces": {
+        "form": "plate"
+      },
+      "duty": {
+        "thickness_mm": 8,
+        "length_mm": 130,
+        "width_mm": 75,
+        "stress_MPa": 90,
+        "safety": 1.5
+      },
+      "choices": [
+        "S1"
+      ]
+    },
+    {
+      "id": "finish",
+      "kind": "process",
+      "qty": 1,
+      "spares": 0,
+      "loss_bps": 0,
+      "interfaces": {
+        "operation": "grind"
+      },
+      "duty": {
+        "length_mm": 130,
+        "width_mm": 75,
+        "depth_mm": 8,
+        "tolerance_mm": 0.02
+      },
+      "choices": [
+        "M1"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "left": [
+        "head",
+        "output"
+      ],
+      "right": [
+        "journal",
+        "shaft"
+      ]
+    },
+    {
+      "left": [
+        "stock",
+        "grade"
+      ],
+      "right": [
+        "finish",
+        "material"
+      ]
+    }
+  ],
+  "trains": [
+    {
+      "drive": "motor",
+      "transmission": "head"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "D1",
+      "kind": "drive",
+      "maker": "Example works",
+      "model": "Demo-D1",
+      "complexity": 1,
+      "source": "products",
+      "interfaces": {
+        "mount": "F48",
+        "shaft": "K8"
+      },
+      "ratings": {
+        "torque": {
+          "value": 0.85,
+          "unit": "N.m"
+        },
+        "speed": {
+          "value": 800,
+          "unit": "rpm"
+        },
+        "voltage": {
+          "value": 24,
+          "unit": "V"
+        }
+      }
+    },
+    {
+      "id": "D2",
+      "kind": "drive",
+      "maker": "Example works",
+      "model": "Demo-D2",
+      "complexity": 3,
+      "source": "products",
+      "interfaces": {
+        "mount": "F48",
+        "shaft": "K9"
+      },
+      "ratings": {
+        "torque": {
+          "value": 0.85,
+          "unit": "N.m"
+        },
+        "speed": {
+          "value": 800,
+          "unit": "rpm"
+        },
+        "voltage": {
+          "value": 24,
+          "unit": "V"
+        }
+      }
+    },
+    {
+      "id": "D3",
+      "kind": "drive",
+      "maker": "Example works",
+      "model": "Demo-D3",
+      "complexity": 1,
+      "source": "products",
+      "interfaces": {
+        "mount": "F48",
+        "shaft": "K8"
+      },
+      "ratings": {
+        "torque": {
+          "value": 0.3,
+          "unit": "N.m"
+        },
+        "speed": {
+          "value": 800,
+          "unit": "rpm"
+        },
+        "voltage": {
+          "value": 24,
+          "unit": "V"
+        }
+      }
+    },
+    {
+      "id": "G1",
+      "kind": "transmission",
+      "maker": "Example works",
+      "model": "Demo-G1",
+      "complexity": 2,
+      "source": "products",
+      "interfaces": {
+        "input": "K8",
+        "output": "P16",
+        "mount": "B90"
+      },
+      "ratings": {
+        "torque": {
+          "value": 6,
+          "unit": "N.m"
+        },
+        "speed": {
+          "value": 70,
+          "unit": "rpm"
+        },
+        "ratio": {
+          "value": 10,
+          "unit": "1"
+        },
+        "efficiency": {
+          "value": 80,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "id": "G2",
+      "kind": "transmission",
+      "maker": "Example works",
+      "model": "Demo-G2",
+      "complexity": 4,
+      "source": "products",
+      "interfaces": {
+        "input": "K9",
+        "output": "P16",
+        "mount": "B90"
+      },
+      "ratings": {
+        "torque": {
+          "value": 6,
+          "unit": "N.m"
+        },
+        "speed": {
+          "value": 70,
+          "unit": "rpm"
+        },
+        "ratio": {
+          "value": 10,
+          "unit": "1"
+        },
+        "efficiency": {
+          "value": 80,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "id": "B1",
+      "kind": "support",
+      "maker": "Example works",
+      "model": "Demo-B1",
+      "complexity": 1,
+      "source": "products",
+      "interfaces": {
+        "mount": "H36",
+        "shaft": "P16"
+      },
+      "ratings": {
+        "dynamic": {
+          "value": 2.1,
+          "unit": "kN"
+        },
+        "static": {
+          "value": 950,
+          "unit": "N"
+        },
+        "speed": {
+          "value": 2700,
+          "unit": "rpm"
+        }
+      }
+    },
+    {
+      "id": "A1",
+      "kind": "pneumatic",
+      "maker": "Example works",
+      "model": "Demo-A1",
+      "complexity": 2,
+      "source": "products",
+      "interfaces": {
+        "mount": "M25",
+        "port": "pneumatic-hose"
+      },
+      "ratings": {
+        "bore": {
+          "value": 32,
+          "unit": "mm"
+        },
+        "rod": {
+          "value": 12,
+          "unit": "mm"
+        },
+        "stroke": {
+          "value": 50,
+          "unit": "mm"
+        },
+        "pressure_min": {
+          "value": 0.15,
+          "unit": "MPa"
+        },
+        "pressure_max": {
+          "value": 6.6000000000000005,
+          "unit": "bar"
+        },
+        "speed_min": {
+          "value": 5,
+          "unit": "mm/s"
+        },
+        "speed_max": {
+          "value": 160,
+          "unit": "mm/s"
+        },
+        "force_max": {
+          "value": 360.0,
+          "unit": "N"
+        }
+      }
+    },
+    {
+      "id": "H1",
+      "kind": "hydraulic",
+      "maker": "Example works",
+      "model": "Demo-H1",
+      "complexity": 2,
+      "source": "products",
+      "interfaces": {
+        "mount": "M32",
+        "port": "hydraulic-hose"
+      },
+      "ratings": {
+        "bore": {
+          "value": 25,
+          "unit": "mm"
+        },
+        "rod": {
+          "value": 12,
+          "unit": "mm"
+        },
+        "stroke": {
+          "value": 50,
+          "unit": "mm"
+        },
+        "pressure_min": {
+          "value": 0.15,
+          "unit": "MPa"
+        },
+        "pressure_max": {
+          "value": 66.0,
+          "unit": "bar"
+        },
+        "speed_min": {
+          "value": 5,
+          "unit": "mm/s"
+        },
+        "speed_max": {
+          "value": 160,
+          "unit": "mm/s"
+        },
+        "force_max": {
+          "value": 2040.0,
+          "unit": "N"
+        }
+      }
+    },
+    {
+      "id": "F1",
+      "kind": "fastener",
+      "maker": "Example works",
+      "model": "Demo-F1",
+      "complexity": 1,
+      "source": "products",
+      "interfaces": {
+        "thread": "Trial-6",
+        "grade": "Demo-8"
+      },
+      "ratings": {
+        "length": {
+          "value": 20,
+          "unit": "mm"
+        },
+        "area": {
+          "value": 20,
+          "unit": "mm2"
+        },
+        "proof": {
+          "value": 350,
+          "unit": "MPa"
+        }
+      }
+    },
+    {
+      "id": "S1",
+      "kind": "material",
+      "maker": "Example works",
+      "model": "Demo-S1",
+      "complexity": 1,
+      "source": "products",
+      "interfaces": {
+        "grade": "Trial-A",
+        "form": "plate"
+      },
+      "ratings": {
+        "thickness": {
+          "value": 8,
+          "unit": "mm"
+        },
+        "length": {
+          "value": 140,
+          "unit": "mm"
+        },
+        "width": {
+          "value": 80,
+          "unit": "mm"
+        },
+        "yield_min": {
+          "value": 180,
+          "unit": "MPa"
+        }
+      }
+    },
+    {
+      "id": "M1",
+      "kind": "process",
+      "maker": "Example works",
+      "model": "Demo-M1",
+      "complexity": 2,
+      "source": "products",
+      "interfaces": {
+        "material": "Trial-A",
+        "operation": "grind"
+      },
+      "ratings": {
+        "length": {
+          "value": 180,
+          "unit": "mm"
+        },
+        "width": {
+          "value": 100,
+          "unit": "mm"
+        },
+        "depth": {
+          "value": 14,
+          "unit": "mm"
+        },
+        "error_max": {
+          "value": 0.015,
+          "unit": "mm"
+        }
+      }
+    }
+  ],
+  "prices": {
+    "currency": "EUR",
+    "destination": "Demo depot",
+    "need_by": "2025-03-24",
+    "sources": {
+      "offers": {
+        "basis": "assumed",
+        "maker": "Example dealer",
+        "title": "Fictional all-units price breaks",
+        "version": "R2",
+        "page": "p. 1",
+        "scope": "Synthetic wash fixture R2, dry bench, one steady duty point",
+        "conditions": "Training values. Dry bench at 20 C only.",
+        "origin": "Synthetic exercise",
+        "accessed": "2025-03-12",
+        "valid_from": "2025-03-01",
+        "valid_until": "2025-03-31"
+      }
+    },
+    "quotes": [
+      {
+        "id": "QD1",
+        "sku": "D1",
+        "supplier": "Example dealer",
+        "source": "offers",
+        "specification_sha256": "4962403c0c07249b580c885456c283f520ead62700d4a8fc41fbc2c02f965999",
+        "currency": "EUR",
+        "destination": "Demo depot",
+        "issued": "2025-03-10",
+        "valid_until": "2025-03-15",
+        "available": 90,
+        "lead_days": 7,
+        "minimum": 1,
+        "pack": 1,
+        "max_extra": 0,
+        "tiers": [
+          {
+            "from_qty": 1,
+            "unit_minor": 3400
+          }
+        ],
+        "freight_minor": 115,
+        "setup_minor": 0,
+        "duty_bps": 250,
+        "tax_bps": 500
+      },
+      {
+        "id": "QD2",
+        "sku": "D2",
+        "supplier": "Example dealer",
+        "source": "offers",
+        "specification_sha256": "34be713f469179e51c2bea2c5eda0d8d6b51f0ab095de10c1d4397495fbf521e",
+        "currency": "EUR",
+        "destination": "Demo depot",
+        "issued": "2025-03-10",
+        "valid_until": "2025-03-15",
+        "available": 90,
+        "lead_days": 7,
+        "minimum": 1,
+        "pack": 1,
+        "max_extra": 0,
+        "tiers": [
+          {
+            "from_qty": 1,
+            "unit_minor": 2550
+          }
+        ],
+        "freight_minor": 115,
+        "setup_minor": 0,
+        "duty_bps": 250,
+        "tax_bps": 500
+      },
+      {
+        "id": "QD3",
+        "sku": "D3",
+        "supplier": "Example dealer",
+        "source": "offers",
+        "specification_sha256": "e605172ea3cf6746d502a927488cc681f482ebd71fc321b4fd2d0d7deae18070",
+        "currency": "EUR",
+        "destination": "Demo depot",
+        "issued": "2025-03-10",
+        "valid_until": "2025-03-15",
+        "available": 90,
+        "lead_days": 7,
+        "minimum": 1,
+        "pack": 1,
+        "max_extra": 0,
+        "tiers": [
+          {
+            "from_qty": 1,
+            "unit_minor": 20
+          }
+        ],
+        "freight_minor": 115,
+        "setup_minor": 0,
+        "duty_bps": 250,
+        "tax_bps": 500
+      },
+      {
+        "id": "QG1",
+        "sku": "G1",
+        "supplier": "Example dealer",
+        "source": "offers",
+        "specification_sha256": "d050eb41ff736a9106da01e6372d3f152ba82bf446c4c0e86db3e60f27f17b2d",
+        "currency": "EUR",
+        "destination": "Demo depot",
+        "issued": "2025-03-10",
+        "valid_until": "2025-03-15",
+        "available": 90,
+        "lead_days": 7,
+        "minimum": 1,
+        "pack": 1,
+        "max_extra": 0,
+        "tiers": [
+          {
+            "from_qty": 1,
+            "unit_minor": 5600
+          }
+        ],
+        "freight_minor": 115,
+        "setup_minor": 0,
+        "duty_bps": 250,
+        "tax_bps": 500
+      },
+      {
+        "id": "QG2",
+        "sku": "G2",
+        "supplier": "Example dealer",
+        "source": "offers",
+        "specification_sha256": "8e780071fee848574ae7237fd2454335fa6d670ac76d27da5b7325edd8ab7740",
+        "currency": "EUR",
+        "destination": "Demo depot",
+        "issued": "2025-03-10",
+        "valid_until": "2025-03-15",
+        "available": 90,
+        "lead_days": 7,
+        "minimum": 1,
+        "pack": 1,
+        "max_extra": 0,
+        "tiers": [
+          {
+            "from_qty": 1,
+            "unit_minor": 3500
+          }
+        ],
+        "freight_minor": 115,
+        "setup_minor": 0,
+        "duty_bps": 250,
+        "tax_bps": 500
+      },
+      {
+        "id": "QB1",
+        "sku": "B1",
+        "supplier": "Example dealer",
+        "source": "offers",
+        "specification_sha256": "d3325d39d71ab11281f84213b9d11339cda8f6c62e3b93ddda2ffeb1f40c1ed2",
+        "currency": "EUR",
+        "destination": "Demo depot",
+        "issued": "2025-03-10",
+        "valid_until": "2025-03-15",
+        "available": 90,
+        "lead_days": 7,
+        "minimum": 1,
+        "pack": 1,
+        "max_extra": 0,
+        "tiers": [
+          {
+            "from_qty": 1,
+            "unit_minor": 1200
+          }
+        ],
+        "freight_minor": 115,
+        "setup_minor": 0,
+        "duty_bps": 250,
+        "tax_bps": 500
+      },
+      {
+        "id": "QA1",
+        "sku": "A1",
+        "supplier": "Example dealer",
+        "source": "offers",
+        "specification_sha256": "1c5ee77961c491f4c22eb67319de59f5c4db778c6104256e2357d927b02f5c64",
+        "currency": "EUR",
+        "destination": "Demo depot",
+        "issued": "2025-03-10",
+        "valid_until": "2025-03-15",
+        "available": 90,
+        "lead_days": 7,
+        "minimum": 1,
+        "pack": 1,
+        "max_extra": 0,
+        "tiers": [
+          {
+            "from_qty": 1,
+            "unit_minor": 2500
+          }
+        ],
+        "freight_minor": 115,
+        "setup_minor": 0,
+        "duty_bps": 250,
+        "tax_bps": 500
+      },
+      {
+        "id": "QH1",
+        "sku": "H1",
+        "supplier": "Example dealer",
+        "source": "offers",
+        "specification_sha256": "375359a6a2602e4d1599d424d49ba87d63658b51d9ea0a2850e97680c955fd33",
+        "currency": "EUR",
+        "destination": "Demo depot",
+        "issued": "2025-03-10",
+        "valid_until": "2025-03-15",
+        "available": 90,
+        "lead_days": 7,
+        "minimum": 1,
+        "pack": 1,
+        "max_extra": 0,
+        "tiers": [
+          {
+            "from_qty": 1,
+            "unit_minor": 5200
+          }
+        ],
+        "freight_minor": 115,
+        "setup_minor": 0,
+        "duty_bps": 250,
+        "tax_bps": 500
+      },
+      {
+        "id": "QF1",
+        "sku": "F1",
+        "supplier": "Example dealer",
+        "source": "offers",
+        "specification_sha256": "9b6adf13489b075afbb94a905c047476005ffb94d54803c9ffc52793f0666510",
+        "currency": "EUR",
+        "destination": "Demo depot",
+        "issued": "2025-03-10",
+        "valid_until": "2025-03-15",
+        "available": 90,
+        "lead_days": 7,
+        "minimum": 8,
+        "pack": 4,
+        "max_extra": 4,
+        "tiers": [
+          {
+            "from_qty": 1,
+            "unit_minor": 90
+          },
+          {
+            "from_qty": 24,
+            "unit_minor": 65
+          }
+        ],
+        "freight_minor": 115,
+        "setup_minor": 0,
+        "duty_bps": 250,
+        "tax_bps": 500
+      },
+      {
+        "id": "QS1",
+        "sku": "S1",
+        "supplier": "Example dealer",
+        "source": "offers",
+        "specification_sha256": "d179a334f4fc860f19176ee111ccbf438b671f89a773fbf832e1646558a466ce",
+        "currency": "EUR",
+        "destination": "Demo depot",
+        "issued": "2025-03-10",
+        "valid_until": "2025-03-15",
+        "available": 90,
+        "lead_days": 11,
+        "minimum": 1,
+        "pack": 1,
+        "max_extra": 0,
+        "tiers": [
+          {
+            "from_qty": 1,
+            "unit_minor": 1400
+          }
+        ],
+        "freight_minor": 115,
+        "setup_minor": 0,
+        "duty_bps": 250,
+        "tax_bps": 500
+      },
+      {
+        "id": "QM1",
+        "sku": "M1",
+        "supplier": "Example dealer",
+        "source": "offers",
+        "specification_sha256": "0b9e5f6ea71c089bca7780402065f641bc0d4883816b7d189431859cd5c8268b",
+        "currency": "EUR",
+        "destination": "Demo depot",
+        "issued": "2025-03-10",
+        "valid_until": "2025-03-15",
+        "available": 90,
+        "lead_days": 7,
+        "minimum": 1,
+        "pack": 1,
+        "max_extra": 0,
+        "tiers": [
+          {
+            "from_qty": 1,
+            "unit_minor": 2100
+          }
+        ],
+        "freight_minor": 115,
+        "setup_minor": 150,
+        "duty_bps": 250,
+        "tax_bps": 500
+      },
+      {
+        "id": "LATE",
+        "sku": "D1",
+        "supplier": "Example dealer",
+        "source": "offers",
+        "specification_sha256": "4962403c0c07249b580c885456c283f520ead62700d4a8fc41fbc2c02f965999",
+        "currency": "EUR",
+        "destination": "Demo depot",
+        "issued": "2025-03-10",
+        "valid_until": "2025-03-15",
+        "available": 90,
+        "lead_days": 14,
+        "minimum": 1,
+        "pack": 1,
+        "max_extra": 0,
+        "tiers": [
+          {
+            "from_qty": 1,
+            "unit_minor": 1
+          }
+        ],
+        "freight_minor": 115,
+        "setup_minor": 0,
+        "duty_bps": 250,
+        "tax_bps": 500
+      }
+    ]
+  }
+}

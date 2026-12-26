@@ -2,6 +2,12 @@
 
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
+## v0.55.0 预发行版 / Pre-release · 目录件、替代与到厂成本 / Components, substitutions and delivered cost
+
+以 [supply](examples/supply/README.md) 追溯型号、版本、条件和报价。在符合技术约束的方案中比较接口、交期和有效到厂成本，分别标明过期、缺项和不兼容。课设模式排除价格。
+
+Use [supply](examples/supply/README.md) to trace source editions, operating conditions and quotes. Check technical constraints before considering compatibility, lead time and delivered cost. Preserve expired offers and missing evidence. Course mode excludes prices.
+
 ## v0.54.0 预发行版 / Pre-release · 加工、检验与检修 / Machining, inspection and service
 
 用 [process](examples/process/README.md) 核验三二一定位、刀具和量具接近、截线壁厚、折弯与焊接、装拆与维修通道、极限尺寸链。固定零件、工厂能力假设和要求，比较改变工序前后的相交与缺项。

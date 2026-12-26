@@ -2,6 +2,12 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.55.0 目录件、替代与到厂成本 / Components, substitutions and delivered cost
+
+以 [supply](examples/supply/README.md) 追溯型号、版本、条件和报价。在符合技术约束的方案中比较接口、交期和有效到厂成本，分别标明过期、缺项和不兼容。课设模式排除价格。
+
+Use [supply](examples/supply/README.md) to trace source editions, operating conditions and quotes. Check technical constraints before considering compatibility, lead time and delivered cost. Preserve expired offers and missing evidence. Course mode excludes prices.
+
 ## 0.54.0 加工、检验与检修 / Machining, inspection and service
 
 用 [process](examples/process/README.md) 核验三二一定位、刀具和量具接近、截线壁厚、折弯与焊接、装拆与维修通道、极限尺寸链。固定零件、工厂能力假设和要求，比较改变工序前后的相交与缺项。

@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "mode": "course",
+  "scope": "Synthetic wash fixture R2, dry bench, one steady duty point",
+  "as_of": "2025-03-12",
+  "source": "brief",
+  "builds": 3,
+  "gates": {
+    "manufacturing": {
+      "status": "PASS",
+      "source": "brief"
+    },
+    "safety": {
+      "status": "PASS",
+      "source": "brief"
+    }
+  },
+  "sources": {
+    "brief": {
+      "basis": "assumed",
+      "maker": "Example workshop",
+      "title": "Fictional brief and gates",
+      "version": "R2",
+      "page": "p. 1",
+      "scope": "Synthetic wash fixture R2, dry bench, one steady duty point",
+      "conditions": "Training values. Dry bench at 20 C only.",
+      "origin": "Synthetic exercise",
+      "accessed": "2025-03-12",
+      "valid_from": "2025-03-01",
+      "valid_until": "2025-03-31"
+    },
+    "products": {
+      "basis": "assumed",
+      "maker": "Example works",
+      "title": "Fictional product and process sheets",
+      "version": "R2",
+      "page": "p. 1",
+      "scope": "Synthetic wash fixture R2, dry bench, one steady duty point",
+      "conditions": "Training values. Dry bench at 20 C only.",
+      "origin": "Synthetic exercise",
+      "accessed": "2025-03-12",
+      "valid_from": "2025-03-01",
+      "valid_until": "2025-03-31"
+    }
+  },
+  "lines": [
+    {
+      "id": "stock",
+      "kind": "material",
+      "qty": 1,
+      "spares": 0,
+      "loss_bps": 1000,
+      "interfaces": {
+        "form": "plate"
+      },
+      "duty": {
+        "thickness_mm": 8,
+        "length_mm": 130,
+        "width_mm": 75,
+        "stress_MPa": 90,
+        "safety": 1.5
+      },
+      "choices": [
+        "S1"
+      ]
+    },
+    {
+      "id": "finish",
+      "kind": "process",
+      "qty": 1,
+      "spares": 0,
+      "loss_bps": 0,
+      "interfaces": {
+        "operation": "grind"
+      },
+      "duty": {
+        "length_mm": 130,
+        "width_mm": 75,
+        "depth_mm": 8,
+        "tolerance_mm": 0.01
+      },
+      "choices": [
+        "M1"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "left": [
+        "stock",
+        "grade"
+      ],
+      "right": [
+        "finish",
+        "material"
+      ]
+    }
+  ],
+  "trains": [],
+  "candidates": [
+    {
+      "id": "S1",
+      "kind": "material",
+      "maker": "Example works",
+      "model": "Demo-S1",
+      "complexity": 1,
+      "source": "products",
+      "interfaces": {
+        "grade": "Trial-A",
+        "form": "plate"
+      },
+      "ratings": {
+        "thickness": {
+          "value": 8,
+          "unit": "mm"
+        },
+        "length": {
+          "value": 140,
+          "unit": "mm"
+        },
+        "width": {
+          "value": 80,
+          "unit": "mm"
+        },
+        "yield_min": {
+          "value": 180,
+          "unit": "MPa"
+        }
+      }
+    },
+    {
+      "id": "M1",
+      "kind": "process",
+      "maker": "Example works",
+      "model": "Demo-M1",
+      "complexity": 2,
+      "source": "products",
+      "interfaces": {
+        "material": "Trial-A",
+        "operation": "grind"
+      },
+      "ratings": {
+        "length": {
+          "value": 180,
+          "unit": "mm"
+        },
+        "width": {
+          "value": 100,
+          "unit": "mm"
+        },
+        "depth": {
+          "value": 14,
+          "unit": "mm"
+        },
+        "error_max": {
+          "value": 0.015,
+          "unit": "mm"
+        }
+      }
+    }
+  ]
+}

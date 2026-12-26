@@ -2,6 +2,12 @@
 
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
+## 0.52.0 受限回转副的换件与复开 / Replacing and reopening a rotary joint
+
+用 [rotary](examples/rotary/README.md) 复算可编辑摆臂、实体止挡和限距。普通命令只读输入，计划不证明执行。仅在受控宿主中另行核验建模、重建、换件、配合修复、异目录重开和双向程序拖动。请分别报告功能、退出和宿主证据。
+
+[rotary](examples/rotary/README.md) checks nominal stops and distance limits. An optional isolated native run can test feature edits, mate repair, replacement, relocated reopening and bidirectional programmatic overpush. The normal command only reads local data. Inspect function, exit and host status separately.
+
 ## 0.51.0 连续实体检查与维修路径 / Continuous solid checks and service paths
 
 用 [contact](examples/contact/README.md) 对照刚体路径、关节角域、装夹交接和工具进出路线。先检查外包，再复算名义实体间隙或相交体积。核对最早未决区间、相交见证、接触范围和预算。离散搜索无路只能说明给定网格无路。

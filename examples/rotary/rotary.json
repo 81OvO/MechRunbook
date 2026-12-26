@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "revision": "R2",
+  "radius_mm": 132,
+  "width_mm": 26,
+  "thickness_mm": 7,
+  "half_angle_deg": 38,
+  "saved_deg": 11,
+  "initial_bore_mm": 8,
+  "replacement_bore_mm": 10
+}

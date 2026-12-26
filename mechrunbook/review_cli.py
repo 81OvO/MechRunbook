@@ -8,6 +8,7 @@ import sys
 from . import __version__
 
 GROUPS = {
+    "rotary": ("rotary", "plan a pin-mounted lever or audit native issue, replacement and relocated motion"),
     "reopen": ("fixture", "check packaged references, body readback, relocation and host exit"),
     "articulation": ("indexer", "reconstruct spatial joint motion, both travel stops and overpush"),
     "sweep": ("transfer", "bound joint domains, loaded paths and staged installation"),
@@ -28,7 +29,7 @@ def tools(name):
                      units=["mm", "deg", "s"], operations=["install", "remove", "service"],
                      scope="continuous nominal solid pairs, finite grid routing")
     return dict(tool=f"{name} tools", status="OK", version=__version__, schema=1,
-                purpose=summary, commands=["review INPUT [--expect-sha256 HEX]" + (" [--package DIR]" if name=="reopen" else "")],
+                purpose=summary, commands=["review INPUT [--expect-sha256 HEX]" + (" [--package DIR]" if name in ("reopen","rotary") else "")],
                 api=f"mechrunbook.{name}.review", example=f"examples/{name}/{example}.json",
                 guide=f"examples/{name}/README.md", native_status="NOT_RUN", **extra,
                 safety_release=False, engineering_release=False,
@@ -42,8 +43,8 @@ def register(commands):
         ops = group.add_subparsers(dest="operation", required=True)
         ops.add_parser("tools", allow_abbrev=False)
         task = ops.add_parser("review", allow_abbrev=False)
-        if name == "reopen":
-            task.add_argument("--package", help="also hash listed files in this local folder")
+        if name in ("reopen","rotary"):
+            task.add_argument("--package", help="inspect the local capture or hash the listed files")
         task.add_argument("source", help="JSON file or - for stdin")
         task.add_argument("--expect-sha256", help="independently retained digest of input bytes")
 
@@ -68,6 +69,8 @@ def dispatch(args):
         return tools(name)
     if name == "reopen":
         from .reopen import review
+    elif name == "rotary":
+        from .rotary import review
     elif name == "articulation":
         from .articulation import review
     elif name == "structural":
@@ -92,10 +95,10 @@ def dispatch(args):
     if not isinstance(data, dict):
         raise ValueError("expected a JSON object")
     try:
-        result = review(data, package=args.package) if name == "reopen" else review(data)
+        result = review(data, package=args.package) if name in ("reopen","rotary") else review(data)
         json.dumps(result, allow_nan=False)
     except AttributeError as exc:
         raise ValueError("invalid nested review record") from exc
     return dict(result, tool=f"{name} review", schema=1, version=__version__,
-                request_sha256=digest, native_status="NOT_RUN",
+                request_sha256=digest, native_status=result.get("native_status","NOT_RUN") if name=="rotary" else "NOT_RUN",
                 safety_release=False, engineering_release=False)

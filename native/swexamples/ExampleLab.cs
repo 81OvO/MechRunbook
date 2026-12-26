@@ -27,8 +27,9 @@ namespace MechRunbook.Native {
     bool FiveMode { get {return axisMode!=null && axisMode.StartsWith("five-",StringComparison.Ordinal);} }
     bool FormMode { get {return axisMode!=null && axisMode.StartsWith("form-",StringComparison.Ordinal);} }
     bool ShopMode {get{return axisMode=="manufacture";}}
+    bool RotaryMode {get{return axisMode=="rotary-issue" || axisMode=="rotary-reopen";}}
     bool SimulationMode {get{return axisMode=="simulation-probe" || axisMode=="simulation-solve";}}
-    double? ReportLead { get {return FiveMode||FormMode||ShopMode||SimulationMode?(double?)null:axisLead;} }
+    double? ReportLead { get {return FiveMode||FormMode||ShopMode||SimulationMode||RotaryMode?(double?)null:axisLead;} }
     readonly string[] templates;
     readonly string[] hashes;
     readonly SwRelease release;
@@ -70,13 +71,13 @@ namespace MechRunbook.Native {
         if(axisMode!=null){
             Job.Need(new[]{"position","position-check","probe","build","variant","verify","draw","update","inspect-drawings",
                 "retrofit","retrofit-verify","retrofit-draw","five-build","five-draw","five-verify","five-issue","five-reopen",
-                "form-build","form-draw","form-verify","manufacture"
+                "form-build","form-draw","form-verify","manufacture","rotary-issue","rotary-reopen"
 #if SIMULATION
                 ,"simulation-probe","simulation-solve"
 #endif
                 }.Contains(axisMode),
                 "unknown axis operation");
-            if(FiveMode||FormMode||ShopMode||SimulationMode) Job.Need(!values.ContainsKey("--lead-mm"),"unexpected axis lead");
+            if(FiveMode||FormMode||ShopMode||SimulationMode||RotaryMode) Job.Need(!values.ContainsKey("--lead-mm"),"unexpected axis lead");
             else Job.Need(double.TryParse(values["--lead-mm"],NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out axisLead)
                 && Job.Finite(axisLead) && axisLead>=0.5 && axisLead<=20,"lead must be within 0.5 to 20 mm/rev");
             bool input=axisMode!="probe" && axisMode!="build" && axisMode!="five-build" && axisMode!="five-issue" && !ShopMode && !SimulationMode;
@@ -310,6 +311,7 @@ namespace MechRunbook.Native {
                 else
 #endif
                 if(ShopMode)models.RunManufacture();
+                else if(RotaryMode)models.RunRotary(axisMode,axisSource);
                 else if(axisMode=="position" || axisMode=="position-check")
                     models.RunPosition(axisSource,axisLead,axisMode=="position",positionMm);
                 else if(FormMode)models.RunFormProject(axisMode,axisSource);

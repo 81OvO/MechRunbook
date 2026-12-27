@@ -11,24 +11,35 @@ namespace MechRunbook.Native {
     internal sealed partial class ExampleModels {
         const string BridgePlate="Bridge.SLDPRT",BridgeFoot="Foot.SLDPRT",BridgeGuide="Guide.SLDPRT",
             BridgeRing="Ring.SLDPRT",BridgeRam="Ram.SLDPRT",BridgeBed="Bed.SLDASM",BridgeTop="Press.SLDASM",
-            BridgeSheet="Bridge.SLDDRW",BridgeDrawing="Press.SLDDRW",BridgeSpec="bridge.json";
-        static readonly string[] BridgeParts={BridgePlate,BridgeFoot,BridgeGuide,BridgeRing,BridgeRam};
+            BridgeBolt="M6x25.SLDPRT",BridgeDry="PressDry.SLDASM",BridgeSheet="Bridge.SLDDRW",BridgeDrawing="Press.SLDDRW",BridgeSpec="bridge.json";
+        string[] BridgeParts {get{
+            var parts=new[]{BridgePlate,BridgeFoot,BridgeGuide,BridgeRing,BridgeRam};
+            return bridge.Bolted?parts.Concat(new[]{BridgeBolt}).ToArray():parts;
+        }}
         static readonly string[] BridgeOriginal={BridgePlate,BridgeSheet,"Bridge.pdf"};
-        static readonly string[] BridgeOutput=BridgeParts.Concat(new[]{
-            BridgeBed,BridgeTop,BridgeSheet,BridgeDrawing,"Bridge.pdf","Press.pdf"}).ToArray();
+        string[] BridgeOutput {get{return BridgeParts.Concat(bridge.Bolted?new[]{BridgeDry}:new string[0]).Concat(new[]{
+            BridgeBed,BridgeTop,BridgeSheet,BridgeDrawing,"Bridge.pdf","Press.pdf"}).ToArray();}}
         sealed class BridgeDesign {
             internal readonly string Revision;
+            internal readonly bool Bolted;
+            internal readonly double Y,Upper;
             internal readonly double L,W,Initial,T,Hole,F,H,Outer,Inner,Ring,Diameter,Ram,Stroke,
                 Cap,Post,Sleeve,Clearance,Length;
             internal double X {get{return (L-F)/2;}}
             internal double Bottom {get{return H+T+Ring;}}
-            internal double Home {get{return Bottom+Stroke;}}
-            internal double Rise {get{return Ring+Stroke+Ram;}}
+            internal double Home {get{return Bolted?Upper:Bottom+Stroke;}}
+            internal double Lower(bool dry){return dry?Home-Stroke:Bottom;}
+            internal double Seat {get{return H+T-6.5;}}
+            internal int LocalCount {get{return Bolted?8:4;}}
+            internal int MateCount {get{return Bolted?17:9;}}
+            internal double BoltsVolume(double t){return Math.PI*(6.6*6.6*(t-6.5)+11*11*6.5);}
+            internal double Rise {get{return Home+Ram-H-T;}}
             internal double Core {get{return Diameter+Clearance;}}
             internal double Volume(string file,double t){
                 switch(file){
-                    case BridgePlate:return (L*W-Math.PI*Hole*Hole/4)*t;
-                    case BridgeFoot:return F*W*H;
+                    case BridgePlate:return (L*W-Math.PI*Hole*Hole/4)*t-(Bolted?BoltsVolume(t):0);
+                    case BridgeBolt:return Math.PI*(9*25+25*6);
+                    case BridgeFoot:return F*W*H-(Bolted?Math.PI/2*(36*16+25*4):0);
                     case BridgeRing:return Math.PI*(Outer*Outer-Inner*Inner)*Ring/4;
                     case BridgeRam:return Math.PI*Diameter*Diameter*Ram/4;
                     case BridgeGuide:return L*W*Cap+2*F*Post*Rise+
@@ -46,7 +57,8 @@ namespace MechRunbook.Native {
                     return v;
                 };
                 Revision=d["revision"] as string;
-                Need(d.Count==20 && d["schema"] is int && (int)d["schema"]==1 && Revision!=null &&
+                Bolted=d["schema"] is int && (int)d["schema"]==2;
+                Need(d.Count==(Bolted?22:20) && d["schema"] is int && ((int)d["schema"]==1 || Bolted) && Revision!=null &&
                     Regex.IsMatch(Revision,@"\A[A-Za-z][A-Za-z0-9_-]{0,23}\z"),"bridge schema or revision");
                 L=mm("length",120,180);W=mm("width",60,90);Initial=mm("initial",4,25);
                 T=mm("gauge",4,25);Hole=mm("hole",8,30);F=mm("foot_width",12,30);
@@ -54,6 +66,14 @@ namespace MechRunbook.Native {
                 Ring=mm("ring_height",15,40);Diameter=mm("ram_od",20,72);Ram=mm("ram_height",40,70);
                 Stroke=mm("stroke",15,40);Cap=mm("cap",6,18);Post=mm("post_depth",12,45);
                 Sleeve=mm("sleeve_od",30,84);Clearance=mm("sleeve_clearance",.05,.8);Length=mm("sleeve_length",25,65);
+                if(Bolted){
+                    Upper=mm("home",80,145);Y=mm("bolt_y",13,37);
+                    Need(Upper+Ram+Cap<=210 && Upper>H+Math.Max(T,Initial)+Ring &&
+                        Upper-Stroke>H+Math.Max(T,Initial) && Upper-Stroke<H+Math.Min(T,Initial)+Ring &&
+                        F>=15 && H>=23 && Y>=Post/2+6.5 && Y+7.5<=W/2 &&
+                        Math.Min(T,Initial)>=17.5 && Math.Max(T,Initial)<=23.5,
+                        "empty range, pilot floor, tapped engagement or post clearance");
+                }
                 Need(Math.Abs(Initial-T)>=.5 && Hole+4<=Inner && Inner+4<=Diameter && Diameter<=Outer-4 &&
                     Diameter+4<=Sleeve && Math.Max(Outer,Sleeve)+6<=Math.Min(W,L-2*F) && Post+6<=W &&
                     Stroke+5<=Length && Length<=Ram-5 && H+T+Rise+Cap<=210,"incompatible bridge dimensions");
@@ -72,7 +92,7 @@ namespace MechRunbook.Native {
             trace("bridge_finding",detail);bridgeIssues.Add(detail);
         }
         void BridgeProfile(IModelDoc2 d,string name,Action<ISketchManager> profile,double depth,
-                           bool back=false,bool cut=false){
+                           bool back=false,bool cut=false,IFace2 cutFrom=null){
             // The generic Sketch routine creates the geometry without inference.
             // Run the native relation solver in edit mode, then inspect the absorbed
             // sketch itself on each reopened document. No global dimension prompt
@@ -100,7 +120,7 @@ namespace MechRunbook.Native {
                 trace("bridge_define",new{name,before,result,after=sketch.GetConstrainedStatus(),
                     relations=mgr.GetRelationsCount(0),segments=Items((object)sketch.GetSketchSegments()).Length});
                 d.ClearSelection2(true);
-            },depth,back,cut);
+            },depth,back,cut,0,cutFrom);
         }
         static void BridgeBlock(ISketchManager s,double x,double w,double y){
             Need(Items((object)s.CreateCornerRectangle((x-w/2)*.001,y*.0005,0,
@@ -115,6 +135,18 @@ namespace MechRunbook.Native {
             trace("bridge_support_start",new{role,left,right,bottom,top,before});
             Polygon(s,left,bottom,right,bottom,right,top,left,top);
             trace("bridge_support_created",new{role,before,after=Items((object)sketch.GetSketchSegments()).Length});
+        }
+        static IFace2 BridgeTopFace(IModelDoc2 d,double z){
+            // Select the actual top skin. A blind cut from this face follows MR_Gauge.
+            return Items((object)Body(d).GetFaces()).Cast<IFace2>().Single(f=>{
+                var surface=(ISurface)f.GetSurface();
+                return surface.IsPlane() && Near(((double[])f.Normal)[2],1) &&
+                    Near(1000*((double[])surface.PlaneParams)[5],z);
+            });
+        }
+        void BridgePattern(ISketchManager s,bool plate,double diameter){
+            foreach(var x in plate?new[]{-bridge.X,bridge.X}:new[]{0d})
+                foreach(var y in new[]{-bridge.Y,bridge.Y})Circle(s,x,y,diameter/2);
         }
         void BridgePart(string file){
             var d=Create(1);
@@ -141,8 +173,22 @@ namespace MechRunbook.Native {
                 Need(eq.Add2(-1,SwingGlobal(b.Initial),true)==0 && eq.Add2(-1,rhs,true)==1,
                     "cannot link bridge thickness");
                 eq.EvaluateAll();
+                if(b.Bolted){
+                    BridgeProfile(d,"MR_Clearance",s=>BridgePattern(s,true,6.6),0,false,true);
+                    BridgeProfile(d,"MR_Counterbore",s=>BridgePattern(s,true,11),6.5,false,true,BridgeTopFace(d,b.Initial));
+                }
             }else if(file==BridgeFoot){
                 BridgeProfile(d,"MR_Foot",s=>BridgeSupportBlock(s,"foot",0,b.F,b.W),b.H);
+                if(b.Bolted){
+                    // Nominal thread envelope over the first 16 mm of the 20 mm pilot.
+                    BridgeProfile(d,"MR_Pilot",s=>BridgePattern(s,false,5),20,false,true,BridgeTopFace(d,b.H));
+                    BridgeProfile(d,"MR_M6Envelope",s=>BridgePattern(s,false,6),16,false,true,BridgeTopFace(d,b.H));
+                    AxisProperty(d,"MR_Thread","2x M6 depth 16 / pilot 5 depth 20");
+                }
+            }else if(file==BridgeBolt){
+                BridgeProfile(d,"MR_Head",s=>Circle(s,0,0,5),6);
+                BridgeProfile(d,"MR_Shank",s=>Circle(s,0,0,3),25,true);
+                AxisProperty(d,"MR_Thread","M6x25 / simplified");
             }else if(file==BridgeGuide){
                 // Local z=0 is the underside of the cap. Both posts touch the
                 // plate, and the sleeve has positive overlap at full travel.
@@ -208,14 +254,23 @@ namespace MechRunbook.Native {
                 return new{index=i,expression=q.Equation[i],value,status,global=q.GlobalVariable[i]};
             }).ToArray();
             var dim=plate?SwingDepth(d,t):null;
-            var row=new{phase,file,path=d.GetPathName(),features,sketches,equations,spans_mm=spans,
+            var axial=Items((object)body.GetFaces()).Cast<IFace2>()
+                .Where(f=>((ISurface)f.GetSurface()).IsCylinder()).Select(f=>{
+                    var p=(double[])((ISurface)f.GetSurface()).CylinderParams;
+                    var heights=Items((object)f.GetEdges()).Cast<IEdge>().Select(e=>(ICurve)e.GetCurve())
+                        .Where(c=>c.IsCircle()).Select(c=>1000*((double[])c.CircleParams)[2]).ToArray();
+                    Need(heights.Length>=2 && Near(Math.Abs(p[5]),1),"incomplete cylinder edges");
+                    return new[]{1000*p[0],1000*p[1],2000*p[6],heights.Min(),heights.Max()};
+                }).ToArray();
+            var row=new{phase,file,path=d.GetPathName(),features,sketches,equations,spans_mm=spans,axial_mm=axial,
                 centroid_mm=mass.Take(3).Select(x=>1000*x).ToArray(),volume_mm3=mass[3]*1e9,
                 cylinders_mm=SwingCylinders(d),material=AxisText(d,ShopMaterial),revision=AxisText(d,"MR_Issue"),
                 density_kg_m3=((IModelDocExtension)d.Extension).GetUserPreferenceDouble(7,0),
                 depth_mm=dim==null?(double?)null:1000*dim.SystemValue,dimension=dim==null?null:dim.FullName};
             BridgeRecord("part",row);
             Need(row.material=="Steel" && row.revision==bridge.Revision &&
-                Near(row.volume_mm3,bridge.Volume(file,t),.02) && features.Length==(plate?2:file==BridgeGuide?3:1) &&
+                Near(row.volume_mm3,bridge.Volume(file,t),.02) && features.Length==(plate?(bridge.Bolted?4:2):file==BridgeGuide?3:
+                    file==BridgeBolt?2:file==BridgeFoot && bridge.Bolted?3:1) &&
                 (!plate || (equations[0].global && !equations[1].global &&
                     equations[1].expression.Contains("MR_Gauge") && equations.All(e=>Near(e.value,t,.00001)))),
                 "bridge part, thickness or stock mismatch "+file);

@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "revision": "Demo-bracket-A",
+  "frame": "world",
+  "units": {
+    "length": "mm",
+    "force": "N",
+    "stress": "MPa",
+    "density": "kg/m3",
+    "time": "s"
+  },
+  "geometry": {
+    "length_mm": 118,
+    "width_mm": 68,
+    "thickness_mm": 23,
+    "hole_diameter_mm": 14,
+    "support_length_mm": 15,
+    "support_height_mm": 22
+  },
+  "materials": {
+    "plate": {
+      "E_MPa": 70000,
+      "nu": 0.32,
+      "density_kg_m3": 2700,
+      "elastic_MPa": 160
+    },
+    "support": {
+      "E_MPa": 195000,
+      "nu": 0.29,
+      "density_kg_m3": 7900,
+      "elastic_MPa": 220
+    }
+  },
+  "base": "clamped",
+  "joint": {
+    "kind": "coulomb",
+    "normal_N_mm3": 9000,
+    "shear_N_mm3": 3000,
+    "friction": 0.29
+  },
+  "bolt": {
+    "E_MPa": 210000,
+    "area_mm2": 14.2,
+    "elastic_MPa": 580,
+    "anchor_depth_mm": 5,
+    "pad_mm": 11
+  },
+  "bolts": [
+    {
+      "xy_mm": [
+        -51.5,
+        -17
+      ],
+      "preload_N": 1650
+    },
+    {
+      "xy_mm": [
+        -51.5,
+        17
+      ],
+      "preload_N": 1650
+    },
+    {
+      "xy_mm": [
+        51.5,
+        -17
+      ],
+      "preload_N": 1650
+    },
+    {
+      "xy_mm": [
+        51.5,
+        17
+      ],
+      "preload_N": 1650
+    }
+  ],
+  "load": {
+    "inner_diameter_mm": 30,
+    "outer_diameter_mm": 46,
+    "down_N": 360,
+    "center_of_pressure_mm": [
+      2,
+      -1
+    ],
+    "shear_N": [
+      45,
+      -18
+    ]
+  },
+  "levels": [
+    3,
+    4,
+    5
+  ],
+  "cycle": {
+    "increments": 2,
+    "blocks": 2,
+    "max_iterations": 32
+  },
+  "fatigue": {
+    "repeats": 1000000,
+    "plate": {
+      "ultimate_MPa": 300,
+      "amplitude_at_1e6_MPa": 70,
+      "slope": 2.6
+    },
+    "support": {
+      "ultimate_MPa": 420,
+      "amplitude_at_1e6_MPa": 110,
+      "slope": 3
+    },
+    "bolt": {
+      "ultimate_MPa": 820,
+      "amplitude_at_1e6_MPa": 45,
+      "slope": 3
+    }
+  },
+  "limits": {
+    "displacement_mm": 0.02,
+    "hole_stress_MPa": 80,
+    "relative_change": 0.24,
+    "opening_mm": 0.01,
+    "slip_mm": 0.005,
+    "minimum_bolt_N": 1000,
+    "damage": 1
+  }
+}

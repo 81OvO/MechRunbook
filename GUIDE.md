@@ -1,5 +1,11 @@
 # MechRunbook · Agent 可按需调用的机械计算工具
 
+## 0.58.0 螺接支承与带件交接 / Bolted support and loaded transfer
+
+先按 [seat](examples/seat/README.md) 重建设计，检查沉孔、旋入、压头、STEP 和工程图。用 [transferline](examples/transferline/README.md) 查多站交接、带件连续区间、故障制停和驱动余量。按 seat link 核对来源再用 [connection](examples/connection/README.md) 观察实际预紧假设下的接触状态、位移、受力与损伤，核查周期闭合及网格变化。真实装配、宿主退出和制造分别留证。
+
+Start with seat build. Review the machining and assembly sheets at full scale. Inspect transferline timing and the load path. Use seat link to derive the connection input, then check unilateral contact, sliding, bolt force, mesh trends and cycle closure. Preserve failed variants. No host or hardware is required for this workflow.
+
 Agent 可以直接比较两列数据、询问某个机构的极值、拿已有计算结果试验一项限值，或单独为已核对的工况生成报告。**由调用方选择工具和停止位置。** 每次调用只回答当前问题，保留原有输入和结果。项目内有一份[给 Agent 的调用说明](.agents/skills/mechrunbook/SKILL.md)。
 
 ## 0.57.0 受载装配及图纸联改 / Linked fixture study

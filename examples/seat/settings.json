@@ -1,0 +1,67 @@
+{
+  "materials": {
+    "plate": {
+      "E_MPa": 210000,
+      "nu": 0.3,
+      "density_kg_m3": 7850,
+      "elastic_MPa": 200
+    },
+    "support": {
+      "E_MPa": 210000,
+      "nu": 0.3,
+      "density_kg_m3": 7850,
+      "elastic_MPa": 200
+    }
+  },
+  "joint": {
+    "kind": "coulomb",
+    "normal_N_mm3": 50000,
+    "shear_N_mm3": 20000,
+    "friction": 0.18
+  },
+  "bolt": {
+    "E_MPa": 210000,
+    "area_mm2": 20.1,
+    "elastic_MPa": 580,
+    "anchor_depth_mm": 6,
+    "pad_mm": 12,
+    "head_depth_mm": 6.5
+  },
+  "levels": [
+    1,
+    2,
+    3
+  ],
+  "cycle": {
+    "increments": 2,
+    "blocks": 2,
+    "max_iterations": 32
+  },
+  "fatigue": {
+    "repeats": 1000000,
+    "plate": {
+      "ultimate_MPa": 400,
+      "amplitude_at_1e6_MPa": 120,
+      "slope": 5
+    },
+    "support": {
+      "ultimate_MPa": 400,
+      "amplitude_at_1e6_MPa": 120,
+      "slope": 5
+    },
+    "bolt": {
+      "ultimate_MPa": 800,
+      "amplitude_at_1e6_MPa": 55,
+      "slope": 4
+    }
+  },
+  "limits": {
+    "displacement_mm": 0.02,
+    "hole_stress_MPa": 80,
+    "relative_change": 0.15,
+    "opening_mm": 0.01,
+    "slip_mm": 0.005,
+    "minimum_bolt_N": 1500,
+    "damage": 1
+  }
+}

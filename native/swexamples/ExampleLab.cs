@@ -329,7 +329,18 @@ namespace MechRunbook.Native {
             Write(At("results.json"),models.Results);
             if(BridgeMode)Job.Need(models.BridgeChecksPassed,"bridge findings retained in results.json");
             state["save_reopen_verified"]=true;
-        } catch(Exception ex) {FirstError(ex);throw;}
+        } catch(Exception ex) {
+            FirstError(ex);
+            // Keep a self-contained prefix of the append-only stream before
+            // cleanup. A later exception or process failure cannot certify it.
+            if(BridgeMode)try{
+                var events=At("events.jsonl");
+                Write(At("bridge-incomplete.json"),new{utc=Now(),stage,error=Err(ex),
+                    event_bytes=new FileInfo(events).Length,event_sha256=Job.Sha(events),
+                    complete=false,engineering_release=false});
+            }catch(Exception capture){state["bridge_capture_error"]=Err(capture);}
+            throw;
+        }
         finally {
             try{models.CloseOwned();empty();state["documents_closed"]=true;}
             catch(Exception close){state["document_cleanup_error"]=Err(close);throw;}
@@ -464,6 +475,16 @@ namespace MechRunbook.Native {
         state["shutdown_ms"]=shutdown.Elapsed.TotalMilliseconds;
         state["session_removed"]=!File.Exists(Session);
         Trace("exit_observed",new{exited,elapsed_ms=state["close_to_exit_ms"],removed=state["session_removed"]});
+        if(BridgeMode){
+            object code;
+            var events=At("events.jsonl");
+            Write(At("bridge-exit.json"),new{utc=Now(),exited,
+                exit_code=state.TryGetValue("sw_exit_code",out code)?code:null,
+                operation_error=state.ContainsKey("operation_error"),close_posted=state["close_posted"],
+                session_removed=state["session_removed"],release_quiet=state["release_quiet"],
+                rcw_remaining=state["application_rcw_remaining"],event_bytes=new FileInfo(events).Length,
+                event_sha256=Job.Sha(events),engineering_release=false});
+        }
         if(!exited)throw new TimeoutException("application exit not confirmed within 45s: "+state["sw_exit_reason"]);
         Job.Need(!File.Exists(Session),"session survived application shutdown");
         Job.Need((int)state["sw_exit_code"]==0,"nonzero application exit");Exclusive(0);

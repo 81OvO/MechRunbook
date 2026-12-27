@@ -82,7 +82,7 @@ namespace MechRunbook.Native {
                 // Close the newest parent before its children. SOLIDWORKS may
                 // automatically release hidden references with the parent.
                 var current=docs.OrderByDescending(d=>d.GetType())
-                    .ThenByDescending(d=>new[]{AX,FiveTop,FiveControl,BridgeTop}.Contains(Path.GetFileName(d.GetPathName()),StringComparer.OrdinalIgnoreCase))
+                    .ThenByDescending(d=>new[]{AX,FiveTop,FiveControl,BridgeTop,BridgeDry}.Contains(Path.GetFileName(d.GetPathName()),StringComparer.OrdinalIgnoreCase))
                     .ThenByDescending(d=>Eq(Path.GetFileName(d.GetPathName()),Drive) || created.Contains(d)).First();
                 var title=current.GetTitle();
                 Need(!String.IsNullOrWhiteSpace(title) && docs.Count(d=>Eq(d.GetTitle(),title))==1,"ambiguous title");
@@ -167,12 +167,13 @@ namespace MechRunbook.Native {
             return d;
         }
         void Sketch(IModelDoc2 d,string name,Action<ISketchManager> draw,double depth,bool back=false,bool cut=false,
-            double startMm=0){
+            double startMm=0,IFace2 cutFrom=null){
             Active(d,true);
             trace("sketch",name);
             var plane=Features(d).First(item=>item.GetTypeName2()=="RefPlane");
             d.ClearSelection2(true);
-            Need(plane.Select2(false,0),"cannot select front plane");
+            Need(cutFrom==null?plane.Select2(false,0):cut && depth>0 && ((IEntity)cutFrom).Select4(false,null),
+                "cannot select sketch plane or blind-cut face");
             var sk=(ISketchManager)d.SketchManager;
             sk.InsertSketch(true);
             Need(sk.ActiveSketch!=null,"cannot start sketch");
@@ -186,7 +187,9 @@ namespace MechRunbook.Native {
             Need(section.Select2(false,0),"cannot select sketch");
             var fm=(IFeatureManager)d.FeatureManager;
             trace(cut?"cut":"boss",name);
-            var f=cut?(IFeature)fm.FeatureCut4(true,false,true,1,0,.03,0,false,false,false,false,0,0,
+            var f=cutFrom!=null?(IFeature)fm.FeatureCut4(true,false,false,0,0,depth*.001,0,
+                false,false,false,false,0,0,false,false,false,false,false,true,true,false,false,false,0,0,false,false):
+                cut?(IFeature)fm.FeatureCut4(true,false,true,1,0,.03,0,false,false,false,false,0,0,
                 false,false,false,false,false,true,true,false,false,false,0,0,false,false):
                 (IFeature)fm.FeatureExtrusion2(true,false,back,0,0,depth*.001,0,false,false,false,false,0,0,
                 false,false,false,false,true,true,true,startMm==0?0:3,Math.Abs(startMm)*.001,startMm<0);

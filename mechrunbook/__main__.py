@@ -36,6 +36,9 @@ from .sheets import cli as sheets_cli
 from .process import cli as process_cli
 from .bridge import cli as bridge_cli
 from .pressline import cli as pressline_cli
+from .transferline import cli as transferline_cli
+from .connection import cli as connection_cli
+from .seat import cli as seat_cli
 from .bolster import cli as bolster_cli
 from .cell import cli as cell_cli
 from .drawing import cli as drawing_cli
@@ -89,6 +92,9 @@ def parse():
     process_cli.register(commands)
     bridge_cli.register(commands)
     pressline_cli.register(commands)
+    transferline_cli.register(commands)
+    connection_cli.register(commands)
+    seat_cli.register(commands)
     bolster_cli.register(commands)
     cell_cli.register(commands)
     drawing_cli.register(commands)
@@ -151,6 +157,12 @@ def dispatch(args):
         return bridge_cli.dispatch(args)
     if tool == "pressline":
         return pressline_cli.dispatch(args)
+    if tool == "transferline":
+        return transferline_cli.dispatch(args)
+    if tool == "connection":
+        return connection_cli.dispatch(args)
+    if tool == "seat":
+        return seat_cli.dispatch(args)
     if tool == "bolster":
         return bolster_cli.dispatch(args)
     if tool == "cell":
@@ -202,7 +214,7 @@ def main():
             subprocess.SubprocessError) as exc:
         result = {"tool": sys.argv[1] if len(sys.argv) > 1 else None, "status": "ERROR",
                   "error": {"type": type(exc).__name__, "message": str(exc)}}
-        if result["tool"] in ("sw","adams","sizing","fea","fem3d","manufacture","agent","verification","machine","knowledge","assembly","design","sheets","process","cell","bridge","pressline","bolster","solid","drawing","optimize","synthesis","dynamics","delivery","concept","diagnose","system","turning","catalog","impact","cycle","exam","blind",*review_cli.GROUPS,*motion_cli.GROUPS):
+        if result["tool"] in ("sw","adams","sizing","fea","fem3d","manufacture","agent","verification","machine","knowledge","assembly","design","sheets","process","cell","bridge","pressline","bolster","seat","connection","transferline","solid","drawing","optimize","synthesis","dynamics","delivery","concept","diagnose","system","turning","catalog","impact","cycle","exam","blind",*review_cli.GROUPS,*motion_cli.GROUPS):
             op = sys.argv[2] if len(sys.argv) > 2 else None
             group = result["tool"]
             result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)

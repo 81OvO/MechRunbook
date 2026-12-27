@@ -1,6 +1,10 @@
 # 受控原生桥板联改与导向压装试件
 
-**原生整体验收未通过。** 已有采集记录包含宿主非零退出，保留原失败结论。下面的双层装配核验仅完成离线编译与合成测试。不得凭旧记录签发通过回执，不得自动重试。
+**原生整体验收未通过。** 已有采集记录包含宿主非零退出，保留原失败结论。旧版缺少双层读回。新作业的装配记录和图纸、宿主验收分开判读，布局修订仅完成离线编译与合成测试。不得凭旧记录签发通过回执，不得自动重试。
+
+## 四螺钉新作业
+
+[带沉孔的修订作业与离线复核](bolted.md) 使用同一受控入口，输入为 schema 2。空载和带件装配共用床身，限距分别核对。下文的五种零件、11 件输出和固定规则仅对应 schema 1。两种作业均不得自动启动或重试。
 
 ## 离线准备
 
@@ -26,7 +30,9 @@ python -B examples/sw/bridge/package.py examples/sw/bridge/small bridge-index.js
 
 ## Controlled bridge revision and guided ram
 
-**Overall native acceptance failed.** A captured session ended with a nonzero host exit. Preserve the failed evidence and do not retry automatically. The separate assembly checks below have only been compiled and tested offline. Earlier records cannot qualify for a passing receipt.
+**Overall native acceptance failed.** A captured session ended with a nonzero host exit. Preserve the failed evidence and do not retry automatically. The legacy issue lacks separate bed readback. Keep the new assembly, drawing and host findings separate. The revised layout has only been tested offline. Earlier records cannot qualify for a passing receipt.
+
+The [bolted revision and offline review](bolted.md) use schema 2 and the same controlled entry point. The two assemblies share a bed and have separate empty and loaded travel limits. The five part types, eleven output files and occurrence counts below apply to schema 1 only.
 
 The two preparation commands above run offline. The [example](small/bridge.json) uses millimetres and a nominal document density of 7850 kg/m³. No steel grade has been qualified. The fixture has two flush supports and a bridge with a through bore. Its local Z axis points up. The ring sits on the revised plate. The ram touches the ring at the lower stop and the cap at the upper stop. Sleeve clearance is diametral. The [validator](package.py) requires at least 5 mm of engagement at full travel. Setting the example stroke to 40 mm leaves only 2 mm, which is rejected.
 

@@ -250,6 +250,21 @@ def close_audit(out, s, w):
 
 
 def run(a):
+    # Only a fresh directory created by this call can receive evidence.
+    # Preserve the first error, even if the outer monitor also fails.
+    archive = []
+    try:
+        return _run(a, archive)
+    except Exception as error:
+        if archive:
+            try:
+                bridge["capture"](archive[0], error)
+            except Exception as failure:
+                error.add_note("Bridge evidence capture failed: " + str(failure))
+        raise
+
+
+def _run(a, archive):
     parents = {}
     extra, source_hashes = axis_args(a, parents)
     position_parent = parents.pop("position", None)
@@ -284,6 +299,8 @@ def run(a):
         sim_hashes = {str(p): digest(p) for p in sim_inputs}
         need(sim_hashes[str(sim_inputs[0])] == sim_hashes[str(sim_inputs[1])], "Simulation API mismatch")
     out.mkdir()
+    if a.axis in bridge["MODES"]:
+        archive.append(out)
     if sim_inputs:
         save(out / "simulation-inputs.json", sim_hashes)
     if a.change_set:
@@ -304,6 +321,12 @@ def run(a):
                                 creationflags=subprocess.CREATE_NO_WINDOW, timeout=960 if a.axis else 540)
         save(out / "execute.json", dict(code=result.returncode, stdout=result.stdout.decode("utf8", "replace"),
                                        stderr=result.stderr.decode("utf8", "replace")))
+    except subprocess.TimeoutExpired as error:
+        if archive:
+            save(out / "bridge-timeout.json", dict(timeout_s=error.timeout, completed=False,
+                 stdout=(error.stdout or b"").decode("utf8", "replace"),
+                 stderr=(error.stderr or b"").decode("utf8", "replace")))
+        raise
     finally:
         time.sleep(17)
         pid = read(lab / "owner.json")["pid"] if (lab / "owner.json").exists() else 0
@@ -383,6 +406,8 @@ def run(a):
                  == evidence["analysis_sha256"], "Simulation files changed")
             for name in ("static", "frequency", "buckling"):
                 need(read(db / (name + ".json"))["status"] == "PASS", "missing result")
+    if archive:
+        bridge["capture"](out, None)
     save(out / "checked.json", dict(native_examples_verified=True, engineering_release=False, manual_drag_verified=False,
                                     evidence_sha256=digest(lab / "results.json")))
     return 0

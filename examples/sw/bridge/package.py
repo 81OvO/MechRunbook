@@ -9,6 +9,7 @@ import runpy
 HERE = Path(__file__).resolve().parent
 common = runpy.run_path(str(HERE.parent / "retrofit/change_set.py"))
 need, decode, digest, ordinary, scan = (common[k] for k in ("need", "decode", "digest", "ordinary", "scan"))
+bolted = runpy.run_path(str(HERE / "bolted.py"))
 MODES = ("bridge-issue",)
 INPUT = {"bridge.json"}
 PRIOR = {"Bridge.SLDPRT", "Bridge.SLDDRW", "Bridge.pdf"}
@@ -25,11 +26,16 @@ RANGES = {
 
 
 def validate(d):
-    need(type(d) is dict and set(d) == set(RANGES) | {"schema", "revision"} and
-         type(d["schema"]) is int and d["schema"] == 1 and type(d["revision"]) is str and
+    need(type(d) is dict and type(d.get("schema")) is int and d["schema"] in (1, 2), "bridge schema")
+    ranges = RANGES if d["schema"] == 1 else dict(RANGES, home_mm=(80, 145), bolt_y_mm=(13, 37))
+    need(set(d) == set(ranges) | {"schema", "revision"} and type(d["revision"]) is str and
          re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,23}", d["revision"]), "bridge schema or revision")
-    for field, (lo, hi) in RANGES.items():
+    for field, (lo, hi) in ranges.items():
         need(type(d[field]) in (float, int) and lo <= d[field] <= hi, "bridge parameter " + field)
+    if d["schema"] == 2:
+        bolted["validate_joint"](d)
+    envelope = (d["home_mm"] if d["schema"] == 2 else
+                sum(d[k + "_mm"] for k in ("foot_height", "gauge", "ring_height", "stroke")))
     need(abs(d["initial_mm"] - d["gauge_mm"]) >= .5 and
          d["hole_mm"] + 4 <= d["ring_id_mm"] and
          d["ring_id_mm"] + 4 <= d["ram_od_mm"] <= d["ring_od_mm"] - 4 and
@@ -38,8 +44,7 @@ def validate(d):
          min(d["width_mm"], d["length_mm"] - 2 * d["foot_width_mm"]) and
          d["post_depth_mm"] + 6 <= d["width_mm"] and
          d["stroke_mm"] + 5 <= d["sleeve_length_mm"] <= d["ram_height_mm"] - 5 and
-         sum(d[k + "_mm"] for k in ("foot_height", "gauge", "ring_height", "stroke",
-                                      "ram_height", "cap")) <= 210,
+         envelope + d["ram_height_mm"] + d["cap_mm"] <= 210,
          "incompatible contact, support, stroke or drawing envelope")
     return d
 
@@ -147,22 +152,30 @@ def check_bed(assembly, trace, design):
     need(sum(m["grounded"] for m in local) == 1, "only the negative-X foot may be fixed in Bed")
 
 
-def check_output(out, data, source):
+def assess_output(out, data, source):
     """The host receipt binds output bytes and native observations, never an engineering release."""
     lab = out / "lab"
-    model = scan(lab / "models", OUTPUT)
+    design = validate(decode((out / "reviewed-copy/bridge.json").read_bytes()))
+    output = OUTPUT if design["schema"] == 1 else OUTPUT | {"PressDry.SLDASM", "M6x25.SLDPRT"}
+    model = scan(lab / "models", output)
     record = data["bridge"]
     need(record["input"] == source == inventory(out / "reviewed-copy") and
-         data["sha256"] == model == record["relocated"] == scan(lab / "relocated", OUTPUT),
+         data["sha256"] == model == record["relocated"] == scan(lab / "relocated", output),
          "bridge source or output changed")
     previous = scan(lab / "prior", PRIOR)
     need(record["previous"] == previous and all(previous[k] != model[k] for k in PRIOR),
          "missing part, drawing or PDF revision")
     trace = [decode(line) for line in (lab / "events.jsonl").read_bytes().splitlines()]
     records = [e["details"] for e in trace if e["stage"] == "bridge"]
+    findings = [e["details"] for e in trace if e["stage"] == "bridge_finding"]
     need(json.dumps(records, sort_keys=True) == json.dumps(record["records"], sort_keys=True) and
-         record["issues"] == [] and not any(e["stage"] == "bridge_finding" for e in trace),
-         "bridge observations or findings")
+         record["issues"] == findings, "bridge observations or findings")
+    if design["schema"] == 2:
+        need(data["operation"] == "bridge-issue" and data["engineering_release"] is False and
+             data["manual_drag_verified"] is False and record["revision"] == design["revision"],
+             "unexpected bolted issue identity")
+        return bolted["components"](design, records, trace, model)
+    need(not findings, "bridge observations or findings")
     drags = [r["data"] for r in records if r["kind"] == "drag"]
     need([(r["phase"], r["sign"]) for r in drags] ==
          [(phase, sign) for phase in ("saved", "relocated") for sign in (-1, 1)]
@@ -170,7 +183,6 @@ def check_output(out, data, source):
                  len(r["samples"]) == 18 for r in drags) and
          [s for r in drags for s in r["samples"]] ==
          [e["details"] for e in trace if e["stage"] == "bridge_sample"], "incomplete bridge drag series")
-    design = validate(decode((out / "reviewed-copy/bridge.json").read_bytes()))
     for phase in ("saved", "relocated"):
         group = [r for r in records if r["data"].get("phase") == phase]
         counts = Counter(r["kind"] for r in group)
@@ -179,6 +191,57 @@ def check_output(out, data, source):
              {k for k in OUTPUT if k.endswith((".SLDPRT", ".SLDDRW"))},
              "missing bridge readback " + phase)
         check_bed(next(r["data"] for r in group if r["kind"] == "assembly"), trace, design)
+
+
+def check_output(out, data, source):
+    # A controlled run can only receive a receipt after every scope and
+    # the exit prefix have been checked. Partial reviews are diagnostic only.
+    report = assess_output(out, data, source)
+    if report is not None:
+        need(not data["bridge"]["issues"], "bridge observations or findings")
+        bolted["require_clean"](report)
+        bolted["exit_prefix"](out / "lab")
+
+
+CAPTURE_NAMES = (
+    "before.json", "after.json", "execute.json", "reviewed-index.json", "reviewed-copy/bridge.json",
+    "lab/owner.json", "lab/ready.json", "lab/modules-startup.json", "lab/modules-pre_shutdown.json",
+    "lab/modules-pre_close.json", "lab/events.jsonl", "lab/results.json", "lab/worker.json",
+    "lab/supervisor.json", "lab/bridge-exit.json")
+PARTIAL_NAMES = ("bridge-timeout.json", "lab/bridge-incomplete.json", "lab/abort.go")
+
+
+def capture_inventory(out):
+    # Never follow an evidence path into a foreign directory. Preserve the
+    # hashes that can be computed even if a worker died before its last write.
+    files, missing, unreadable = {}, [], []
+    ordinary(out, True)
+    for key in CAPTURE_NAMES + PARTIAL_NAMES:
+        path = out / key
+        if not path.exists():
+            if key in CAPTURE_NAMES:
+                missing.append(key)
+            continue
+        try:
+            ordinary(path.parent, True)
+            ordinary(path)
+            files[key] = digest(path)
+        except (ValueError, OSError):
+            unreadable.append(key)
+    return dict(files=files, missing=missing, unreadable=unreadable)
+
+
+def capture(out, error):
+    inventory = capture_inventory(out)
+    if error is None:
+        need(not inventory["missing"] and not inventory["unreadable"] and
+             not set(PARTIAL_NAMES).intersection(inventory["files"]), "missing or partial bridge evidence")
+    record = dict(schema=1, status="FAIL" if error is not None else "UNVERIFIED",
+                  error=None if error is None else dict(kind=type(error).__name__, message=str(error)),
+                  engineering_release=False, **inventory)
+    with (out / "bridge-capture.json").open("x", encoding="utf-8", newline="\n") as stream:
+        json.dump(record, stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
 
 
 def main():

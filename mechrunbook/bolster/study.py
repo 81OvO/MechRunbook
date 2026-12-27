@@ -21,7 +21,7 @@ LIMITATIONS = [
 ]
 
 
-def validate(request):
+def validate(request, *, max_level=5):
     fields(request, "schema revision units frame geometry materials base joint load levels limits", "bolster")
     require(type(request["schema"]) is int and request["schema"] == 1, "expected schema 1")
     revision = request["revision"]
@@ -31,8 +31,8 @@ def validate(request):
     require(request["base"] == "clamped", "both support bases must be clamped")
     levels = request["levels"]
     require(type(levels) is list and 1 <= len(levels) <= 5 and
-            all(type(n) is int and 1 <= n <= 5 for n in levels) and levels == sorted(set(levels)),
-            "expected increasing levels in 1..5")
+            all(type(n) is int and 1 <= n <= max_level for n in levels) and levels == sorted(set(levels)),
+            f"expected increasing levels in 1..{max_level}")
     g, p = request["geometry"], request["load"]
     fields(g, "length_mm width_mm thickness_mm hole_diameter_mm support_length_mm support_height_mm", "geometry")
     for name, value in g.items():

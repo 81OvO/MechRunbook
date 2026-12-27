@@ -37,13 +37,16 @@ namespace MechRunbook.Native {
                 BridgeMeasure(Open(file),file,phase,bridge.T);
                 CloseOwned();VerifyBytes();
             }
-            var local=BridgeLocalSnapshot(phase);
-            var d=Open(BridgeTop);
-            BridgeSnapshot(d,phase,local);
-            BridgeInterference(d,phase,"start");
-            BridgeDrag(d,phase,-1);
-            BridgeDrag(d,phase,1);
-            CloseOwned();VerifyBytes();
+            foreach(bool dry in bridge.Bolted?new[]{false,true}:new[]{false}){
+                string label=phase+(dry?"-empty":"");
+                var local=BridgeLocalSnapshot(label);
+                var d=Open(dry?BridgeDry:BridgeTop);
+                BridgeSnapshot(d,label,local,dry);
+                BridgeInterference(d,label,"start");
+                BridgeDrag(d,label,-1,dry);
+                BridgeDrag(d,label,1,dry);
+                CloseOwned();VerifyBytes();
+            }
         }
         internal bool BridgeChecksPassed {get{return bridgeIssues.Count==0;}}
         internal void RunBridge(string source){
@@ -63,6 +66,7 @@ namespace MechRunbook.Native {
             var original=Manifest(dir,BridgeOutput);
             var other=new ExampleModels(sw,guard,cleanup,trace,copy,templates);
             other.bridge=bridge;
+            other.bridgeAnchors=bridgeAnchors;
             try{
                 other.AxisDirectory();
                 foreach(var file in BridgeOutput)other.TakeCopy(dir,file,original[file]);

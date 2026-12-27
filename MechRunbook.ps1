@@ -35,7 +35,7 @@ try {
     }
     $bootstrap = "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('mechrunbook',run_name='__main__')"
     # Only a caller-selected, trusted dependency directory for geometry.
-    if ($cliArgs.Count -and $cliArgs[0] -cin @('contact','assembly','design','machine','solid','drawing','process','sheets','diagnose','turning','blind') -and $env:MECHRUNBOOK_OCP) {
+    if ($cliArgs.Count -and $cliArgs[0] -cin @('contact','assembly','design','machine','solid','drawing','process','sheets','diagnose','turning','blind','seat') -and $env:MECHRUNBOOK_OCP) {
         $bootstrap = "import os,sys;d=os.environ['MECHRUNBOOK_OCP'];sys.path.append(d) if os.path.isabs(d) and os.path.isdir(d) else sys.exit('Use an absolute MECHRUNBOOK_OCP directory');" + $bootstrap
     }
     # Only opt in to an explicitly supplied dependency folder for the numerical solvers.
@@ -47,7 +47,7 @@ try {
         }
         $bootstrap = "import os,sys;sys.path.append(os.environ['MECHRUNBOOK_NUMPY']);" + $bootstrap
     }
-    if ($cliArgs.Count -and $cliArgs[0] -cin @('fem3d','machine','design','bolster') -and $env:MECHRUNBOOK_FEM3D) {
+    if ($cliArgs.Count -and $cliArgs[0] -cin @('fem3d','machine','design','bolster','connection') -and $env:MECHRUNBOOK_FEM3D) {
         $bootstrap = "import os,sys;ds=os.environ['MECHRUNBOOK_FEM3D'].split(os.pathsep);sys.path.extend(ds) if all(os.path.isabs(d) and os.path.isdir(d) for d in ds) else sys.exit('Use absolute MECHRUNBOOK_FEM3D directories');" + $bootstrap
     }
     if ($pipeInput) {

@@ -1,5 +1,13 @@
 # MechRunbook · 更新日志 / Changelog
 
+## v0.58.0 预发行版 / Pre-release · 螺接工装、接触和多站运动 / Bolted fixtures, contact and transfer
+
+- [seat](examples/seat/README.md) 联改沉孔、支座、装配 STEP、物料与加工图。按读回孔轴、图纸引用和选定净距检查，按来源核准工位载荷。
+- [transferline](examples/transferline/README.md) 联算四站连续运动、带件分流、制停包络和驱动负荷。[connection](examples/connection/README.md) 增加三维单向接触、摩擦、预紧和循环疲劳筛查。
+- [原生示例](examples/sw/bridge/README.md) 增加分层配合引用检查、螺栓连接和空载限距，保留异常签据。历史宿主非零退出与验收失败仍有效。离线结果不能放行实机、制造或安全。
+
+Rebuild a bolted assembly and its drawings from the same input. Audit selected annotations and geometry, screen four concurrent stations and transfer the load to a preloaded HEX8 contact model. The native example separates empty travel from loaded travel and checks mate references after rebuilding. Historical nonzero host exits remain failures. The release scope is offline software. Factory validation and safety approval are excluded.
+
 [预发行版与源码校验值 / Pre-releases and checksums](https://github.com/81OvO/MechRunbook/releases) · [Agent](.agents/skills/mechrunbook/SKILL.md) · [Guide](GUIDE.md)
 
 ## v0.57.0 预发行版 / Pre-release · 承压工装、联改和传载 / Fixture revisions and load transfer

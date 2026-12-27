@@ -1,0 +1,359 @@
+{
+  "schema": 1,
+  "materials": {
+    "alloy": 2700,
+    "steel": 7850
+  },
+  "parts": {
+    "base": {
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "blank",
+            "op": "box",
+            "origin": [
+              -24,
+              -16,
+              0
+            ],
+            "size": [
+              48,
+              32,
+              8
+            ]
+          },
+          {
+            "id": "drillLocator",
+            "op": "cylinder",
+            "radius": 3.1,
+            "height": 10,
+            "origin": [
+              -10,
+              -5,
+              -1
+            ]
+          },
+          {
+            "id": "cutLocator",
+            "op": "cut",
+            "base": "blank",
+            "tool": "drillLocator"
+          },
+          {
+            "id": "drillPort",
+            "op": "cylinder",
+            "radius": 2,
+            "height": 10,
+            "origin": [
+              11,
+              6,
+              -1
+            ]
+          },
+          {
+            "id": "cutPort",
+            "op": "cut",
+            "base": "cutLocator",
+            "tool": "drillPort"
+          }
+        ],
+        "result": "cutPort"
+      }
+    },
+    "revised": {
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "blank",
+            "op": "box",
+            "origin": [
+              -24,
+              -16,
+              0
+            ],
+            "size": [
+              48,
+              32,
+              8
+            ]
+          },
+          {
+            "id": "drillLocator",
+            "op": "cylinder",
+            "radius": 3.1,
+            "height": 10,
+            "origin": [
+              -10,
+              -5,
+              -1
+            ]
+          },
+          {
+            "id": "cutLocator",
+            "op": "cut",
+            "base": "blank",
+            "tool": "drillLocator"
+          },
+          {
+            "id": "drillPort",
+            "op": "cylinder",
+            "radius": 3,
+            "height": 10,
+            "origin": [
+              11,
+              6,
+              -1
+            ]
+          },
+          {
+            "id": "cutPort",
+            "op": "cut",
+            "base": "cutLocator",
+            "tool": "drillPort"
+          }
+        ],
+        "result": "cutPort"
+      }
+    },
+    "pin": {
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "stem",
+            "op": "cylinder",
+            "radius": 3,
+            "height": 12
+          }
+        ],
+        "result": "stem"
+      }
+    }
+  },
+  "revisions": [
+    {
+      "id": "A",
+      "assembly": {
+        "compose": [
+          {
+            "part": "pin",
+            "xyz_mm": [
+              -10,
+              -5,
+              -2
+            ]
+          },
+          {
+            "part": "base"
+          }
+        ]
+      },
+      "instances": [
+        {
+          "id": "fixture",
+          "part": "base",
+          "material": "alloy",
+          "require_unique_pose": true
+        },
+        {
+          "id": "locator",
+          "part": "pin",
+          "material": "steel",
+          "xyz_mm": [
+            -10,
+            -5,
+            -2
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "id": "location",
+          "type": "fit",
+          "a": "fixture",
+          "b": "locator",
+          "start_mm": [
+            -10,
+            -5,
+            0
+          ],
+          "end_mm": [
+            -10,
+            -5,
+            8
+          ],
+          "diameter_mm": 6.2,
+          "axis_tol_mm": 0.005,
+          "radial_mm": [
+            0.09,
+            0.11
+          ]
+        },
+        {
+          "id": "gap",
+          "type": "clearance",
+          "a": "fixture",
+          "b": "locator",
+          "range_mm": [
+            0.09,
+            0.11
+          ]
+        },
+        {
+          "id": "base",
+          "type": "plane",
+          "a": "fixture",
+          "point_mm": [
+            1,
+            1,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "id": "port",
+          "type": "cylinder",
+          "a": "fixture",
+          "start_mm": [
+            11,
+            6,
+            0
+          ],
+          "end_mm": [
+            11,
+            6,
+            8
+          ],
+          "diameter_mm": 4,
+          "role": "bore"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "assembly": {
+        "compose": [
+          {
+            "part": "pin",
+            "xyz_mm": [
+              -10,
+              -5,
+              -2
+            ]
+          },
+          {
+            "part": "revised"
+          }
+        ]
+      },
+      "instances": [
+        {
+          "id": "fixture",
+          "part": "revised",
+          "material": "alloy",
+          "require_unique_pose": true
+        },
+        {
+          "id": "locator",
+          "part": "pin",
+          "material": "steel",
+          "xyz_mm": [
+            -10,
+            -5,
+            -2
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "id": "location",
+          "type": "fit",
+          "a": "fixture",
+          "b": "locator",
+          "start_mm": [
+            -10,
+            -5,
+            0
+          ],
+          "end_mm": [
+            -10,
+            -5,
+            8
+          ],
+          "diameter_mm": 6.2,
+          "axis_tol_mm": 0.005,
+          "radial_mm": [
+            0.09,
+            0.11
+          ]
+        },
+        {
+          "id": "gap",
+          "type": "clearance",
+          "a": "fixture",
+          "b": "locator",
+          "range_mm": [
+            0.09,
+            0.11
+          ]
+        },
+        {
+          "id": "base",
+          "type": "plane",
+          "a": "fixture",
+          "point_mm": [
+            1,
+            1,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "id": "port",
+          "type": "cylinder",
+          "a": "fixture",
+          "start_mm": [
+            11,
+            6,
+            0
+          ],
+          "end_mm": [
+            11,
+            6,
+            8
+          ],
+          "diameter_mm": 6,
+          "role": "bore"
+        }
+      ],
+      "changes": [
+        {
+          "id": "fixture",
+          "kinds": [
+            "geometry"
+          ],
+          "regions_mm": [
+            [
+              7,
+              2,
+              -1,
+              15,
+              10,
+              9
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

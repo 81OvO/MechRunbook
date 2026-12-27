@@ -1,5 +1,13 @@
 # MechRunbook · Agent 可按需调用的机械计算工具
 
+## 0.68.0 整机模型与改版核验 / Machine geometry and revision audit
+
+跨版核对零件、装配几何、接口与改动范围。使用实际交换文件复核声明和应保留的几何关系。 见[输入与复算](examples/modelcheck/README.md)。先执行 `python -B -m mechrunbook modelcheck tools`。
+
+Compare components, assembly geometry, interfaces and the scope of a revision. Verify declared changes and retained relationships using actual exchange files. See the [worked examples and limits](examples/modelcheck/README.md).
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## 0.67.0 图纸与实体复核 / Drawing checks against solid geometry
 
 从实体读取几何，对照图纸尺寸、剖面、基准与明细。变更后复核关联和图面冲突。标注要求由设计者提供。 见[输入与复算](examples/shopprints/README.md)。先执行 `python -B -m mechrunbook shopprints tools`。

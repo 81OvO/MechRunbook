@@ -57,6 +57,7 @@ def tools(*, registry=None):
             "remodel": "remodel tools -> Imported solids and revisions",
             "assemblies": "assemblies tools -> Assembly hierarchy and configurations",
             "shopprints": "shopprints tools -> Drawing checks against solid geometry",
+            "modelcheck": "modelcheck tools -> Machine geometry and revision audit",
             "seat": "seat tools -> edit a bolted fixture, replay STEP and drawing checks and pass a line load to connection",
             "transferline": "transferline tools -> check simultaneous loaded handoffs, braking, motion envelopes and drive duty",
             "connection": "connection tools -> solve preloaded 3-D joints with unilateral contact, slip and cyclic damage",

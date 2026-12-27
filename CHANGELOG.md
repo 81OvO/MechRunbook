@@ -1,5 +1,13 @@
 # MechRunbook · 更新日志 / Changelog
 
+## v0.68.0 预发行版 / Pre-release · 整机模型与改版核验 / Machine geometry and revision audit
+
+[modelcheck](examples/modelcheck/README.md) · 跨版核对零件、装配几何、接口与改动范围。使用实际交换文件复核声明和应保留的几何关系。
+
+Compare components, assembly geometry, interfaces and the scope of a revision. Verify declared changes and retained relationships using actual exchange files.
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## v0.67.0 预发行版 / Pre-release · 图纸与实体复核 / Drawing checks against solid geometry
 
 [shopprints](examples/shopprints/README.md) · 从实体读取几何，对照图纸尺寸、剖面、基准与明细。变更后复核关联和图面冲突。标注要求由设计者提供。

@@ -65,6 +65,7 @@ Run `python -B docs/demo/render.py` at the project root to regenerate both SVGs 
 | How can I edit an imported solid and check unaffected geometry? | [Imported solids and revisions](examples/remodel/README.md) · remodel tools |
 | Which instances, interfaces and clearance checks change with a configuration? | [Assembly hierarchy and configurations](examples/assemblies/README.md) · assemblies tools |
 | Do sections, dimensions and callouts refer to this revision? | [Drawing checks against solid geometry](examples/shopprints/README.md) · shopprints tools |
+| How do I verify the geometry and expected changes of a machine assembly? | [Machine geometry and revision audit](examples/modelcheck/README.md) · modelcheck tools |
 | Will the fasteners still engage after an edit? | [Bolted fixture and drawing review](examples/seat/README.md) · seat build and audit |
 | Where does the joint lift or slip under preload? | [Three-dimensional contact and fatigue](examples/connection/README.md) · connection solve |
 | Can concurrent stations transfer a part and brake in time? | [Four-station motion and drives](examples/transferline/README.md) · transferline run |
@@ -87,7 +88,7 @@ Run `python -B docs/demo/render.py` at the project root to regenerate both SVGs 
 
 Use [reopen](examples/reopen/README.md) for package, relocation and host exit checks, [articulation](examples/articulation/README.md) for spatial motion and bidirectional stops, [sweep](examples/sweep/README.md) for domains, loaded paths and installation order, and [structural](examples/structural/README.md) for loads, local stress, fatigue, modal evidence and stale revisions.
 
-**v0.67.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
+**v0.68.0 pre-release** · Some geometry features use optional OCP. Native integrations require separate licenses and isolated sessions. SOLIDWORKS has failed on shutdown. Read the [validation scope](#validation-scope) first. Calculations do not authorize production or certify safety.
 
 Use [integrated reviews](examples/machine/integrated.md) to see how an edit affects the assembly, drawings and four evidence checks. Inspect invalidated results and replay the revised design.
 

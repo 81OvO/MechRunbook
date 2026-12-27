@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "materials": {
+    "plate": 2780
+  },
+  "parts": {
+    "right": {
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "blank",
+            "op": "box",
+            "origin": [
+              -24,
+              -16,
+              0
+            ],
+            "size": [
+              48,
+              32,
+              8
+            ]
+          },
+          {
+            "id": "drillLeft",
+            "op": "cylinder",
+            "radius": 2,
+            "height": 10,
+            "origin": [
+              9,
+              6,
+              -1
+            ]
+          },
+          {
+            "id": "cutLeft",
+            "op": "cut",
+            "base": "blank",
+            "tool": "drillLeft"
+          },
+          {
+            "id": "drillRight",
+            "op": "cylinder",
+            "radius": 2,
+            "height": 10,
+            "origin": [
+              -9,
+              -6,
+              -1
+            ]
+          },
+          {
+            "id": "cutRight",
+            "op": "cut",
+            "base": "cutLeft",
+            "tool": "drillRight"
+          }
+        ],
+        "result": "cutRight"
+      }
+    },
+    "wrong": {
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "blank",
+            "op": "box",
+            "origin": [
+              -24,
+              -16,
+              0
+            ],
+            "size": [
+              48,
+              32,
+              8
+            ]
+          },
+          {
+            "id": "drillLeft",
+            "op": "cylinder",
+            "radius": 2,
+            "height": 10,
+            "origin": [
+              9,
+              -6,
+              -1
+            ]
+          },
+          {
+            "id": "cutLeft",
+            "op": "cut",
+            "base": "blank",
+            "tool": "drillLeft"
+          },
+          {
+            "id": "drillRight",
+            "op": "cylinder",
+            "radius": 2,
+            "height": 10,
+            "origin": [
+              -9,
+              6,
+              -1
+            ]
+          },
+          {
+            "id": "cutRight",
+            "op": "cut",
+            "base": "cutLeft",
+            "tool": "drillRight"
+          }
+        ],
+        "result": "cutRight"
+      }
+    }
+  },
+  "revisions": [
+    {
+      "id": "A",
+      "assembly": {
+        "compose": [
+          {
+            "part": "wrong"
+          }
+        ]
+      },
+      "instances": [
+        {
+          "id": "support",
+          "part": "right",
+          "material": "plate"
+        }
+      ]
+    }
+  ]
+}

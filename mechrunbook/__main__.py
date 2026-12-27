@@ -47,6 +47,7 @@ from .fabrication import cli as fabrication_cli
 from .remodel import cli as remodel_cli
 from .assemblies import cli as assemblies_cli
 from .shopprints import cli as shopprints_cli
+from .modelcheck import cli as modelcheck_cli
 from .seat import cli as seat_cli
 from .bolster import cli as bolster_cli
 from .cell import cli as cell_cli
@@ -112,6 +113,7 @@ def parse():
     remodel_cli.register(commands)
     assemblies_cli.register(commands)
     shopprints_cli.register(commands)
+    modelcheck_cli.register(commands)
     seat_cli.register(commands)
     bolster_cli.register(commands)
     cell_cli.register(commands)
@@ -197,6 +199,8 @@ def dispatch(args):
         return assemblies_cli.dispatch(args)
     if tool == "shopprints":
         return shopprints_cli.dispatch(args)
+    if tool == "modelcheck":
+        return modelcheck_cli.dispatch(args)
     if tool == "seat":
         return seat_cli.dispatch(args)
     if tool == "bolster":
@@ -250,7 +254,7 @@ def main():
             subprocess.SubprocessError) as exc:
         result = {"tool": sys.argv[1] if len(sys.argv) > 1 else None, "status": "ERROR",
                   "error": {"type": type(exc).__name__, "message": str(exc)}}
-        if result["tool"] in ("sw","adams","sizing","fea","fem3d","manufacture","agent","verification","machine","knowledge","assembly","design","sheets","process","cell","bridge","pressline","bolster","featuretree","sketchsolve","shapeops","driveparts","gearbox","fabrication","remodel","assemblies","shopprints","seat","connection","transferline","solid","drawing","optimize","synthesis","dynamics","delivery","concept","diagnose","system","turning","catalog","impact","cycle","exam","blind",*review_cli.GROUPS,*motion_cli.GROUPS):
+        if result["tool"] in ("sw","adams","sizing","fea","fem3d","manufacture","agent","verification","machine","knowledge","assembly","design","sheets","process","cell","bridge","pressline","bolster","featuretree","sketchsolve","shapeops","driveparts","gearbox","fabrication","remodel","assemblies","shopprints","modelcheck","seat","connection","transferline","solid","drawing","optimize","synthesis","dynamics","delivery","concept","diagnose","system","turning","catalog","impact","cycle","exam","blind",*review_cli.GROUPS,*motion_cli.GROUPS):
             op = sys.argv[2] if len(sys.argv) > 2 else None
             group = result["tool"]
             result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)

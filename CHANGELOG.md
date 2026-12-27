@@ -1,5 +1,13 @@
 # MechRunbook · 更新日志 / Changelog
 
+## v0.64.0 预发行版 / Pre-release · 板件展开与框架 / Sheet development and frames
+
+[fabrication](examples/fabrication/README.md) · 从板厚、折弯和构件位置生成设计实体、展开或下料清单。对照设计假设复核长度与干涉风险。
+
+Build the formed geometry and inspect the flat pattern or frame cut list. Review cut lengths and interference risks under the stated assumptions.
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## v0.63.0 预发行版 / Pre-release · 两级斜齿传动与箱体 / Two-stage helical gearing and housing
 
 [gearbox](examples/gearbox/README.md) · 由传动参数和安装方式驱动两级斜齿减速器。检查轴距、传动比、支承、壳体和零件清单。

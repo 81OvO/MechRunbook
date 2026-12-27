@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "unit": "mm",
+  "revision": "F1",
+  "type": "frame",
+  "parameters": {
+    "W": 600,
+    "H": 780,
+    "t": 3
+  },
+  "members": [
+    {
+      "id": "Left",
+      "start_mm": [0, 0, 0],
+      "end_mm": [0, 0, "$H"],
+      "width_axis": [1, 0, 0],
+      "section_mm": [60, 40, "$t"],
+      "trim_mm": [0, 0],
+      "mitre_deg": [-15, 0]
+    },
+    {
+      "id": "Right",
+      "start_mm": ["$W", 0, 0],
+      "end_mm": ["$W", 0, "$H"],
+      "width_axis": [1, 0, 0],
+      "section_mm": [60, 40, "$t"],
+      "trim_mm": [0, 0],
+      "mitre_deg": [15, 0]
+    },
+    {
+      "id": "Rail",
+      "start_mm": [0, 0, "=$H-30"],
+      "end_mm": ["$W", 0, "=$H-30"],
+      "width_axis": [0, 1, 0],
+      "section_mm": [40, 60, "$t"],
+      "trim_mm": [30, 30],
+      "mitre_deg": [0, 0]
+    }
+  ],
+  "welds": [
+    {
+      "id": "SeamL",
+      "members": ["Left", "Rail"],
+      "start_mm": [30, -16, "=$H-60"],
+      "end_mm": [30, 16, "=$H-60"],
+      "a_dir": [0, 0, -1],
+      "b_dir": [1, 0, 0],
+      "leg_mm": 3
+    },
+    {
+      "id": "SeamR",
+      "members": ["Right", "Rail"],
+      "start_mm": ["=$W-30", -16, "=$H-60"],
+      "end_mm": ["=$W-30", 16, "=$H-60"],
+      "a_dir": [0, 0, -1],
+      "b_dir": [-1, 0, 0],
+      "leg_mm": 3
+    }
+  ]
+}

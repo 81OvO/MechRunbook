@@ -1,0 +1,13 @@
+{
+  "schema": 1, "unit": "mm", "revision": "G1", "type": "sheet",
+  "parameters": {"span": 420, "height": 135, "t": 2, "r": 3},
+  "width_mm": 320, "thickness_mm": "$t", "k_factor": 0.42, "clearance_mm": 1,
+  "runs_mm": [28, "=$height-2*($r+$t)", "=$span-2*($r+$t)", "=$height-2*($r+$t)", 28],
+  "bends": [
+    {"angle_deg": 90, "inside_radius_mm": "$r"},
+    {"angle_deg": -90, "inside_radius_mm": "$r"},
+    {"angle_deg": -90, "inside_radius_mm": "$r"},
+    {"angle_deg": 90, "inside_radius_mm": "$r"}
+  ],
+  "fold_order": [1, 4, 2, 3]
+}

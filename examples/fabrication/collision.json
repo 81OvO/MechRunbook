@@ -1,0 +1,10 @@
+{
+  "schema": 1, "unit": "mm", "revision": "C1", "type": "sheet",
+  "width_mm": 80, "thickness_mm": 2, "k_factor": 0.4, "clearance_mm": 0.5,
+  "runs_mm": [70, 40, 30, 60],
+  "bends": [
+    {"angle_deg": 90, "inside_radius_mm": 3},
+    {"angle_deg": 90, "inside_radius_mm": 3},
+    {"angle_deg": 90, "inside_radius_mm": 3}
+  ]
+}

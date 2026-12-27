@@ -1,0 +1,11 @@
+{
+  "schema": "featuretree/1",
+  "units": "mm",
+  "id": "BrokenSeat",
+  "features": [
+    {"id": "Foot", "op": "add", "plane": "XY", "forward": 10,
+      "profile": {"kind": "polygon", "points": [[-14, -10], [14, -10], [14, 10], [-14, 10]]}},
+    {"id": "EdgeBreakout", "op": "hole", "plane": "XY", "offset": 10, "center": [9, 0],
+      "direction": -1, "diameter": 6, "depth": 10, "counterbore": {"diameter": 12, "depth": 4}}
+  ]
+}

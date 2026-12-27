@@ -1,5 +1,13 @@
 # MechRunbook · Agent 可按需调用的机械计算工具
 
+## 0.59.0 参数特征树与基准 / Parametric part features
+
+按构造顺序定义带基准的机械零件，对照逐步几何、交换实体与原生构建代码。复核发生变更的特征和实体读回。 见[输入与复算](examples/featuretree/README.md)。先执行 `python -B -m mechrunbook featuretree tools`。
+
+Build a mechanical part in feature order, inspect each step and compare the exported solid with the design. Check the generated native construction code separately. See the [worked examples and limits](examples/featuretree/README.md).
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## 0.58.0 螺接支承与带件交接 / Bolted support and loaded transfer
 
 先按 [seat](examples/seat/README.md) 重建设计，检查沉孔、旋入、压头、STEP 和工程图。用 [transferline](examples/transferline/README.md) 查多站交接、带件连续区间、故障制停和驱动余量。按 seat link 核对来源再用 [connection](examples/connection/README.md) 观察实际预紧假设下的接触状态、位移、受力与损伤，核查周期闭合及网格变化。真实装配、宿主退出和制造分别留证。

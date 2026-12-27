@@ -1,0 +1,21 @@
+{
+  "schema": "featuretree/1",
+  "units": "mm",
+  "id": "DriveShaft",
+  "parameters": {"journal": 18, "hub": "journal+6", "span": 35, "width": 6, "depth": 3.5},
+  "features": [
+    {"id": "Turning", "op": "shaft", "plane": "YZ", "offset": -50, "center": [0, 0], "direction": 1,
+      "steps": [{"diameter": "journal", "length": 25}, {"diameter": "hub", "length": "span"},
+                {"diameter": 20, "length": 25}, {"diameter": 16, "length": 15}]},
+    {"id": "LeadIn", "op": "chamfer", "size": 0.8,
+      "points": [[-50, "journal/2", 0], ["span+15", 8, 0]]},
+    {"id": "Root", "op": "fillet", "size": 0.8,
+      "points": [[-25, "journal/2", 0], ["span-25", 10, 0]]},
+    {"id": "KeySeat", "op": "cut", "plane": "XY", "offset": "hub/2-depth", "forward": "depth+1",
+      "profile": {"kind": "polygon", "points": [
+        [-19, "-width/2"], ["span-31", "-width/2"], ["span-31", "width/2"], [-19, "width/2"]
+      ]}},
+    {"id": "Pilot", "op": "hole", "plane": "YZ", "offset": "span+15", "center": [0, 0],
+      "direction": -1, "diameter": 6, "depth": 20, "counterbore": {"diameter": 8, "depth": 3}}
+  ]
+}

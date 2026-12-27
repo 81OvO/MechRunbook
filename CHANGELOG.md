@@ -1,5 +1,13 @@
 # MechRunbook · 更新日志 / Changelog
 
+## v0.59.0 预发行版 / Pre-release · 参数特征树与基准 / Parametric part features
+
+[featuretree](examples/featuretree/README.md) · 按构造顺序定义带基准的机械零件，对照逐步几何、交换实体与原生构建代码。复核发生变更的特征和实体读回。
+
+Build a mechanical part in feature order, inspect each step and compare the exported solid with the design. Check the generated native construction code separately.
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## v0.58.0 预发行版 / Pre-release · 螺接工装、接触和多站运动 / Bolted fixtures, contact and transfer
 
 - [seat](examples/seat/README.md) 联改沉孔、支座、装配 STEP、物料与加工图。按读回孔轴、图纸引用和选定净距检查，按来源核准工位载荷。

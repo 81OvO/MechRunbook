@@ -1,0 +1,40 @@
+{
+  "schema": "featuretree/1",
+  "units": "mm",
+  "id": "Housing",
+  "parameters": {
+    "half": 58, "side": 27, "t": 10, "web": 7,
+    "reach": 16, "height": 42, "radius": 22, "bore": 28,
+    "pitch": "2*(half-13)", "hole": 6.6, "head": 11, "seat": 6.5
+  },
+  "features": [
+    {"id": "Deck", "op": "datum", "plane": "XY", "offset": "t"},
+    {"id": "Front", "op": "datum", "plane": "XZ", "offset": "-reach"},
+    {"id": "Foot", "op": "add", "plane": "Deck", "reverse": "t",
+      "profile": {"kind": "polygon", "points": [
+        ["-half", "-side"], ["half", "-side"], ["half", "side"], ["-half", "side"]
+      ]}},
+    {"id": "Corners", "op": "fillet", "size": 3, "points": [
+      ["-half", "-side", "t/2"], ["half", "-side", "t/2"],
+      ["half", "side", "t/2"], ["-half", "side", "t/2"]
+    ]},
+    {"id": "Web", "op": "add", "plane": "XZ", "forward": "web", "reverse": "web",
+      "profile": {"kind": "polygon", "points": [
+        [-21, "t"], [21, "t"], [21, "height"], [-21, "height"]
+      ]}},
+    {"id": "Barrel", "op": "add", "plane": "XZ", "forward": "reach", "reverse": "reach",
+      "profile": {"kind": "circle", "center": [0, "height"], "radius": "radius"}},
+    {"id": "Gussets", "op": "rib", "plane": "XZ", "forward": 4, "reverse": 4,
+      "profile": {"kind": "polygon", "points": [[21, "t"], [43, "t"], [21, "height-9"]]},
+      "pattern": {"kind": "mirror", "axis": "u"}},
+    {"id": "Bore", "op": "cut", "plane": "Front", "to_face": [0, "reach", "height+radius-2"],
+      "profile": {"kind": "circle", "center": [0, "height"], "radius": "bore/2"}},
+    {"id": "Register", "op": "cut", "plane": "Front", "forward": 5,
+      "profile": {"kind": "circle", "center": [0, "height"], "radius": "bore/2+3"}},
+    {"id": "Anchors", "op": "hole", "plane": "Deck", "center": ["-pitch/2", -16],
+      "direction": -1, "diameter": "hole", "depth": "t",
+      "counterbore": {"diameter": "head", "depth": "seat"},
+      "pattern": [{"kind": "linear", "count": 2, "delta": ["pitch", 0]},
+                  {"kind": "mirror", "axis": "v"}]}
+  ]
+}

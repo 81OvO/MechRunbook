@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "units": "mm",
+  "revision": "A",
+  "drawing": "SP-32",
+  "title": "Adjuster plate",
+  "parts": {
+    "Plate": {
+      "revision": "A",
+      "material": "C45",
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "Stock",
+            "op": "box",
+            "size": [
+              124,
+              68,
+              14
+            ]
+          },
+          {
+            "id": "B0",
+            "op": "cylinder",
+            "origin": [
+              41,
+              31,
+              -1
+            ],
+            "radius": 7,
+            "height": 16
+          },
+          {
+            "id": "Cut0",
+            "op": "cut",
+            "base": "Stock",
+            "tool": "B0"
+          },
+          {
+            "id": "B1",
+            "op": "cylinder",
+            "origin": [
+              81,
+              31,
+              -1
+            ],
+            "radius": 7,
+            "height": 16
+          },
+          {
+            "id": "Cut1",
+            "op": "cut",
+            "base": "Cut0",
+            "tool": "B1"
+          }
+        ],
+        "result": "Cut1"
+      }
+    }
+  },
+  "section": {
+    "axis": "Z",
+    "at_mm": 7
+  },
+  "features": {
+    "Base": {
+      "kind": "plane",
+      "axis": "Z",
+      "point_mm": [
+        12,
+        14,
+        0
+      ],
+      "datum": "A",
+      "ra_um": 1.6
+    },
+    "Left": {
+      "kind": "plane",
+      "axis": "X",
+      "point_mm": [
+        0,
+        13,
+        5
+      ],
+      "datum": "B"
+    },
+    "Front": {
+      "kind": "plane",
+      "axis": "Y",
+      "point_mm": [
+        23,
+        0,
+        4
+      ],
+      "datum": "C"
+    },
+    "Way": {
+      "kind": "slot",
+      "axis": "Z",
+      "point_mm": [
+        61,
+        31,
+        7
+      ],
+      "ra_um": 3.2
+    }
+  },
+  "requirements": [
+    {
+      "id": "X",
+      "kind": "span",
+      "nominal_mm": 124,
+      "tolerance_mm": [
+        -0.1,
+        0.1
+      ],
+      "axis": "X"
+    },
+    {
+      "id": "Y",
+      "kind": "span",
+      "nominal_mm": 68,
+      "tolerance_mm": [
+        -0.1,
+        0.1
+      ],
+      "axis": "Y"
+    },
+    {
+      "id": "Z",
+      "kind": "span",
+      "nominal_mm": 14,
+      "tolerance_mm": [
+        -0.1,
+        0.1
+      ],
+      "axis": "Z"
+    },
+    {
+      "id": "L",
+      "kind": "slot_length",
+      "nominal_mm": 54,
+      "tolerance_mm": [
+        -0.05,
+        0.05
+      ],
+      "feature": "Way"
+    },
+    {
+      "id": "W",
+      "kind": "slot_width",
+      "feature": "Way",
+      "nominal_mm": 14,
+      "tolerance_mm": [
+        0,
+        0.06
+      ]
+    },
+    {
+      "id": "R",
+      "kind": "slot_radius",
+      "feature": "Way",
+      "nominal_mm": 7,
+      "reference": true
+    },
+    {
+      "id": "CX",
+      "kind": "distance",
+      "nominal_mm": 61,
+      "tolerance_mm": [
+        -0.05,
+        0.05
+      ],
+      "axis": "X",
+      "between": [
+        "Left",
+        "Way"
+      ]
+    },
+    {
+      "id": "CY",
+      "kind": "distance",
+      "nominal_mm": 31,
+      "tolerance_mm": [
+        -0.05,
+        0.05
+      ],
+      "axis": "Y",
+      "between": [
+        "Front",
+        "Way"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "kind": "flatness",
+      "mm": 0.03,
+      "feature": "Base",
+      "datums": []
+    }
+  ],
+  "notes": [
+    "Both end radii are reference dimensions.",
+    "Confirm edge conditions and process before use."
+  ]
+}

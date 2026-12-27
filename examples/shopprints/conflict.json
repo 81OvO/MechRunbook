@@ -1,0 +1,321 @@
+{
+  "schema": 1,
+  "units": "mm",
+  "revision": "B",
+  "drawing": "SP-21",
+  "title": "Twin guide block",
+  "parts": {
+    "Guide": {
+      "revision": "B",
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "blank",
+            "op": "box",
+            "size": [
+              112,
+              54,
+              14
+            ]
+          },
+          {
+            "id": "tool0",
+            "op": "cylinder",
+            "origin": [
+              20,
+              27,
+              -1
+            ],
+            "radius": 6.0,
+            "height": 16
+          },
+          {
+            "id": "cut0",
+            "op": "cut",
+            "base": "blank",
+            "tool": "tool0"
+          },
+          {
+            "id": "tool1",
+            "op": "cylinder",
+            "origin": [
+              92,
+              27,
+              -1
+            ],
+            "radius": 6.0,
+            "height": 16
+          },
+          {
+            "id": "cut1",
+            "op": "cut",
+            "base": "cut0",
+            "tool": "tool1"
+          },
+          {
+            "id": "tool2",
+            "op": "cylinder",
+            "origin": [
+              20,
+              27,
+              10
+            ],
+            "radius": 10.0,
+            "height": 5
+          },
+          {
+            "id": "cut2",
+            "op": "cut",
+            "base": "cut1",
+            "tool": "tool2"
+          },
+          {
+            "id": "tool3",
+            "op": "cylinder",
+            "origin": [
+              92,
+              27,
+              10
+            ],
+            "radius": 10,
+            "height": 5
+          },
+          {
+            "id": "cut3",
+            "op": "cut",
+            "base": "cut2",
+            "tool": "tool3"
+          }
+        ],
+        "result": "cut3"
+      },
+      "material": "C45"
+    }
+  },
+  "section": {
+    "axis": "Y",
+    "at_mm": 27
+  },
+  "features": {
+    "Bottom": {
+      "kind": "plane",
+      "axis": "Z",
+      "point_mm": [
+        15,
+        8,
+        0
+      ],
+      "datum": "A",
+      "ra_um": 1.6
+    },
+    "Left": {
+      "kind": "plane",
+      "axis": "X",
+      "point_mm": [
+        0,
+        12,
+        4
+      ],
+      "datum": "B"
+    },
+    "Front": {
+      "kind": "plane",
+      "axis": "Y",
+      "point_mm": [
+        10,
+        0,
+        6
+      ],
+      "datum": "C"
+    },
+    "GuideL": {
+      "kind": "cylinder",
+      "side": "internal",
+      "axis": "Z",
+      "point_mm": [
+        20,
+        27,
+        2
+      ],
+      "ra_um": 0.8
+    },
+    "GuideR": {
+      "kind": "cylinder",
+      "side": "internal",
+      "axis": "Z",
+      "point_mm": [
+        92,
+        27,
+        2
+      ],
+      "ra_um": 0.8
+    },
+    "ReliefL": {
+      "kind": "cylinder",
+      "side": "internal",
+      "axis": "Z",
+      "point_mm": [
+        20,
+        27,
+        12
+      ]
+    },
+    "ReliefR": {
+      "kind": "cylinder",
+      "side": "internal",
+      "axis": "Z",
+      "point_mm": [
+        92,
+        27,
+        12
+      ]
+    }
+  },
+  "controls": [
+    {
+      "kind": "flatness",
+      "feature": "Bottom",
+      "mm": 0.03,
+      "datums": []
+    },
+    {
+      "kind": "position",
+      "feature": "GuideL",
+      "mm": 0.05,
+      "datums": [
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  ],
+  "notes": [
+    "Remove sharp edges without touching guide bores.",
+    "Check pin fit at the agreed inspection temperature."
+  ],
+  "requirements": [
+    {
+      "id": "L",
+      "kind": "span",
+      "nominal_mm": 112,
+      "tolerance_mm": [
+        -0.1,
+        0.1
+      ],
+      "axis": "X"
+    },
+    {
+      "id": "W",
+      "kind": "span",
+      "nominal_mm": 54,
+      "tolerance_mm": [
+        -0.1,
+        0.1
+      ],
+      "axis": "Y"
+    },
+    {
+      "id": "H",
+      "kind": "span",
+      "nominal_mm": 14,
+      "tolerance_mm": [
+        -0.1,
+        0.1
+      ],
+      "axis": "Z"
+    },
+    {
+      "id": "D1",
+      "kind": "diameter",
+      "nominal_mm": 12.3,
+      "tolerance_mm": [
+        0,
+        0.018
+      ],
+      "feature": "GuideL",
+      "repeat": [
+        "GuideR"
+      ]
+    },
+    {
+      "id": "D2",
+      "kind": "diameter",
+      "nominal_mm": 20,
+      "tolerance_mm": [
+        0,
+        0.15
+      ],
+      "feature": "ReliefR",
+      "repeat": [
+        "ReliefL"
+      ]
+    },
+    {
+      "id": "K",
+      "kind": "length",
+      "nominal_mm": 4,
+      "tolerance_mm": [
+        -0.1,
+        0.1
+      ],
+      "feature": "ReliefL"
+    },
+    {
+      "id": "A1",
+      "kind": "distance",
+      "nominal_mm": 20,
+      "tolerance_mm": [
+        -0.05,
+        0.05
+      ],
+      "axis": "X",
+      "between": [
+        "Left",
+        "GuideL"
+      ]
+    },
+    {
+      "id": "A2",
+      "kind": "distance",
+      "nominal_mm": 72,
+      "tolerance_mm": [
+        -0.05,
+        0.05
+      ],
+      "axis": "X",
+      "between": [
+        "GuideL",
+        "GuideR"
+      ]
+    },
+    {
+      "id": "B1",
+      "kind": "distance",
+      "nominal_mm": 27,
+      "tolerance_mm": [
+        -0.05,
+        0.05
+      ],
+      "axis": "Y",
+      "between": [
+        "Front",
+        "GuideL"
+      ]
+    },
+    {
+      "id": "A3",
+      "kind": "distance",
+      "nominal_mm": 92,
+      "tolerance_mm": [
+        -0.1,
+        0.1
+      ],
+      "axis": "X",
+      "between": [
+        "Left",
+        "GuideR"
+      ]
+    }
+  ]
+}

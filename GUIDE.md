@@ -1,5 +1,13 @@
 # MechRunbook · Agent 可按需调用的机械计算工具
 
+## 0.67.0 图纸与实体复核 / Drawing checks against solid geometry
+
+从实体读取几何，对照图纸尺寸、剖面、基准与明细。变更后复核关联和图面冲突。标注要求由设计者提供。 见[输入与复算](examples/shopprints/README.md)。先执行 `python -B -m mechrunbook shopprints tools`。
+
+Read geometry from solids to check dimensions, sections, datums and parts lists. Recheck references and layout after an edit. The designer supplies the requirements. See the [worked examples and limits](examples/shopprints/README.md).
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## 0.66.0 装配层级与配置 / Assembly hierarchy and configurations
 
 用实例层级管理机械装配，检查配置、变更范围、材料清单与实体干涉。按同一输入重建核对。 见[输入与复算](examples/assemblies/README.md)。先执行 `python -B -m mechrunbook assemblies tools`。

@@ -1,5 +1,13 @@
 # MechRunbook · 更新日志 / Changelog
 
+## v0.67.0 预发行版 / Pre-release · 图纸与实体复核 / Drawing checks against solid geometry
+
+[shopprints](examples/shopprints/README.md) · 从实体读取几何，对照图纸尺寸、剖面、基准与明细。变更后复核关联和图面冲突。标注要求由设计者提供。
+
+Read geometry from solids to check dimensions, sections, datums and parts lists. Recheck references and layout after an edit. The designer supplies the requirements.
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## v0.66.0 预发行版 / Pre-release · 装配层级与配置 / Assembly hierarchy and configurations
 
 [assemblies](examples/assemblies/README.md) · 用实例层级管理机械装配，检查配置、变更范围、材料清单与实体干涉。按同一输入重建核对。

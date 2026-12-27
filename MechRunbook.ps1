@@ -35,12 +35,13 @@ try {
     }
     $bootstrap = "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('mechrunbook',run_name='__main__')"
     # Only a caller-selected, trusted dependency directory for geometry.
-    if ($cliArgs.Count -and $cliArgs[0] -cin @('contact','assembly','design','machine','solid','drawing','process','sheets','diagnose','turning','blind','featuretree','seat') -and $env:MECHRUNBOOK_OCP) {
+    if ($cliArgs.Count -and $cliArgs[0] -cin @('contact','assembly','design','machine','solid','drawing','process','sheets','diagnose','turning','blind','featuretree','sketchsolve','seat') -and $env:MECHRUNBOOK_OCP) {
         $bootstrap = "import os,sys;d=os.environ['MECHRUNBOOK_OCP'];sys.path.append(d) if os.path.isabs(d) and os.path.isdir(d) else sys.exit('Use an absolute MECHRUNBOOK_OCP directory');" + $bootstrap
     }
     # Only opt in to an explicitly supplied dependency folder for the numerical solvers.
-    if ($cliArgs.Count -ge 2 -and $cliArgs[0] -cin @('spatial','multibody','machine','design') -and
-        $cliArgs[1] -cin @('solve','run','verify') -and $env:MECHRUNBOOK_NUMPY) {
+    if ($cliArgs.Count -ge 2 -and $env:MECHRUNBOOK_NUMPY -and (
+        ($cliArgs[0] -cin @('spatial','multibody','machine','design') -and $cliArgs[1] -cin @('solve','run','verify')) -or
+        ($cliArgs[0] -ceq 'sketchsolve' -and $cliArgs[1] -cin @('solve','build','verify')))) {
         if ($env:MECHRUNBOOK_NUMPY -notmatch '^(?:[A-Za-z]:[\\/]|[\\/]{2})' -or
             -not (Test-Path -LiteralPath $env:MECHRUNBOOK_NUMPY -PathType Container)) {
             throw 'Set MECHRUNBOOK_NUMPY to an absolute directory containing the numpy package.'

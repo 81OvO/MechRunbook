@@ -1,0 +1,188 @@
+{
+  "schema": "sketchsolve/1",
+  "id": "DriveFlange",
+  "units": "mm",
+  "parameters": {
+    "n": 4,
+    "shaft": 24,
+    "pcd": "shaft+2*head+22",
+    "outer": "pcd+head+14",
+    "thickness": "recess+6",
+    "phase": 15
+  },
+  "families": {
+    "size": {
+      "select": "M6",
+      "rows": {
+        "M6": {
+          "pilot": 6.6,
+          "head": 11,
+          "recess": 6.5
+        },
+        "M8": {
+          "pilot": 9,
+          "head": 15,
+          "recess": 8.5
+        }
+      }
+    }
+  },
+  "points": {
+    "O": [-1, 1],
+    "P": [29, 3]
+  },
+  "circles": {
+    "Rim": {
+      "center": "O",
+      "radius": 46
+    },
+    "Bore": {
+      "center": "O",
+      "radius": 10
+    },
+    "Hole": {
+      "center": "P",
+      "radius": 3
+    },
+    "Seat": {
+      "center": "P",
+      "radius": 6
+    }
+  },
+  "constraints": [
+    {
+      "id": "originX",
+      "kind": "x",
+      "refs": ["O"],
+      "value": 0
+    },
+    {
+      "id": "originY",
+      "kind": "y",
+      "refs": ["O"],
+      "value": 0
+    },
+    {
+      "id": "pitch",
+      "kind": "distance",
+      "refs": ["O", "P"],
+      "value": "pcd/2"
+    },
+    {
+      "id": "orientation",
+      "kind": "heading_deg",
+      "refs": ["O", "P"],
+      "value": "phase"
+    },
+    {
+      "id": "outerDiameter",
+      "kind": "diameter",
+      "refs": ["Rim"],
+      "value": "outer"
+    },
+    {
+      "id": "shaftDiameter",
+      "kind": "diameter",
+      "refs": ["Bore"],
+      "value": "shaft"
+    },
+    {
+      "id": "throughDiameter",
+      "kind": "diameter",
+      "refs": ["Hole"],
+      "value": "pilot"
+    },
+    {
+      "id": "headDiameter",
+      "kind": "diameter",
+      "refs": ["Seat"],
+      "value": "head"
+    }
+  ],
+  "checks": [
+    {
+      "id": "outside",
+      "value": "r_Rim-hypot(x_P-x_O,y_P-y_O)-r_Seat",
+      "min": 3
+    },
+    {
+      "id": "inside",
+      "value": "hypot(x_P-x_O,y_P-y_O)-r_Bore-r_Seat",
+      "min": 3
+    },
+    {
+      "id": "between",
+      "value": "2*hypot(x_P-x_O,y_P-y_O)*sin(pi/n)-2*r_Seat",
+      "min": 3
+    }
+  ],
+  "tree": {
+    "bindings": {
+      "ox": "x_O",
+      "oy": "y_O",
+      "px": "x_P",
+      "py": "y_P",
+      "R": "r_Rim",
+      "bore": "2*r_Bore",
+      "h": "recess",
+      "t": "thickness",
+      "count": "n",
+      "throughDia": "2*r_Hole",
+      "pocketDia": "2*r_Seat"
+    },
+    "features": [
+      {
+        "id": "blank",
+        "op": "add",
+        "plane": "XY",
+        "forward": "t",
+        "profile": {
+          "kind": "circle",
+          "center": ["ox", "oy"],
+          "radius": "R"
+        }
+      },
+      {
+        "id": "through",
+        "op": "hole",
+        "plane": "XY",
+        "offset": "t",
+        "direction": -1,
+        "center": ["ox", "oy"],
+        "diameter": "bore",
+        "depth": "t"
+      },
+      {
+        "id": "fixing",
+        "op": "hole",
+        "plane": "XY",
+        "offset": "t",
+        "direction": -1,
+        "center": ["px", "py"],
+        "diameter": "throughDia",
+        "depth": "t",
+        "counterbore": {
+          "diameter": "pocketDia",
+          "depth": "h"
+        },
+        "pattern": {
+          "kind": "circular",
+          "center": ["ox", "oy"],
+          "count": "count"
+        }
+      }
+    ]
+  },
+  "revisions": [
+    {
+      "id": "large",
+      "select": {
+        "size": "M8"
+      },
+      "set": {
+        "n": 6,
+        "shaft": 32
+      }
+    }
+  ]
+}

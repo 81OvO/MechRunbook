@@ -1,0 +1,58 @@
+{
+  "schema": "sketchsolve/1",
+  "id": "Blocked",
+  "units": "mm",
+  "points": {
+    "A": [0, 0],
+    "B": [30, 0]
+  },
+  "constraints": [
+    {
+      "id": "left",
+      "kind": "x",
+      "refs": ["A"],
+      "value": 0
+    },
+    {
+      "id": "level",
+      "kind": "y",
+      "refs": ["A"],
+      "value": 0
+    },
+    {
+      "id": "horizontal",
+      "kind": "horizontal",
+      "refs": ["A", "B"]
+    },
+    {
+      "id": "width",
+      "kind": "dx",
+      "refs": ["A", "B"],
+      "value": 30
+    },
+    {
+      "id": "right",
+      "kind": "x",
+      "refs": ["B"],
+      "value": 32
+    }
+  ],
+  "tree": {
+    "bindings": {
+      "r": "x_B-x_A"
+    },
+    "features": [
+      {
+        "id": "blank",
+        "op": "add",
+        "plane": "XY",
+        "forward": 5,
+        "profile": {
+          "kind": "circle",
+          "center": [0, 0],
+          "radius": "r"
+        }
+      }
+    ]
+  }
+}

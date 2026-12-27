@@ -1,5 +1,13 @@
 # MechRunbook · 更新日志 / Changelog
 
+## v0.60.0 预发行版 / Pre-release · 几何约束与尺寸驱动 / Sketch constraints and dimensions
+
+[sketchsolve](examples/sketchsolve/README.md) · 用几何关系和尺寸求解草图，检查局部秩与残差。修改约束或参数后，再对照关联特征树重建。
+
+Solve geometric and dimensional constraints. Review the local rank and residuals before rebuilding linked features after an edit.
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## v0.59.0 预发行版 / Pre-release · 参数特征树与基准 / Parametric part features
 
 [featuretree](examples/featuretree/README.md) · 按构造顺序定义带基准的机械零件，对照逐步几何、交换实体与原生构建代码。复核发生变更的特征和实体读回。

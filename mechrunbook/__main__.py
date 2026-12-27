@@ -39,6 +39,7 @@ from .pressline import cli as pressline_cli
 from .transferline import cli as transferline_cli
 from .connection import cli as connection_cli
 from .featuretree import cli as featuretree_cli
+from .sketchsolve import cli as sketchsolve_cli
 from .seat import cli as seat_cli
 from .bolster import cli as bolster_cli
 from .cell import cli as cell_cli
@@ -96,6 +97,7 @@ def parse():
     transferline_cli.register(commands)
     connection_cli.register(commands)
     featuretree_cli.register(commands)
+    sketchsolve_cli.register(commands)
     seat_cli.register(commands)
     bolster_cli.register(commands)
     cell_cli.register(commands)
@@ -165,6 +167,8 @@ def dispatch(args):
         return connection_cli.dispatch(args)
     if tool == "featuretree":
         return featuretree_cli.dispatch(args)
+    if tool == "sketchsolve":
+        return sketchsolve_cli.dispatch(args)
     if tool == "seat":
         return seat_cli.dispatch(args)
     if tool == "bolster":
@@ -218,7 +222,7 @@ def main():
             subprocess.SubprocessError) as exc:
         result = {"tool": sys.argv[1] if len(sys.argv) > 1 else None, "status": "ERROR",
                   "error": {"type": type(exc).__name__, "message": str(exc)}}
-        if result["tool"] in ("sw","adams","sizing","fea","fem3d","manufacture","agent","verification","machine","knowledge","assembly","design","sheets","process","cell","bridge","pressline","bolster","featuretree","seat","connection","transferline","solid","drawing","optimize","synthesis","dynamics","delivery","concept","diagnose","system","turning","catalog","impact","cycle","exam","blind",*review_cli.GROUPS,*motion_cli.GROUPS):
+        if result["tool"] in ("sw","adams","sizing","fea","fem3d","manufacture","agent","verification","machine","knowledge","assembly","design","sheets","process","cell","bridge","pressline","bolster","featuretree","sketchsolve","seat","connection","transferline","solid","drawing","optimize","synthesis","dynamics","delivery","concept","diagnose","system","turning","catalog","impact","cycle","exam","blind",*review_cli.GROUPS,*motion_cli.GROUPS):
             op = sys.argv[2] if len(sys.argv) > 2 else None
             group = result["tool"]
             result.update(schema=1, tool=f"{group} {op}" if op else group, operation=op)

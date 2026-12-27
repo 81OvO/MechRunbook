@@ -1,5 +1,13 @@
 # MechRunbook · Agent 可按需调用的机械计算工具
 
+## 0.60.0 几何约束与尺寸驱动 / Sketch constraints and dimensions
+
+用几何关系和尺寸求解草图，检查局部秩与残差。修改约束或参数后，再对照关联特征树重建。 见[输入与复算](examples/sketchsolve/README.md)。先执行 `python -B -m mechrunbook sketchsolve tools`。
+
+Solve geometric and dimensional constraints. Review the local rank and residuals before rebuilding linked features after an edit. See the [worked examples and limits](examples/sketchsolve/README.md).
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## 0.59.0 参数特征树与基准 / Parametric part features
 
 按构造顺序定义带基准的机械零件，对照逐步几何、交换实体与原生构建代码。复核发生变更的特征和实体读回。 见[输入与复算](examples/featuretree/README.md)。先执行 `python -B -m mechrunbook featuretree tools`。

@@ -1,0 +1,52 @@
+{
+  "schema": "sketchsolve/1",
+  "id": "Tie",
+  "units": "mm",
+  "parameters": {
+    "span": 6,
+    "arm": 5
+  },
+  "points": {
+    "A": [0, 0],
+    "B": [5, 0],
+    "P": [4, 3]
+  },
+  "constraints": [
+    {
+      "id": "ax",
+      "kind": "x",
+      "refs": ["A"],
+      "value": 0
+    },
+    {
+      "id": "ay",
+      "kind": "y",
+      "refs": ["A"],
+      "value": 0
+    },
+    {
+      "id": "bx",
+      "kind": "x",
+      "refs": ["B"],
+      "value": "span"
+    },
+    {
+      "id": "by",
+      "kind": "y",
+      "refs": ["B"],
+      "value": 0
+    },
+    {
+      "id": "left",
+      "kind": "distance",
+      "refs": ["A", "P"],
+      "value": "arm"
+    },
+    {
+      "id": "right",
+      "kind": "distance",
+      "refs": ["B", "P"],
+      "value": "arm"
+    }
+  ]
+}

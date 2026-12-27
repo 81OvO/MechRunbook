@@ -50,6 +50,7 @@ def tools(*, registry=None):
             "pressline": "pressline tools -> check feed, stationary support, force paths, routing, fault stops and maintenance",
             "featuretree": "featuretree tools -> Parametric part features",
             "sketchsolve": "sketchsolve tools -> Sketch constraints and dimensions",
+            "shapeops": "shapeops tools -> Multiple bodies and section geometry",
             "seat": "seat tools -> edit a bolted fixture, replay STEP and drawing checks and pass a line load to connection",
             "transferline": "transferline tools -> check simultaneous loaded handoffs, braking, motion envelopes and drive duty",
             "connection": "connection tools -> solve preloaded 3-D joints with unilateral contact, slip and cyclic damage",

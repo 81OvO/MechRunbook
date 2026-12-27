@@ -1,5 +1,13 @@
 # MechRunbook · 更新日志 / Changelog
 
+## v0.61.0 预发行版 / Pre-release · 多实体与截面建模 / Multiple bodies and section geometry
+
+[shapeops](examples/shapeops/README.md) · 用多个截面、路径与实体运算建立复杂部件。重建后核对形体、关键截面和交换文件。
+
+Build components from multiple sections, paths and solid operations. Check the derived geometry, critical sections and exchange files.
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## v0.60.0 预发行版 / Pre-release · 几何约束与尺寸驱动 / Sketch constraints and dimensions
 
 [sketchsolve](examples/sketchsolve/README.md) · 用几何关系和尺寸求解草图，检查局部秩与残差。修改约束或参数后，再对照关联特征树重建。

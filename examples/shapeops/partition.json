@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "revision": "A",
+  "units": "mm",
+  "parameters": {"cut_at": 8, "gap": 3},
+  "features": [
+    {"op":"box", "id":"stock", "size":[20,10,5]},
+    {"op":"split", "id":"west", "positive":"east", "base":"stock", "origin":["cut_at",0,0], "axis":[1,0,0]},
+    {"op":"derive", "id":"outboard", "base":"west", "mirror":true, "axis":[1,0,0], "shift":["-gap",0,0]},
+    {"op":"fuse", "id":"rejoined", "base":"west", "tool":"east"}
+  ],
+  "outputs": ["rejoined","outboard"],
+  "checks": [
+    {"kind":"clearance", "id":"service", "a":"outboard", "b":"rejoined", "min_mm":2}
+  ]
+}

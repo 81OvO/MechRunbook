@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "units": "mm",
+  "revision": "A",
+  "features": [
+    {
+      "op": "sweep", "id": "strap",
+      "profile": [[2,-1],[6,-1],[6,1],[2,1]],
+      "path": [[0,0,0],[0,0,20]],
+      "guide": [[8,0,0],[8,3,10],[6,6,20]]
+    }
+  ],
+  "outputs": ["strap"],
+  "checks": [
+    {
+      "id": "twist", "kind": "turn", "body": "strap", "axis": [0,0,1], "origin": [0,0,0],
+      "stations_mm": [1,19], "min_deg": 35, "max_deg": 45
+    },
+    {"id": "form", "kind": "surface", "body": "strap", "min_radius_mm": 3}
+  ]
+}

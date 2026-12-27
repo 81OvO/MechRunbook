@@ -1,5 +1,13 @@
 # MechRunbook · Agent 可按需调用的机械计算工具
 
+## 0.61.0 多实体与截面建模 / Multiple bodies and section geometry
+
+用多个截面、路径与实体运算建立复杂部件。重建后核对形体、关键截面和交换文件。 见[输入与复算](examples/shapeops/README.md)。先执行 `python -B -m mechrunbook shapeops tools`。
+
+Build components from multiple sections, paths and solid operations. Check the derived geometry, critical sections and exchange files. See the [worked examples and limits](examples/shapeops/README.md).
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## 0.60.0 几何约束与尺寸驱动 / Sketch constraints and dimensions
 
 用几何关系和尺寸求解草图，检查局部秩与残差。修改约束或参数后，再对照关联特征树重建。 见[输入与复算](examples/sketchsolve/README.md)。先执行 `python -B -m mechrunbook sketchsolve tools`。

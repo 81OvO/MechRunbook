@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "revision": "A",
+  "units": "mm",
+  "features": [
+    {"op":"cylinder", "id":"peg", "radius":3, "height":8, "origin":[8,5,1]},
+    {"op":"box", "id":"blank", "size":[20,10,10]}
+  ],
+  "outputs": ["peg","blank"],
+  "checks": [
+    {"kind":"clearance", "id":"fit", "a":"peg", "b":"blank", "min_mm":0.1}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "operations": [
+    {
+      "op": "resize", "body": {"contains_mm": [5, 24, 5]},
+      "feature": {"kind": "hole", "diameter_mm": 6}, "diameter_mm": 8
+    }
+  ]
+}

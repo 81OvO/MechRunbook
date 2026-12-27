@@ -1,5 +1,13 @@
 # MechRunbook · Agent 可按需调用的机械计算工具
 
+## 0.65.0 既有实体识别与修订 / Imported solids and revisions
+
+从已有 STEP 识别可用几何引用。遇到多解先消歧，再核对改动前后的实体差异，保留原件。 见[输入与复算](examples/remodel/README.md)。先执行 `python -B -m mechrunbook remodel tools`。
+
+Locate references on an existing STEP solid. Resolve ambiguous selections and compare the revised shape with the retained original. See the [worked examples and limits](examples/remodel/README.md).
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## 0.64.0 板件展开与框架 / Sheet development and frames
 
 从板厚、折弯和构件位置生成设计实体、展开或下料清单。对照设计假设复核长度与干涉风险。 见[输入与复算](examples/fabrication/README.md)。先执行 `python -B -m mechrunbook fabrication tools`。

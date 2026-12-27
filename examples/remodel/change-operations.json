@@ -1,0 +1,29 @@
+{
+  "references": [
+    {"id": "locating_bore", "body": {"contains_mm": [5, 24, 5]}, "feature": {"kind": "hole", "at_mm": [10, 10, 5]}},
+    {"id": "mount", "body": {"contains_mm": [5, 24, 5]}, "feature": {"kind": "plane", "at_mm": [16, 29, 10], "axis": [0, 0, 1]}},
+    {"id": "blind_port", "body": {"contains_mm": [5, 24, 5]}, "feature": {"kind": "hole", "at_mm": [65, 40, 7]}}
+  ],
+  "operations": [
+    {
+      "op": "pattern", "body": {"contains_mm": [5, 24, 5]},
+      "holes": [
+        {"kind": "hole", "at_mm": [10, 10, 5], "diameter_mm": 6},
+        {"kind": "hole", "at_mm": [60, 20, 5], "diameter_mm": 6}
+      ],
+      "diameter_mm": 8, "centers_mm": [[10, 10, 0], [62, 10, 0], [15, 50, 0]]
+    },
+    {
+      "op": "resize", "body": {"contains_mm": [5, 24, 5]},
+      "feature": {"kind": "slot"}, "length_mm": 25, "width_mm": 6
+    },
+    {
+      "op": "resize", "body": {"contains_mm": [5, 24, 5]},
+      "feature": {"kind": "boss"}, "diameter_mm": 12, "height_mm": 10
+    },
+    {
+      "op": "offset", "body": {"contains_mm": [5, 24, 5]},
+      "feature": {"kind": "plane", "at_mm": [16, 29, 10], "axis": [0, 0, 1]}, "distance_mm": 1
+    }
+  ]
+}

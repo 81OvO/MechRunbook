@@ -1,5 +1,13 @@
 # MechRunbook · 更新日志 / Changelog
 
+## v0.65.0 预发行版 / Pre-release · 既有实体识别与修订 / Imported solids and revisions
+
+[remodel](examples/remodel/README.md) · 从已有 STEP 识别可用几何引用。遇到多解先消歧，再核对改动前后的实体差异，保留原件。
+
+Locate references on an existing STEP solid. Resolve ambiguous selections and compare the revised shape with the retained original.
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## v0.64.0 预发行版 / Pre-release · 板件展开与框架 / Sheet development and frames
 
 [fabrication](examples/fabrication/README.md) · 从板厚、折弯和构件位置生成设计实体、展开或下料清单。对照设计假设复核长度与干涉风险。

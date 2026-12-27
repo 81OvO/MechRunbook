@@ -1,0 +1,5 @@
+{
+  "revision": "R0", "detail": "compact", "power_kw": 3.0, "input_rpm": 1440,
+  "teeth": [[20, 60], [20, 60]], "centres_mm": [105, 130],
+  "helix_deg": [15, 12], "mount": "foot", "float_shim_mm": 0.15
+}

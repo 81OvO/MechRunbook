@@ -1,0 +1,5 @@
+{
+  "revision": "R2", "detail": "detailed", "power_kw": 5.0, "input_rpm": 1440,
+  "teeth": [[23, 59], [21, 73]], "centres_mm": [113, 146],
+  "helix_deg": [18, 14], "mount": "flange"
+}

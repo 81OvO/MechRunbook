@@ -1,5 +1,13 @@
 # MechRunbook · 更新日志 / Changelog
 
+## v0.63.0 预发行版 / Pre-release · 两级斜齿传动与箱体 / Two-stage helical gearing and housing
+
+[gearbox](examples/gearbox/README.md) · 由传动参数和安装方式驱动两级斜齿减速器。检查轴距、传动比、支承、壳体和零件清单。
+
+Drive a two-stage helical reducer from gear data and mounting geometry. Review centres, ratios, supports, housing and the bill of materials.
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## v0.62.0 预发行版 / Pre-release · 传动件与轴系模型 / Gears and shaft components
 
 [driveparts](examples/driveparts/README.md) · 生成有几何约束的传动部件，检查装配基准与齿形。先选建模精度，再核对轴向尺度和几何假设。

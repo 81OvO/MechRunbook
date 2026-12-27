@@ -1,5 +1,13 @@
 # MechRunbook · Agent 可按需调用的机械计算工具
 
+## 0.63.0 两级斜齿传动与箱体 / Two-stage helical gearing and housing
+
+由传动参数和安装方式驱动两级斜齿减速器。检查轴距、传动比、支承、壳体和零件清单。 见[输入与复算](examples/gearbox/README.md)。先执行 `python -B -m mechrunbook gearbox tools`。
+
+Drive a two-stage helical reducer from gear data and mounting geometry. Review centres, ratios, supports, housing and the bill of materials. See the [worked examples and limits](examples/gearbox/README.md).
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## 0.62.0 传动件与轴系模型 / Gears and shaft components
 
 生成有几何约束的传动部件，检查装配基准与齿形。先选建模精度，再核对轴向尺度和几何假设。 见[输入与复算](examples/driveparts/README.md)。先执行 `python -B -m mechrunbook driveparts tools`。

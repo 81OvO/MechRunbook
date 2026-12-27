@@ -1,0 +1,225 @@
+{
+  "schema": 1,
+  "units": "mm",
+  "angle_unit": "deg",
+  "drivers": {
+    "gauge": 8,
+    "pin": 7.8,
+    "bore": "=$pin+0.4",
+    "pitch": 46
+  },
+  "parts": {
+    "Plate": {
+      "material": "Aluminium",
+      "density_kg_m3": 2700,
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "stock",
+            "op": "box",
+            "size": [
+              40,
+              30,
+              "$gauge"
+            ]
+          },
+          {
+            "id": "drill",
+            "op": "cylinder",
+            "origin": [
+              15,
+              15,
+              -1
+            ],
+            "radius": "=$bore/2",
+            "height": "=$gauge+2"
+          },
+          {
+            "id": "plate",
+            "op": "cut",
+            "base": "stock",
+            "tool": "drill"
+          }
+        ],
+        "result": "plate"
+      },
+      "datums": {
+        "guide": {
+          "kind": "bore",
+          "center_mm": [
+            15,
+            15,
+            "=$gauge/2"
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "diameter_mm": "$bore"
+        },
+        "top": {
+          "kind": "plane",
+          "point_mm": [
+            20,
+            15,
+            "$gauge"
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    "Button": {
+      "material": "Steel",
+      "density_kg_m3": 7800,
+      "solid": {
+        "schema": 1,
+        "features": [
+          {
+            "id": "land",
+            "op": "cylinder",
+            "origin": [
+              0,
+              0,
+              "=-$gauge"
+            ],
+            "radius": "=$pin/2",
+            "height": "$gauge"
+          },
+          {
+            "id": "cap",
+            "op": "cylinder",
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "radius": 6,
+            "height": 4
+          },
+          {
+            "id": "button",
+            "op": "fuse",
+            "base": "land",
+            "tool": "cap"
+          }
+        ],
+        "result": "button"
+      },
+      "datums": {
+        "pilot": {
+          "kind": "shaft",
+          "center_mm": [
+            0,
+            0,
+            "=-$gauge/2"
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "diameter_mm": "$pin"
+        },
+        "seat": {
+          "kind": "plane",
+          "point_mm": [
+            5,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ]
+        }
+      }
+    }
+  },
+  "groups": {
+    "Tool": {
+      "children": [
+        {
+          "id": "nest",
+          "group": "Nest",
+          "repeat": {
+            "count": 2,
+            "step_mm": [
+              "$pitch",
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "Nest": {
+      "children": [
+        {
+          "id": "table",
+          "part": "Plate"
+        },
+        {
+          "id": "pin",
+          "part": "Button",
+          "at_mm": [
+            15,
+            15,
+            "$gauge"
+          ]
+        }
+      ],
+      "mates": [
+        {
+          "id": "guide",
+          "kind": "fit",
+          "a": "pin.pilot",
+          "b": "table.guide",
+          "clearance_mm": [
+            0.3,
+            0.5
+          ],
+          "engagement_mm": "$gauge"
+        },
+        {
+          "id": "seat",
+          "kind": "contact",
+          "a": "pin.seat",
+          "b": "table.top"
+        }
+      ]
+    }
+  },
+  "root": "Tool",
+  "configurations": {
+    "standard": {},
+    "thick": {
+      "drivers": {
+        "gauge": 10
+      }
+    }
+  },
+  "revisions": [
+    {
+      "id": "A",
+      "configuration": "standard"
+    },
+    {
+      "id": "B",
+      "configuration": "standard",
+      "drivers": {
+        "pitch": 48
+      }
+    },
+    {
+      "id": "C",
+      "configuration": "thick"
+    }
+  ]
+}

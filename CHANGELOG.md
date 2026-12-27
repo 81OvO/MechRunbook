@@ -1,5 +1,13 @@
 # MechRunbook · 更新日志 / Changelog
 
+## v0.66.0 预发行版 / Pre-release · 装配层级与配置 / Assembly hierarchy and configurations
+
+[assemblies](examples/assemblies/README.md) · 用实例层级管理机械装配，检查配置、变更范围、材料清单与实体干涉。按同一输入重建核对。
+
+Organize instances in an assembly hierarchy and check configuration changes, affected parts, the bill of materials and geometric clashes.
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## v0.65.0 预发行版 / Pre-release · 既有实体识别与修订 / Imported solids and revisions
 
 [remodel](examples/remodel/README.md) · 从已有 STEP 识别可用几何引用。遇到多解先消歧，再核对改动前后的实体差异，保留原件。

@@ -55,6 +55,7 @@ def tools(*, registry=None):
             "gearbox": "gearbox tools -> Two-stage helical gearing and housing",
             "fabrication": "fabrication tools -> Sheet development and frames",
             "remodel": "remodel tools -> Imported solids and revisions",
+            "assemblies": "assemblies tools -> Assembly hierarchy and configurations",
             "seat": "seat tools -> edit a bolted fixture, replay STEP and drawing checks and pass a line load to connection",
             "transferline": "transferline tools -> check simultaneous loaded handoffs, braking, motion envelopes and drive duty",
             "connection": "connection tools -> solve preloaded 3-D joints with unilateral contact, slip and cyclic damage",

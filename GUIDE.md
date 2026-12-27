@@ -1,5 +1,13 @@
 # MechRunbook · Agent 可按需调用的机械计算工具
 
+## 0.62.0 传动件与轴系模型 / Gears and shaft components
+
+生成有几何约束的传动部件，检查装配基准与齿形。先选建模精度，再核对轴向尺度和几何假设。 见[输入与复算](examples/driveparts/README.md)。先执行 `python -B -m mechrunbook driveparts tools`。
+
+Generate drive components, inspect mounting references and check tooth geometry. Choose the appropriate detail level and review axial dimensions and assumptions. See the [worked examples and limits](examples/driveparts/README.md).
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## 0.61.0 多实体与截面建模 / Multiple bodies and section geometry
 
 用多个截面、路径与实体运算建立复杂部件。重建后核对形体、关键截面和交换文件。 见[输入与复算](examples/shapeops/README.md)。先执行 `python -B -m mechrunbook shapeops tools`。

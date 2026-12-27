@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "revision": "A",
+  "detail": "detailed",
+  "minimum_rim_mm": 4,
+  "spec": {
+    "kind": "gear",
+    "teeth": 24,
+    "normal_module_mm": 2,
+    "pressure_deg": 20,
+    "helix_deg": 18,
+    "hand": "right",
+    "width_mm": 26,
+    "bore_mm": 34,
+    "phase_deg": 7.5,
+    "backlash_mm": 0.08,
+    "keyway": {
+      "width_mm": 6,
+      "depth_mm": 2.8
+    }
+  }
+}

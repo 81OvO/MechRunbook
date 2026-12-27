@@ -1,5 +1,13 @@
 # MechRunbook · 更新日志 / Changelog
 
+## v0.62.0 预发行版 / Pre-release · 传动件与轴系模型 / Gears and shaft components
+
+[driveparts](examples/driveparts/README.md) · 生成有几何约束的传动部件，检查装配基准与齿形。先选建模精度，再核对轴向尺度和几何假设。
+
+Generate drive components, inspect mounting references and check tooth geometry. Choose the appropriate detail level and review axial dimensions and assumptions.
+
+仅限离线设计复核，原生操作与制造另验。Offline design review only. Native execution and manufacturing require separate verification.
+
 ## v0.61.0 预发行版 / Pre-release · 多实体与截面建模 / Multiple bodies and section geometry
 
 [shapeops](examples/shapeops/README.md) · 用多个截面、路径与实体运算建立复杂部件。重建后核对形体、关键截面和交换文件。

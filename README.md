@@ -59,6 +59,7 @@ python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
 | 怎样保留构造、基准和孔特征的顺序，核对改版实体？ | [参数特征树与基准](examples/featuretree/README.md) · featuretree tools |
 | 草图还剩几个自由度，哪些尺寸引起冲突？ | [几何约束与尺寸驱动](examples/sketchsolve/README.md) · sketchsolve tools |
 | 如何查验派生实体、扫掠路径与截面过渡？ | [多实体与截面建模](examples/shapeops/README.md) · shapeops tools |
+| 齿轮旋向、轴肩、孔位与支承件怎样复核？ | [传动件与轴系模型](examples/driveparts/README.md) · driveparts tools |
 | 沉孔改深后螺钉够长吗，图纸是否跟着改了？ | [螺接工装与自动审图](examples/seat/README.md) · seat build 与 audit |
 | 预紧后哪里会开离或滑移？ | [三维接触和循环疲劳](examples/connection/README.md) · connection solve |
 | 带件交接、制停或其他站同时动作时会干涉吗？ | [四站连续运动及驱动校核](examples/transferline/README.md) · transferline run |
@@ -81,7 +82,7 @@ python -B -m mechrunbook synthesis fivebar examples/synthesis/fivebar.json
 
 用 [reopen](examples/reopen/README.md) 分开核验装配打开、异目录复开和宿主退出。用 [articulation](examples/articulation/README.md) 从空间位姿复核自由度与双向止挡。用 [sweep](examples/sweep/README.md) 检查关节角域、带件连续路径和装入顺序。用 [structural](examples/structural/README.md) 复算载荷、局部应力、疲劳与模态证据，追查改件后的过期结果。
 
-**v0.61.0 预发行版** · 部分几何功能可选 OCP。原生集成另需授权软件和独立会话。SOLIDWORKS 曾在退出时异常，请先读[验证范围](#验证范围)。计算结果不构成制造或安全放行。
+**v0.62.0 预发行版** · 部分几何功能可选 OCP。原生集成另需授权软件和独立会话。SOLIDWORKS 曾在退出时异常，请先读[验证范围](#验证范围)。计算结果不构成制造或安全放行。
 
 用[整机复核](examples/machine/integrated.md)把改动传到装配、图纸和四项复核。先看哪些结果失效，再看复算后的整机结论。
 

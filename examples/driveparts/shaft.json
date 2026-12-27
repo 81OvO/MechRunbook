@@ -1,0 +1,29 @@
+{
+  "kind": "shaft",
+  "segments": [
+    {
+      "length_mm": 16,
+      "diameter_mm": 25
+    },
+    {
+      "length_mm": 26,
+      "diameter_mm": 30
+    },
+    {
+      "length_mm": 6,
+      "diameter_mm": 36
+    },
+    {
+      "length_mm": 30,
+      "diameter_mm": 25
+    }
+  ],
+  "keyways": [
+    {
+      "z_mm": 18,
+      "length_mm": 22,
+      "width_mm": 6,
+      "depth_mm": 3.5
+    }
+  ]
+}
